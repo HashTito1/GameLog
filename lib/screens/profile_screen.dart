@@ -14,6 +14,7 @@ import 'main_screen.dart';
 import 'settings_screen.dart';
 import 'game_detail_screen.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class ProfileScreen extends StatefulWidget {
   final String userId;
   
@@ -209,22 +210,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           width: 120,
                           padding: const EdgeInsets.symmetric(vertical: 20),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF374151),
+                            color: context.colors.ledge,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFF4B5563)),
+                            border: Border.all(color: context.colors.ledge),
                           ),
-                          child: const Column(
+                          child: Column(
                             children: [
                               Icon(
                                 Icons.photo_library,
-                                color: Color(0xFF6366F1),
+                                color: context.colors.label,
                                 size: 32,
                               ),
                               SizedBox(height: 8),
                               Text(
                                 'Gallery',
                                 style: TextStyle(
-                                  color: Colors.white,
+                                  color: context.colors.label,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -239,22 +240,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           width: 120,
                           padding: const EdgeInsets.symmetric(vertical: 20),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF374151),
+                            color: context.colors.ledge,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFF4B5563)),
+                            border: Border.all(color: context.colors.ledge),
                           ),
-                          child: const Column(
+                          child: Column(
                             children: [
                               Icon(
                                 Icons.camera_alt,
-                                color: Color(0xFF6366F1),
+                                color: context.colors.label,
                                 size: 32,
                               ),
                               SizedBox(height: 8),
                               Text(
                                 'Camera',
                                 style: TextStyle(
-                                  color: Colors.white,
+                                  color: context.colors.label,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -342,7 +343,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ? 'Profile picture uploaded to cloud successfully!'
                         : 'Profile picture saved successfully!',
                     ),
-                    backgroundColor: theme.colorScheme.secondary,
+                    backgroundColor: context.colors.save,
                   ),
                 );
               }
@@ -361,7 +362,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text('Upload failed: ${e.toString().replaceAll('Exception: ', '')}'),
-                  backgroundColor: Colors.red,
+                  backgroundColor: context.colors.error,
                 ),
               );
             }
@@ -427,22 +428,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           width: 120,
                           padding: const EdgeInsets.symmetric(vertical: 20),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF374151),
+                            color: context.colors.ledge,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFF4B5563)),
+                            border: Border.all(color: context.colors.ledge),
                           ),
-                          child: const Column(
+                          child: Column(
                             children: [
                               Icon(
                                 Icons.photo_library,
-                                color: Color(0xFF6366F1),
+                                color: context.colors.label,
                                 size: 32,
                               ),
                               SizedBox(height: 8),
                               Text(
                                 'Gallery',
                                 style: TextStyle(
-                                  color: Colors.white,
+                                  color: context.colors.label,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -457,22 +458,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           width: 120,
                           padding: const EdgeInsets.symmetric(vertical: 20),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF374151),
+                            color: context.colors.ledge,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFF4B5563)),
+                            border: Border.all(color: context.colors.ledge),
                           ),
-                          child: const Column(
+                          child: Column(
                             children: [
                               Icon(
                                 Icons.camera_alt,
-                                color: Color(0xFF6366F1),
+                                color: context.colors.label,
                                 size: 32,
                               ),
                               SizedBox(height: 8),
                               Text(
                                 'Camera',
                                 style: TextStyle(
-                                  color: Colors.white,
+                                  color: context.colors.label,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -503,19 +504,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
         // Show loading indicator
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Row(
                 children: [
                   SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(strokeWidth: 2, color: context.colors.label),
                   ),
                   SizedBox(width: 16),
                   Text('Uploading banner image...'),
                 ],
               ),
-              backgroundColor: Color(0xFF6366F1),
+              backgroundColor: context.colors.save,
               duration: Duration(seconds: 3),
             ),
           );
@@ -560,16 +561,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ? 'Banner image uploaded to cloud successfully!'
                         : 'Banner image saved successfully!',
                     ),
-                    backgroundColor: Colors.green,
+                    backgroundColor: context.colors.finished,
                   ),
                 );
               }
             } else {
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
+                  SnackBar(
                     content: Text('Failed to upload banner image. Please try again.'),
-                    backgroundColor: Colors.red,
+                    backgroundColor: context.colors.error,
                   ),
                 );
               }
@@ -579,7 +580,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text('Upload failed: ${e.toString().replaceAll('Exception: ', '')}'),
-                  backgroundColor: Colors.red,
+                  backgroundColor: context.colors.error,
                 ),
               );
             }
@@ -591,7 +592,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to update banner image: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
           ),
         );
       }
@@ -713,10 +714,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     hintText: 'Enter playlist name',
                     hintStyle: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
                     enabledBorder: UnderlineInputBorder(
-                      borderSide: BorderSide(color: theme.colorScheme.primary),
+                      borderSide: BorderSide(color: context.colors.label),
                     ),
                     focusedBorder: UnderlineInputBorder(
-                      borderSide: BorderSide(color: theme.colorScheme.primary),
+                      borderSide: BorderSide(color: context.colors.label),
                     ),
                   ),
                 ),
@@ -731,10 +732,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     hintText: 'Enter playlist description',
                     hintStyle: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
                     enabledBorder: UnderlineInputBorder(
-                      borderSide: BorderSide(color: theme.colorScheme.primary),
+                      borderSide: BorderSide(color: context.colors.label),
                     ),
                     focusedBorder: UnderlineInputBorder(
-                      borderSide: BorderSide(color: theme.colorScheme.primary),
+                      borderSide: BorderSide(color: context.colors.label),
                     ),
                   ),
                 ),
@@ -750,7 +751,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       Icon(
                         isPublic ? Icons.public : Icons.lock,
-                        color: isPublic ? theme.colorScheme.secondary : theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                        color: isPublic ? context.colors.label : theme.colorScheme.onSurface.withValues(alpha: 0.7),
                         size: 20,
                       ),
                       const SizedBox(width: 12),
@@ -784,8 +785,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             isPublic = value;
                           });
                         },
-                        activeThumbColor: theme.colorScheme.secondary,
-                        activeTrackColor: theme.colorScheme.secondary.withValues(alpha: 0.3),
+                        activeThumbColor: context.colors.label,
+                        activeTrackColor: context.colors.ledge,
                       ),
                     ],
                   ),
@@ -812,7 +813,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 },
                 child: Text(
                   'Create',
-                  style: TextStyle(color: theme.colorScheme.primary),
+                  style: TextStyle(color: context.colors.label),
                 ),
               ),
             ],
@@ -837,11 +838,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           _loadData();
           
           if (mounted) {
-            final theme = Theme.of(context);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text('Playlist "${result['name']}" created successfully!'),
-                backgroundColor: theme.colorScheme.secondary,
+                backgroundColor: context.colors.save,
               ),
             );
           }
@@ -897,10 +897,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   hintText: 'Enter new username',
                   hintStyle: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
                   enabledBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: theme.colorScheme.primary),
+                    borderSide: BorderSide(color: context.colors.label),
                   ),
                   focusedBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: theme.colorScheme.primary),
+                    borderSide: BorderSide(color: context.colors.label),
                   ),
                   helperText: 'Letters, numbers, and underscores only. Min 3 characters.',
                   helperStyle: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 12),
@@ -926,7 +926,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               },
               child: Text(
                 'Update',
-                style: TextStyle(color: theme.colorScheme.primary),
+                style: TextStyle(color: context.colors.label),
               ),
             ),
           ],
@@ -971,11 +971,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         }
         
         if (mounted) {
-          final theme = Theme.of(context);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Username updated to "$result" successfully!'),
-              backgroundColor: theme.colorScheme.secondary,
+              backgroundColor: context.colors.save,
             ),
           );
         }
@@ -1011,7 +1010,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return ListTile(
       leading: Icon(
         icon,
-        color: theme.colorScheme.primary,
+        color: context.colors.label,
       ),
       title: Text(
         title,
@@ -1047,11 +1046,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         });
         
         if (mounted) {
-          final theme = Theme.of(context);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('${game.title} set as favorite game!'),
-              backgroundColor: theme.colorScheme.secondary,
+              backgroundColor: context.colors.save,
             ),
           );
         }
@@ -1091,7 +1089,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         backgroundColor: theme.scaffoldBackgroundColor,
         body: Center(
           child: CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+            valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
           ),
         ),
       );
@@ -1157,10 +1155,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            theme.colorScheme.primary,
-                            theme.colorScheme.secondary,
-                            theme.colorScheme.tertiary ?? theme.colorScheme.primary,
-                            theme.colorScheme.primary.withValues(alpha: 0.8),
+                            context.colors.board,
+                            context.colors.board,
+                            theme.colorScheme.tertiary ?? context.colors.board,
+                            context.colors.board,
                           ],
                         )
                       : null,
@@ -1172,20 +1170,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       : null,
                 ),
                 child: bannerImage.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
                               Icons.add_photo_alternate,
-                              color: Colors.white70,
+                              color: context.colors.muted,
                               size: 32,
                             ),
                             SizedBox(height: 8),
                             Text(
                               'Tap to add banner',
                               style: TextStyle(
-                                color: Colors.white70,
+                                color: context.colors.muted,
                                 fontSize: 14,
                               ),
                             ),
@@ -1225,7 +1223,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           height: 100,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 3),
+                            border: Border.all(color: context.colors.label, width: 3),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.black.withValues(alpha: 0.3),
@@ -1242,7 +1240,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     placeholder: (context, url) => Center(
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF6366F1)),
+                                        valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                                       ),
                                     ),
                                     errorWidget: (context, url, error) => _buildDefaultAvatar(displayName),
@@ -1257,13 +1255,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             width: 28,
                             height: 28,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF6366F1),
+                              color: context.colors.save,
                               shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 2),
+                              border: Border.all(color: context.colors.onSave, width: 2),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.camera_alt,
-                              color: Colors.white,
+                              color: context.colors.onSave,
                               size: 14,
                             ),
                           ),
@@ -1275,13 +1273,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   // Name and username
                   Text(
                     displayName,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 22, // Reduced from 24
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: context.colors.label,
                       shadows: [
                         Shadow(
-                          color: Colors.black54,
+                          color: context.colors.ledge,
                           offset: Offset(0, 2),
                           blurRadius: 4,
                         ),
@@ -1291,12 +1289,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 4),
                   Text(
                     '@$username',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
-                      color: Colors.white70,
+                      color: context.colors.muted,
                       shadows: [
                         Shadow(
-                          color: Colors.black54,
+                          color: context.colors.ledge,
                           offset: Offset(0, 1),
                           blurRadius: 2,
                         ),
@@ -1317,9 +1315,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 child: IconButton(
                   onPressed: _showProfileMenu,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.more_vert,
-                    color: Colors.white,
+                    color: context.colors.label,
                   ),
                 ),
               ),
@@ -1332,23 +1330,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildDefaultAvatar(String displayName) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFF6366F1),
-            Color(0xFF8B5CF6),
+            context.colors.board,
+            context.colors.board,
           ],
         ),
       ),
       child: Center(
         child: Text(
           displayName.isNotEmpty ? displayName[0].toUpperCase() : 'U',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 42, // Reduced from 48
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: context.colors.label,
           ),
         ),
       ),
@@ -1395,7 +1393,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       children: [
         Icon(
           icon,
-          color: theme.colorScheme.primary,
+          color: context.colors.label,
           size: 20,
         ),
         const SizedBox(height: 6),
@@ -1452,9 +1450,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.favorite,
-                color: Color(0xFFEC4899),
+                color: context.colors.save,
                 size: 20,
               ),
               const SizedBox(width: 8),
@@ -1472,7 +1470,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Text(
                   _favoriteGame == null ? 'Set Favorite' : 'Change',
                   style: TextStyle(
-                    color: theme.colorScheme.primary,
+                    color: context.colors.onSave,
                     fontWeight: FontWeight.w600,
                     fontSize: 12,
                   ),
@@ -1537,9 +1535,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         const SizedBox(height: 6),
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.star,
-                              color: Color(0xFFFBBF24),
+                              color: context.colors.save,
                               size: 14,
                             ),
                             const SizedBox(width: 4),
@@ -1626,7 +1624,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               Icon(
                 Icons.playlist_play,
-                color: theme.colorScheme.secondary,
+                color: context.colors.label,
                 size: 20,
               ),
               const SizedBox(width: 8),
@@ -1642,7 +1640,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Text(
                 '${_userPlaylists.length}',
                 style: TextStyle(
-                  color: theme.colorScheme.secondary,
+                  color: context.colors.label,
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),
@@ -1691,11 +1689,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.secondary.withValues(alpha: 0.2),
+                    color: context.colors.ledge,
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Icon(Icons.playlist_play,
-                    color: theme.colorScheme.secondary,
+                    color: context.colors.label,
                     size: 16,
                   ),
                 ),
@@ -1729,7 +1727,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   '${games.length} games',
                   style: TextStyle(
                     fontSize: 11,
-                    color: theme.colorScheme.secondary,
+                    color: context.colors.label,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -1757,7 +1755,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.secondary.withValues(alpha: 0.1),
+                      color: context.colors.board,
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Row(
@@ -1767,14 +1765,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           'View all ${games.length} games',
                           style: TextStyle(
                             fontSize: 11,
-                            color: theme.colorScheme.secondary,
+                            color: context.colors.label,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(width: 4),
                         Icon(
                           Icons.arrow_forward_ios,
-                          color: theme.colorScheme.secondary,
+                          color: context.colors.label,
                           size: 12,
                         ),
                       ],
@@ -1853,7 +1851,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     '+${games.length - 5} more games',
                     style: TextStyle(
                       fontSize: 10,
-                      color: theme.colorScheme.secondary,
+                      color: context.colors.label,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -2000,7 +1998,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: _buildActionButton(
                   'Set Favorite',
                   Icons.star,
-                  const Color(0xFFFBBF24),
+                  context.colors.save,
                   _selectFavoriteGame,
                 ),
               ),
@@ -2009,7 +2007,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: _buildActionButton(
                   'Create Playlist',
                   Icons.playlist_add,
-                  const Color(0xFF10B981),
+                  context.colors.finished,
                   _createPlaylist,
                 ),
               ),
@@ -2021,7 +2019,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: _buildActionButton(
               'Friends',
               Icons.people,
-              const Color(0xFF6366F1),
+              context.colors.label,
               () {
                 // Navigate to friends screen
                 Navigator.of(context).push(
@@ -2080,7 +2078,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               Icon(
                 Icons.people,
-                color: theme.colorScheme.primary,
+                color: context.colors.label,
                 size: 20,
               ),
               const SizedBox(width: 8),

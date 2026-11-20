@@ -1,107 +1,52 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../theme/gamelog_colors.dart';
+import '../theme/gamelog_type.dart';
 
+/// Holds the selected theme (Shelf Dark or Shelf Light) and builds ThemeData
+/// from the Shelf tokens in `lib/theme/`.
+///
+/// New code should read colors with `context.colors` and type with
+/// `Theme.of(context).textTheme`. [ThemeConfig] stays so existing screens
+/// keep working while they are moved over to tokens.
 class ThemeService extends ChangeNotifier {
   static final ThemeService _instance = ThemeService._internal();
   factory ThemeService() => _instance;
   ThemeService._internal();
 
-  String _currentTheme = 'midnight';
+  static const String darkKey = 'dark';
+  static const String lightKey = 'light';
+
+  String _currentTheme = darkKey;
   String get currentTheme => _currentTheme;
 
-  // Available themes
-  static const Map<String, ThemeConfig> themes = {
-    'midnight': ThemeConfig(
-      name: 'Midnight',
-      description: 'Deep dark theme with blue accents',
-      primaryColor: Color(0xFF6366F1),
-      backgroundColor: Color(0xFF0F172A),
-      surfaceColor: Color(0xFF1F2937),
-      cardColor: Color(0xFF374151),
-      textColor: Colors.white,
-      secondaryTextColor: Color(0xFF9CA3AF),
-      accentColor: Color(0xFF8B5CF6),
-      icon: Icons.nightlight_round,
+  static final Map<String, ThemeConfig> themes = {
+    darkKey: ThemeConfig.fromTokens(
+      name: 'Dark',
+      description: 'Graphite shelf. The default.',
+      icon: Icons.dark_mode,
+      tokens: GameLogColors.dark,
     ),
-    'ocean': ThemeConfig(
-      name: 'Ocean',
-      description: 'Cool blue tones from the deep sea',
-      primaryColor: Color(0xFF0EA5E9),
-      backgroundColor: Color(0xFF0C1B2E),
-      surfaceColor: Color(0xFF1E3A5F),
-      cardColor: Color(0xFF2D5A87),
-      textColor: Colors.white,
-      secondaryTextColor: Color(0xFF94A3B8),
-      accentColor: Color(0xFF06B6D4),
-      icon: Icons.waves,
-    ),
-    'forest': ThemeConfig(
-      name: 'Forest',
-      description: 'Natural green for calm vibes',
-      primaryColor: Color(0xFF10B981),
-      backgroundColor: Color(0xFF0F1B0F),
-      surfaceColor: Color(0xFF1F2F1F),
-      cardColor: Color(0xFF2F4F2F),
-      textColor: Colors.white,
-      secondaryTextColor: Color(0xFF94A3B8),
-      accentColor: Color(0xFF34D399),
-      icon: Icons.forest,
-    ),
-    'sunset': ThemeConfig(
-      name: 'Sunset',
-      description: 'Warm orange like a sunset',
-      primaryColor: Color(0xFFF59E0B),
-      backgroundColor: Color(0xFF1F1611),
-      surfaceColor: Color(0xFF2F2419),
-      cardColor: Color(0xFF4F3F2F),
-      textColor: Colors.white,
-      secondaryTextColor: Color(0xFF94A3B8),
-      accentColor: Color(0xFFEF4444),
-      icon: Icons.wb_sunny,
-    ),
-    'purple': ThemeConfig(
-      name: 'Purple Rain',
-      description: 'Rich purple with elegance',
-      primaryColor: Color(0xFF8B5CF6),
-      backgroundColor: Color(0xFF1A0F2E),
-      surfaceColor: Color(0xFF2D1B4E),
-      cardColor: Color(0xFF4C2F7C),
-      textColor: Colors.white,
-      secondaryTextColor: Color(0xFF94A3B8),
-      accentColor: Color(0xFFA855F7),
-      icon: Icons.auto_awesome,
-    ),
-    'cyberpunk': ThemeConfig(
-      name: 'Cyberpunk',
-      description: 'Neon pink and cyan vibes',
-      primaryColor: Color(0xFFEC4899),
-      backgroundColor: Color(0xFF0F0F0F),
-      surfaceColor: Color(0xFF1F1F1F),
-      cardColor: Color(0xFF2F2F2F),
-      textColor: Colors.white,
-      secondaryTextColor: Color(0xFF94A3B8),
-      accentColor: Color(0xFF06D6A0),
-      icon: Icons.electric_bolt,
-    ),
-    'light': ThemeConfig(
-      name: 'Light Mode',
-      description: 'Clean and bright interface',
-      primaryColor: Color(0xFF6366F1),
-      backgroundColor: Color(0xFFF8FAFC),
-      surfaceColor: Colors.white,
-      cardColor: Color(0xFFF1F5F9),
-      textColor: Color(0xFF1F2937),
-      secondaryTextColor: Color(0xFF6B7280),
-      accentColor: Color(0xFF8B5CF6),
+    lightKey: ThemeConfig.fromTokens(
+      name: 'Light',
+      description: 'Bright shelf for daylight.',
       icon: Icons.light_mode,
+      tokens: GameLogColors.light,
     ),
   };
 
-  ThemeConfig get currentThemeConfig => themes[_currentTheme] ?? themes['midnight']!;
+  ThemeConfig get currentThemeConfig => themes[_currentTheme] ?? themes[darkKey]!;
+  GameLogColors get tokens => currentThemeConfig.tokens;
 
   Future<void> initialize() async {
     final prefs = await SharedPreferences.getInstance();
-    _currentTheme = prefs.getString('selected_theme') ?? 'midnight';
+    final saved = prefs.getString('selected_theme');
+    // The seven old color themes are gone. Keep Light users on Light and
+    // move everyone else to Dark.
+    _currentTheme = saved == lightKey ? lightKey : darkKey;
+    if (saved != null && saved != _currentTheme) {
+      await prefs.setString('selected_theme', _currentTheme);
+    }
     notifyListeners();
   }
 
@@ -115,176 +60,235 @@ class ThemeService extends ChangeNotifier {
   }
 
   ThemeData getThemeData() {
-    final config = currentThemeConfig;
-    final isLight = _currentTheme == 'light';
-    
+    final c = tokens;
+    final isLight = _currentTheme == lightKey;
+    final brightness = isLight ? Brightness.light : Brightness.dark;
+    final mediumShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(GameLogRadius.medium),
+    );
+
     return ThemeData(
       useMaterial3: true,
-      brightness: isLight ? Brightness.light : Brightness.dark,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: config.primaryColor,
-        brightness: isLight ? Brightness.light : Brightness.dark,
-        primary: config.primaryColor,
-        secondary: config.accentColor,
-        surface: config.surfaceColor,
-        onPrimary: Colors.white,
-        onSecondary: Colors.white,
-        onSurface: config.textColor,
-        outline: config.secondaryTextColor,
-        surfaceContainerHighest: config.cardColor,
+      brightness: brightness,
+      extensions: <ThemeExtension<dynamic>>[c],
+      colorScheme: ColorScheme(
+        brightness: brightness,
+        primary: c.save,
+        onPrimary: c.onSave,
+        secondary: c.playing,
+        onSecondary: c.onSave,
+        tertiary: c.finished,
+        onTertiary: c.onSave,
+        error: c.error,
+        onError: c.onSave,
+        surface: c.board,
+        onSurface: c.label,
+        onSurfaceVariant: c.muted,
+        surfaceContainerLowest: c.shelf,
+        surfaceContainerLow: c.shelf,
+        surfaceContainer: c.board,
+        surfaceContainerHigh: c.board,
+        surfaceContainerHighest: c.ledge,
+        outline: c.muted,
+        outlineVariant: c.ledge,
+        inverseSurface: c.label,
+        onInverseSurface: c.shelf,
       ),
-      scaffoldBackgroundColor: config.backgroundColor,
-      cardColor: config.cardColor,
+      scaffoldBackgroundColor: c.shelf,
+      canvasColor: c.shelf,
+      cardColor: c.board,
+      dividerColor: c.ledge,
+      textTheme: GameLogType.textTheme(c.label, c.muted),
       appBarTheme: AppBarTheme(
-        backgroundColor: config.surfaceColor,
-        foregroundColor: config.textColor,
+        backgroundColor: c.shelf,
+        foregroundColor: c.label,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
-        iconTheme: IconThemeData(color: config.textColor),
-        actionsIconTheme: IconThemeData(color: config.textColor),
+        titleTextStyle: GameLogType.titleStyle(c.label),
+        iconTheme: IconThemeData(color: c.label),
+        actionsIconTheme: IconThemeData(color: c.label),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: config.primaryColor,
-          foregroundColor: Colors.white,
+          backgroundColor: c.save,
+          foregroundColor: c.onSave,
           elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          minimumSize: const Size(GameLogSpace.minTap, 48),
+          shape: mediumShape,
+          textStyle: const TextStyle(fontSize: GameLogType.body, fontWeight: FontWeight.w700),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: c.save,
+          foregroundColor: c.onSave,
+          minimumSize: const Size(GameLogSpace.minTap, 48),
+          shape: mediumShape,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: config.primaryColor,
+          foregroundColor: c.label,
+          minimumSize: const Size(GameLogSpace.minTap, GameLogSpace.minTap),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: config.primaryColor,
-          side: BorderSide(color: config.primaryColor),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          foregroundColor: c.label,
+          side: BorderSide(color: c.ledge),
+          minimumSize: const Size(GameLogSpace.minTap, 48),
+          shape: mediumShape,
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          foregroundColor: c.label,
+          minimumSize: const Size(GameLogSpace.minTap, GameLogSpace.minTap),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: config.surfaceColor,
+        fillColor: c.board,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: config.cardColor),
+          borderRadius: BorderRadius.circular(GameLogRadius.medium),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: config.cardColor),
+          borderRadius: BorderRadius.circular(GameLogRadius.medium),
+          borderSide: BorderSide(color: c.ledge),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: config.primaryColor, width: 2),
+          borderRadius: BorderRadius.circular(GameLogRadius.medium),
+          borderSide: BorderSide(color: c.label, width: 1.5),
         ),
-        labelStyle: TextStyle(color: config.secondaryTextColor),
-        hintStyle: TextStyle(color: config.secondaryTextColor),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(GameLogRadius.medium),
+          borderSide: BorderSide(color: c.error),
+        ),
+        labelStyle: TextStyle(color: c.muted),
+        hintStyle: TextStyle(color: c.muted),
+        prefixIconColor: c.muted,
+        suffixIconColor: c.muted,
       ),
       cardTheme: CardThemeData(
-        color: config.surfaceColor,
+        color: c.board,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: config.cardColor.withValues(alpha: 0.3)),
-        ),
+        margin: EdgeInsets.zero,
+        shape: mediumShape,
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: config.surfaceColor,
-        titleTextStyle: TextStyle(
-          color: config.textColor,
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
-        ),
-        contentTextStyle: TextStyle(
-          color: config.secondaryTextColor,
-          fontSize: 14,
-        ),
+        backgroundColor: c.board,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: GameLogType.titleStyle(c.label),
+        contentTextStyle: TextStyle(color: c.muted, fontSize: GameLogType.body),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(GameLogRadius.large),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: c.board,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        dragHandleColor: c.ledge,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(GameLogRadius.large)),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: config.primaryColor,
-        contentTextStyle: const TextStyle(color: Colors.white),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        backgroundColor: c.label,
+        contentTextStyle: TextStyle(color: c.shelf, fontSize: GameLogType.body, fontWeight: FontWeight.w600),
+        actionTextColor: c.shelf,
+        shape: mediumShape,
         behavior: SnackBarBehavior.floating,
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return config.primaryColor;
-          }
-          return config.secondaryTextColor;
+          return states.contains(WidgetState.selected) ? c.onSave : c.muted;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return config.primaryColor.withValues(alpha: 0.3);
-          }
-          return config.cardColor;
+          return states.contains(WidgetState.selected) ? c.save : c.ledge;
         }),
+        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: config.primaryColor,
-        linearTrackColor: config.cardColor,
-        circularTrackColor: config.cardColor,
+        color: c.label,
+        linearTrackColor: c.ledge,
+        circularTrackColor: Colors.transparent,
       ),
-      iconTheme: IconThemeData(
-        color: config.textColor,
-      ),
-      primaryIconTheme: IconThemeData(
-        color: config.primaryColor,
-      ),
-      dividerTheme: DividerThemeData(
-        color: config.cardColor,
-        thickness: 1,
+      iconTheme: IconThemeData(color: c.label),
+      primaryIconTheme: IconThemeData(color: c.label),
+      dividerTheme: DividerThemeData(color: c.ledge, thickness: 1, space: 1),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: c.shelf,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: Colors.transparent,
+        height: 64,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          return IconThemeData(
+            color: states.contains(WidgetState.selected) ? c.label : c.muted,
+            size: 22,
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          return TextStyle(
+            fontSize: GameLogType.label,
+            fontWeight: FontWeight.w600,
+            color: states.contains(WidgetState.selected) ? c.label : c.muted,
+          );
+        }),
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
-        backgroundColor: config.surfaceColor,
-        selectedItemColor: config.primaryColor,
-        unselectedItemColor: config.secondaryTextColor,
+        backgroundColor: c.shelf,
+        selectedItemColor: c.label,
+        unselectedItemColor: c.muted,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
       ),
       tabBarTheme: TabBarThemeData(
-        labelColor: config.primaryColor,
-        unselectedLabelColor: config.secondaryTextColor,
-        indicatorColor: config.primaryColor,
-        dividerColor: config.cardColor,
+        labelColor: c.label,
+        unselectedLabelColor: c.muted,
+        indicatorColor: c.label,
+        dividerColor: c.ledge,
       ),
       listTileTheme: ListTileThemeData(
-        textColor: config.textColor,
-        iconColor: config.textColor,
-        tileColor: config.surfaceColor,
+        textColor: c.label,
+        iconColor: c.muted,
+        tileColor: Colors.transparent,
+        minVerticalPadding: 12,
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: config.cardColor,
-        labelStyle: TextStyle(color: config.textColor),
-        side: BorderSide(color: config.cardColor),
+        backgroundColor: c.board,
+        selectedColor: c.ledge,
+        labelStyle: TextStyle(color: c.label, fontSize: GameLogType.meta, fontWeight: FontWeight.w600),
+        side: BorderSide(color: c.ledge),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(GameLogRadius.medium),
         ),
       ),
     );
   }
 
-  // Helper methods for common theme colors
-  Color get starColor => const Color(0xFFFBBF24); // Keep gold for stars
-  Color get favoriteColor => const Color(0xFFEC4899); // Keep pink for favorites
-  Color get successColor => const Color(0xFF10B981); // Green for success
-  Color get warningColor => const Color(0xFFF59E0B); // Orange for warnings
-  Color get errorColor => const Color(0xFFEF4444); // Red for errors
+  // Semantic colors, kept for existing callers. Prefer `context.colors`.
+  Color get starColor => tokens.save;
+  Color get favoriteColor => tokens.save;
+  Color get successColor => tokens.finished;
+  Color get warningColor => tokens.warning;
+  Color get errorColor => tokens.error;
 }
 
+/// Legacy view of the theme for screens not yet moved to [GameLogColors].
+/// Each field maps to a Shelf token.
 class ThemeConfig {
   final String name;
   final String description;
+  final IconData icon;
+  final GameLogColors tokens;
+
+  /// Was the per-theme accent. Now the Save token: rating and Log only.
   final Color primaryColor;
   final Color backgroundColor;
   final Color surfaceColor;
@@ -292,11 +296,12 @@ class ThemeConfig {
   final Color textColor;
   final Color secondaryTextColor;
   final Color accentColor;
-  final IconData icon;
 
   const ThemeConfig({
     required this.name,
     required this.description,
+    required this.icon,
+    required this.tokens,
     required this.primaryColor,
     required this.backgroundColor,
     required this.surfaceColor,
@@ -304,6 +309,26 @@ class ThemeConfig {
     required this.textColor,
     required this.secondaryTextColor,
     required this.accentColor,
-    required this.icon,
   });
+
+  factory ThemeConfig.fromTokens({
+    required String name,
+    required String description,
+    required IconData icon,
+    required GameLogColors tokens,
+  }) {
+    return ThemeConfig(
+      name: name,
+      description: description,
+      icon: icon,
+      tokens: tokens,
+      primaryColor: tokens.save,
+      backgroundColor: tokens.shelf,
+      surfaceColor: tokens.board,
+      cardColor: tokens.ledge,
+      textColor: tokens.label,
+      secondaryTextColor: tokens.muted,
+      accentColor: tokens.playing,
+    );
+  }
 }

@@ -4,6 +4,7 @@ import '../services/firebase_auth_service.dart';
 import '../services/friends_service.dart';
 import 'user_profile_screen.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
 
@@ -43,7 +44,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           id: 'friend_request_${request['id']}',
           type: NotificationType.friendRequest,
           icon: Icons.person_add,
-          iconColor: const Color(0xFF06D6A0),
+          iconColor: context.colors.finished,
           title: 'New Friend Request',
           message: '$senderName wants to be your friend',
           time: DateTime.fromMillisecondsSinceEpoch(
@@ -138,17 +139,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Color _getColorFromType(String type) {
     switch (type) {
       case 'welcome':
-        return const Color(0xFF6366F1);
+        return context.colors.label;
       case 'rating':
-        return const Color(0xFFF59E0B);
+        return context.colors.save;
       case 'friend':
-        return const Color(0xFF06D6A0);
+        return context.colors.finished;
       case 'game':
-        return const Color(0xFF8B5CF6);
+        return context.colors.playing;
       case 'achievement':
-        return const Color(0xFFEF4444);
+        return context.colors.save;
       default:
-        return const Color(0xFF6366F1);
+        return context.colors.muted;
     }
   }
 
@@ -217,9 +218,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         await FriendsService.acceptFriendRequest(fromUserId, toUserId);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('Friend request accepted!'),
-              backgroundColor: Colors.green,
+              backgroundColor: context.colors.finished,
             ),
           );
         }
@@ -227,9 +228,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         await FriendsService.declineFriendRequest(fromUserId, toUserId);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('Friend request declined'),
-              backgroundColor: Colors.orange,
+              backgroundColor: context.colors.warning,
             ),
           );
         }
@@ -244,7 +245,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to ${accept ? 'accept' : 'decline'} friend request: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
           ),
         );
       }
@@ -280,7 +281,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               child: Text(
                 'Mark all read',
                 style: TextStyle(
-                  color: theme.colorScheme.primary,
+                  color: context.colors.label,
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                 ),
@@ -295,7 +296,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       body: _isLoading
           ? Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
               ),
             )
           : _notifications.isEmpty
@@ -360,7 +361,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             : theme.colorScheme.surface.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(12),
         border: notification.isUnread
-            ? Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.3))
+            ? Border.all(color: context.colors.label.withValues(alpha: 0.3))
             : Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
       ),
       child: Material(
@@ -403,7 +404,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                 child: Text(
                                   notification.title,
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: context.colors.label,
                                     fontSize: 16,
                                     fontWeight: notification.isUnread 
                                         ? FontWeight.w600 
@@ -415,8 +416,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                 Container(
                                   width: 8,
                                   height: 8,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFF8B5CF6),
+                                  decoration: BoxDecoration(
+                                    color: context.colors.save,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -425,8 +426,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           const SizedBox(height: 4),
                           Text(
                             notification.message,
-                            style: const TextStyle(
-                              color: Color(0xFFA1A1AA),
+                            style: TextStyle(
+                              color: context.colors.muted,
                               fontSize: 14,
                               height: 1.4,
                             ),
@@ -434,8 +435,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           const SizedBox(height: 8),
                           Text(
                             _formatTime(notification.time),
-                            style: const TextStyle(
-                              color: Color(0xFF9CA3AF),
+                            style: TextStyle(
+                              color: context.colors.muted,
                               fontSize: 12,
                             ),
                           ),
@@ -453,8 +454,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         child: ElevatedButton(
                           onPressed: () => _handleFriendRequest(notification, true),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF10B981),
-                            foregroundColor: Colors.white,
+                            backgroundColor: context.colors.finished,
+                            foregroundColor: context.colors.onSave,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
@@ -467,8 +468,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         child: ElevatedButton(
                           onPressed: () => _handleFriendRequest(notification, false),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF374151),
-                            foregroundColor: Colors.white,
+                            backgroundColor: context.colors.ledge,
+                            foregroundColor: context.colors.onSave,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
@@ -488,7 +489,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             );
                           }
                         },
-                        icon: const Icon(Icons.person, color: Color(0xFF6366F1)),
+                        icon: Icon(Icons.person, color: context.colors.label),
                         tooltip: 'View Profile',
                       ),
                     ],

@@ -6,6 +6,7 @@ import 'admin_user_management_screen.dart';
 import 'admin_forum_moderation_screen.dart';
 import 'admin_content_moderation_screen.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class AdminMainScreen extends StatefulWidget {
   const AdminMainScreen({super.key});
 
@@ -76,7 +77,7 @@ class _AdminMainScreenState extends State<AdminMainScreen> {
         },
         type: BottomNavigationBarType.fixed,
         backgroundColor: theme.colorScheme.surface,
-        selectedItemColor: theme.colorScheme.primary,
+        selectedItemColor: context.colors.label,
         unselectedItemColor: theme.colorScheme.onSurface.withValues(alpha: 0.6),
         items: _navItems,
       ),
@@ -172,13 +173,13 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
               }
             },
             itemBuilder: (context) => [
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'logout',
                 child: Row(
                   children: [
-                    Icon(Icons.logout, color: Colors.red),
+                    Icon(Icons.logout, color: context.colors.error),
                     SizedBox(width: 8),
-                    Text('Logout', style: TextStyle(color: Colors.red)),
+                    Text('Logout', style: TextStyle(color: context.colors.error)),
                   ],
                 ),
               ),
@@ -189,7 +190,7 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
       body: _isLoading
           ? Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
               ),
             )
           : SingleChildScrollView(
@@ -215,8 +216,8 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            theme.colorScheme.primary,
-            theme.colorScheme.primary.withValues(alpha: 0.8),
+            context.colors.board,
+            context.colors.board,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -230,7 +231,7 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
             children: [
               Icon(
                 _isSuperAdmin ? Icons.admin_panel_settings : Icons.security,
-                color: Colors.white,
+                color: context.colors.label,
                 size: 32,
               ),
               const SizedBox(width: 12),
@@ -240,17 +241,17 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
                   children: [
                     Text(
                       _isSuperAdmin ? 'Welcome, Super Admin!' : 'Welcome, Admin!',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: context.colors.label,
                       ),
                     ),
                     Text(
                       currentUser?.username ?? 'Administrator',
                       style: TextStyle(
                         fontSize: 14,
-                        color: Colors.white.withValues(alpha: 0.9),
+                        color: context.colors.label.withValues(alpha: 0.9),
                       ),
                     ),
                   ],
@@ -265,7 +266,7 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
                 : 'You have admin access to moderate the GameLogs community.',
             style: TextStyle(
               fontSize: 14,
-              color: Colors.white.withValues(alpha: 0.9),
+              color: context.colors.label.withValues(alpha: 0.9),
             ),
           ),
           const SizedBox(height: 8),
@@ -273,7 +274,7 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
             children: [
               Icon(
                 Icons.access_time,
-                color: Colors.white.withValues(alpha: 0.7),
+                color: context.colors.label.withValues(alpha: 0.7),
                 size: 14,
               ),
               const SizedBox(width: 4),
@@ -281,7 +282,7 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
                 'Auto-refreshes every 30 seconds',
                 style: TextStyle(
                   fontSize: 12,
-                  color: Colors.white.withValues(alpha: 0.7),
+                  color: context.colors.label.withValues(alpha: 0.7),
                 ),
               ),
             ],
@@ -309,7 +310,7 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
             Icon(
               Icons.update,
               size: 14,
-              color: theme.colorScheme.primary,
+              color: context.colors.label,
             ),
             const SizedBox(width: 4),
             Text(
@@ -335,28 +336,28 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
               'Total Users',
               _stats!['totalUsers'].toString(),
               Icons.people,
-              Colors.blue,
+              context.colors.playing,
             ),
             _buildStatCard(
               theme,
               'Forum Posts',
               _stats!['totalForumPosts'].toString(),
               Icons.forum,
-              Colors.green,
+              context.colors.finished,
             ),
             _buildStatCard(
               theme,
               'Game Ratings',
               _stats!['totalGameRatings'].toString(),
               Icons.star,
-              Colors.orange,
+              context.colors.warning,
             ),
             _buildStatCard(
               theme,
               'Banned Users',
               _stats!['totalBannedUsers'].toString(),
               Icons.block,
-              Colors.red,
+              context.colors.error,
             ),
             if (_isSuperAdmin)
               _buildStatCard(
@@ -364,7 +365,7 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
                 'Total Admins',
                 _stats!['totalAdmins'].toString(),
                 Icons.admin_panel_settings,
-                Colors.purple,
+                context.colors.playing,
               ),
           ],
         ),
@@ -491,7 +492,7 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
     return ListTile(
       leading: Icon(
         icon,
-        color: theme.colorScheme.primary,
+        color: context.colors.label,
       ),
       title: Text(
         title,

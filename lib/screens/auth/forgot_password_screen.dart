@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/firebase_auth_service.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
 
@@ -57,7 +58,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> with Ticker
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Password reset email sent to ${_emailController.text.trim()}'),
-              backgroundColor: Colors.green,
+              backgroundColor: context.colors.finished,
               duration: const Duration(seconds: 4),
             ),
           );
@@ -69,7 +70,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> with Ticker
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(error),
-              backgroundColor: Colors.red,
+              backgroundColor: context.colors.error,
               duration: const Duration(seconds: 4),
             ),
           );
@@ -81,7 +82,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> with Ticker
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
             duration: const Duration(seconds: 4),
           ),
         );
@@ -138,13 +139,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> with Ticker
                         _buildFloatingElement(
                           top: 120,
                           left: 40,
-                          color: theme.colorScheme.secondary,
+                          color: context.colors.save,
                           size: 40,
                         ),
                         _buildFloatingElement(
                           top: 200,
                           right: 80,
-                          color: theme.colorScheme.tertiary ?? theme.colorScheme.primary,
+                          color: theme.colorScheme.tertiary ?? context.colors.onSave,
                           size: 30,
                         ),
                         
@@ -216,14 +217,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> with Ticker
                                         focusedBorder: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(16),
                                           borderSide: BorderSide(
-                                            color: theme.colorScheme.primary,
+                                            color: context.colors.label,
                                             width: 2,
                                           ),
                                         ),
                                         errorBorder: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(16),
-                                          borderSide: const BorderSide(
-                                            color: Colors.red,
+                                          borderSide: BorderSide(
+                                            color: context.colors.error,
                                           ),
                                         ),
                                         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
@@ -247,14 +248,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> with Ticker
                                     height: 56,
                                     decoration: BoxDecoration(
                                       gradient: LinearGradient(
-                                        colors: [theme.colorScheme.primary, theme.colorScheme.secondary],
+                                        colors: [context.colors.board, context.colors.board],
                                         begin: Alignment.centerLeft,
                                         end: Alignment.centerRight,
                                       ),
                                       borderRadius: BorderRadius.circular(16),
                                       boxShadow: [
                                         BoxShadow(
-                                          color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                                          color: Colors.black.withValues(alpha: 0.3),
                                           blurRadius: 20,
                                           offset: const Offset(0, 10),
                                         ),
@@ -270,20 +271,20 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> with Ticker
                                         ),
                                       ),
                                       child: _isLoading
-                                          ? const SizedBox(
+                                          ? SizedBox(
                                               height: 24,
                                               width: 24,
                                               child: CircularProgressIndicator(
                                                 strokeWidth: 2,
-                                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                                valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                                               ),
                                             )
-                                          : const Text(
+                                          : Text(
                                               'Send Reset Email',
                                               style: TextStyle(
                                                 fontSize: 18,
                                                 fontWeight: FontWeight.w600,
-                                                color: Colors.white,
+                                                color: context.colors.label,
                                               ),
                                             ),
                                     ),

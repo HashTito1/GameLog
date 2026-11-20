@@ -3,6 +3,7 @@ import '../../services/firebase_auth_service.dart';
 import '../../services/email_validation_service.dart';
 import 'firebase_verification_screen.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -73,23 +74,23 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
-          backgroundColor: const Color(0xFF1F2937),
+          backgroundColor: context.colors.board,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: const Row(
+          title: Row(
             children: [
-              Icon(Icons.error_outline, color: Colors.red, size: 24),
+              Icon(Icons.error_outline, color: context.colors.error, size: 24),
               SizedBox(width: 8),
-              Text('Registration Failed', style: TextStyle(color: Colors.white, fontSize: 18)),
+              Text('Registration Failed', style: TextStyle(color: context.colors.label, fontSize: 18)),
             ],
           ),
           content: Text(
             error,
-            style: const TextStyle(color: Colors.grey, fontSize: 14),
+            style: TextStyle(color: context.colors.muted, fontSize: 14),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('OK', style: TextStyle(color: Color(0xFF8B5CF6))),
+              child: Text('OK', style: TextStyle(color: context.colors.label)),
             ),
           ],
         ),
@@ -101,14 +102,14 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: RadialGradient(
             center: Alignment.topLeft,
             radius: 1.5,
             colors: [
-              Color(0xFF1F2937),
-              Color(0xFF111827),
-              Color(0xFF000000),
+              context.colors.board,
+              context.colors.shelf,
+              context.colors.shelf,
             ],
           ),
         ),
@@ -128,9 +129,9 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
                       alignment: Alignment.centerLeft,
                       child: IconButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.arrow_back_ios,
-                          color: Colors.white,
+                          color: context.colors.label,
                         ),
                       ),
                     ),
@@ -141,19 +142,19 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
                         _buildFloatingElement(
                           top: 30,
                           left: 30,
-                          color: const Color(0xFF06D6A0),
+                          color: context.colors.finished,
                           size: 50,
                         ),
                         _buildFloatingElement(
                           top: 100,
                           right: 40,
-                          color: const Color(0xFFF59E0B),
+                          color: context.colors.warning,
                           size: 35,
                         ),
                         _buildFloatingElement(
                           top: 180,
                           left: 60,
-                          color: const Color(0xFF8B5CF6),
+                          color: context.colors.save,
                           size: 25,
                         ),
                         
@@ -167,12 +168,12 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
                                 const SizedBox(height: 40),
                                 
                                 // Get Started title
-                                const Text(
+                                Text(
                                   'Get Started For',
                                   style: TextStyle(
                                     fontSize: 28,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.white,
+                                    color: context.colors.onSave,
                                   ),
                                   textAlign: TextAlign.center,
                                 ),
@@ -180,26 +181,26 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                                   decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
-                                      colors: [Color(0xFF06D6A0), Color(0xFF8B5CF6)],
+                                    gradient: LinearGradient(
+                                      colors: [context.colors.board, context.colors.board],
                                     ),
                                     borderRadius: BorderRadius.circular(20),
                                   ),
-                                  child: const Text(
+                                  child: Text(
                                     'Free',
                                     style: TextStyle(
                                       fontSize: 24,
                                       fontWeight: FontWeight.bold,
-                                      color: Colors.white,
+                                      color: context.colors.label,
                                     ),
                                   ),
                                 ),
                                 const SizedBox(height: 8),
-                                const Text(
+                                Text(
                                   'Create your gaming profile',
                                   style: TextStyle(
                                     fontSize: 16,
-                                    color: Colors.grey,
+                                    color: context.colors.muted,
                                   ),
                                   textAlign: TextAlign.center,
                                 ),
@@ -243,7 +244,7 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
                                   suffixIcon: IconButton(
                                     icon: Icon(
                                       _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                                      color: Colors.grey,
+                                      color: context.colors.muted,
                                     ),
                                     onPressed: () {
                                       setState(() {
@@ -272,7 +273,7 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
                                   suffixIcon: IconButton(
                                     icon: Icon(
                                       _obscureConfirmPassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                                      color: Colors.grey,
+                                      color: context.colors.muted,
                                     ),
                                     onPressed: () {
                                       setState(() {
@@ -300,15 +301,15 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
                                       width: double.infinity,
                                       height: 56,
                                       decoration: BoxDecoration(
-                                        gradient: const LinearGradient(
-                                          colors: [Color(0xFF06D6A0), Color(0xFF8B5CF6)],
+                                        gradient: LinearGradient(
+                                          colors: [context.colors.board, context.colors.board],
                                           begin: Alignment.centerLeft,
                                           end: Alignment.centerRight,
                                         ),
                                         borderRadius: BorderRadius.circular(16),
                                         boxShadow: [
                                           BoxShadow(
-                                            color: const Color(0xFF06D6A0).withValues(alpha: 0.3),
+                                            color: Colors.black.withValues(alpha: 0.3),
                                             blurRadius: 20,
                                             offset: const Offset(0, 10),
                                           ),
@@ -324,20 +325,20 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
                                           ),
                                         ),
                                         child: FirebaseAuthService().isLoading
-                                            ? const SizedBox(
+                                            ? SizedBox(
                                                 height: 24,
                                                 width: 24,
                                                 child: CircularProgressIndicator(
                                                   strokeWidth: 2,
-                                                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                                  valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                                                 ),
                                               )
-                                            : const Text(
+                                            : Text(
                                                 'Sign Up',
                                                 style: TextStyle(
                                                   fontSize: 18,
                                                   fontWeight: FontWeight.w600,
-                                                  color: Colors.white,
+                                                  color: context.colors.label,
                                                 ),
                                               ),
                                       ),
@@ -350,19 +351,19 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    const Text(
+                                    Text(
                                       'Already have an account? ',
                                       style: TextStyle(
-                                        color: Colors.grey,
+                                        color: context.colors.muted,
                                         fontSize: 16,
                                       ),
                                     ),
                                     GestureDetector(
                                       onTap: () => Navigator.of(context).pop(),
-                                      child: const Text(
+                                      child: Text(
                                         'Sign In',
                                         style: TextStyle(
-                                          color: Color(0xFF8B5CF6),
+                                          color: context.colors.label,
                                           fontSize: 16,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -411,14 +412,14 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
         controller: controller,
         keyboardType: keyboardType,
         obscureText: obscureText,
-        style: const TextStyle(color: Colors.white, fontSize: 16),
+        style: TextStyle(color: context.colors.label, fontSize: 16),
         decoration: InputDecoration(
           labelText: label,
-          labelStyle: const TextStyle(color: Colors.grey),
-          prefixIcon: Icon(icon, color: Colors.grey),
+          labelStyle: TextStyle(color: context.colors.muted),
+          prefixIcon: Icon(icon, color: context.colors.muted),
           suffixIcon: suffixIcon,
           filled: true,
-          fillColor: const Color(0xFF1F2937).withValues(alpha: 0.8),
+          fillColor: context.colors.board.withValues(alpha: 0.8),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
             borderSide: BorderSide.none,
@@ -426,20 +427,20 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
             borderSide: BorderSide(
-              color: Colors.grey.withValues(alpha: 0.2),
+              color: context.colors.ledge.withValues(alpha: 0.2),
             ),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(
-              color: Color(0xFF06D6A0),
+            borderSide: BorderSide(
+              color: context.colors.finished,
               width: 2,
             ),
           ),
           errorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(
-              color: Colors.red,
+            borderSide: BorderSide(
+              color: context.colors.error,
             ),
           ),
           contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),

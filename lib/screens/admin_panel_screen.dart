@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/admin_service.dart';
 import '../services/firebase_auth_service.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class AdminPanelScreen extends StatefulWidget {
   const AdminPanelScreen({super.key});
 
@@ -64,9 +65,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Admin system initialized! You are now an admin.'),
-            backgroundColor: Colors.green,
+            backgroundColor: context.colors.finished,
           ),
         );
       }
@@ -75,7 +76,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to initialize admin system: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
           ),
         );
       }
@@ -109,7 +110,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       body: _isLoading
           ? Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
               ),
             )
           : !_isAdmin
@@ -164,7 +165,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
               label: const Text('Initialize Admin System'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: theme.colorScheme.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: context.colors.onSave,
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               ),
             ),
@@ -199,8 +200,8 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            theme.colorScheme.primary,
-            theme.colorScheme.primary.withValues(alpha: 0.8),
+            context.colors.board,
+            context.colors.board,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -212,9 +213,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.admin_panel_settings,
-                color: Colors.white,
+                color: context.colors.label,
                 size: 32,
               ),
               const SizedBox(width: 12),
@@ -222,19 +223,19 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Welcome, Admin!',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: context.colors.label,
                       ),
                     ),
                     Text(
                       currentUser?.username ?? 'Administrator',
                       style: TextStyle(
                         fontSize: 14,
-                        color: Colors.white.withValues(alpha: 0.9),
+                        color: context.colors.label.withValues(alpha: 0.9),
                       ),
                     ),
                   ],
@@ -247,7 +248,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
             'You have full access to moderate the GameLog community. Use your powers responsibly!',
             style: TextStyle(
               fontSize: 14,
-              color: Colors.white.withValues(alpha: 0.9),
+              color: context.colors.label.withValues(alpha: 0.9),
             ),
           ),
         ],
@@ -283,28 +284,28 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
               'Total Users',
               _stats!['totalUsers'].toString(),
               Icons.people,
-              Colors.blue,
+              context.colors.playing,
             ),
             _buildStatCard(
               theme,
               'Forum Posts',
               _stats!['totalForumPosts'].toString(),
               Icons.forum,
-              Colors.green,
+              context.colors.finished,
             ),
             _buildStatCard(
               theme,
               'Game Ratings',
               _stats!['totalGameRatings'].toString(),
               Icons.star,
-              Colors.orange,
+              context.colors.warning,
             ),
             _buildStatCard(
               theme,
               'Banned Users',
               _stats!['totalBannedUsers'].toString(),
               Icons.block,
-              Colors.red,
+              context.colors.error,
             ),
           ],
         ),
@@ -432,7 +433,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
     return ListTile(
       leading: Icon(
         icon,
-        color: theme.colorScheme.primary,
+        color: context.colors.label,
       ),
       title: Text(
         title,

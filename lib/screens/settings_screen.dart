@@ -9,6 +9,7 @@ import 'settings/theme_settings_screen.dart';
 import 'settings/help_support_screen.dart';
 import 'settings/about_screen.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class SettingsScreen extends StatefulWidget {
   final VoidCallback? onNavigateToProfile;
   
@@ -54,7 +55,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: _isLoading
                   ? Center(
                       child: CircularProgressIndicator(
-                        valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                        valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                       ),
                     )
                   : ListView(
@@ -117,8 +118,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             _buildSettingsTile(
                               icon: Icons.palette_outlined,
-                              title: 'Theme',
-                              subtitle: 'Customize app appearance',
+                              title: 'Appearance',
+                              subtitle: 'Dark or Light',
                               onTap: () {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
@@ -315,9 +316,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Adult content disabled'),
-            backgroundColor: Colors.green,
+            backgroundColor: context.colors.finished,
           ),
         );
       }
@@ -335,7 +336,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return ListTile(
       leading: Icon(
         icon,
-        color: enabled ? theme.colorScheme.primary : theme.colorScheme.onSurface.withValues(alpha: 0.5),
+        color: enabled ? context.colors.label : theme.colorScheme.onSurface.withValues(alpha: 0.5),
         size: 22,
       ),
       title: Text(
@@ -385,8 +386,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 ElevatedButton(
                   onPressed: () => Navigator.of(context).pop(true),
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                  child: const Text('Logout', style: TextStyle(color: Colors.white)),
+                  style: ElevatedButton.styleFrom(backgroundColor: context.colors.error),
+                  child: Text('Logout', style: TextStyle(color: context.colors.onSave)),
                 ),
               ],
             ),
@@ -401,11 +402,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           }
         },
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.red.withValues(alpha: 0.1),
-          foregroundColor: Colors.red,
+          backgroundColor: context.colors.error.withValues(alpha: 0.1),
+          foregroundColor: context.colors.error,
           padding: const EdgeInsets.symmetric(vertical: 12),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          side: BorderSide(color: Colors.red.withValues(alpha: 0.3)),
+          side: BorderSide(color: context.colors.error.withValues(alpha: 0.3)),
         ),
         child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,

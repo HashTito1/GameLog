@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/forum_service.dart';
 import '../services/firebase_auth_service.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class CreateForumPostScreen extends StatefulWidget {
   final String? gameId;
   final String? gameTitle;
@@ -122,13 +123,13 @@ class _CreateForumPostScreenState extends State<CreateForumPostScreen> {
                     height: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                      valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                     ),
                   )
                 : Text(
                     'Post',
                     style: TextStyle(
-                      color: theme.colorScheme.primary,
+                      color: context.colors.label,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -144,21 +145,21 @@ class _CreateForumPostScreenState extends State<CreateForumPostScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                  color: context.colors.board,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
                   children: [
                     Icon(
                       Icons.games,
-                      color: theme.colorScheme.primary,
+                      color: context.colors.label,
                       size: 20,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       'Posting about: ${widget.gameTitle}',
                       style: TextStyle(
-                        color: theme.colorScheme.primary,
+                        color: context.colors.label,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -191,7 +192,7 @@ class _CreateForumPostScreenState extends State<CreateForumPostScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: theme.colorScheme.primary),
+                  borderSide: BorderSide(color: context.colors.label),
                 ),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               ),
@@ -227,7 +228,7 @@ class _CreateForumPostScreenState extends State<CreateForumPostScreen> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: theme.colorScheme.primary),
+                    borderSide: BorderSide(color: context.colors.label),
                   ),
                   contentPadding: const EdgeInsets.all(16),
                 ),
@@ -259,7 +260,7 @@ class _CreateForumPostScreenState extends State<CreateForumPostScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: theme.colorScheme.primary),
+                  borderSide: BorderSide(color: context.colors.label),
                 ),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               ),
@@ -272,19 +273,19 @@ class _CreateForumPostScreenState extends State<CreateForumPostScreen> {
                 onPressed: _isSubmitting ? null : _submitPost,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.colorScheme.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: context.colors.onSave,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
                 child: _isSubmitting
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor: AlwaysStoppedAnimation<Color>(context.colors.onSave),
                         ),
                       )
                     : const Text(

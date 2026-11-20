@@ -6,6 +6,7 @@ import '../services/friends_service.dart';
 import '../services/firebase_auth_service.dart';
 import 'user_profile_screen.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class FriendsScreen extends StatefulWidget {
   const FriendsScreen({super.key});
 
@@ -135,9 +136,9 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
       _loadData();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Friend request accepted!'),
-            backgroundColor: Colors.green,
+            backgroundColor: context.colors.finished,
           ),
         );
       }
@@ -156,9 +157,9 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
       _loadData();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Friend request declined'),
-            backgroundColor: Colors.orange,
+            backgroundColor: context.colors.warning,
           ),
         );
       }
@@ -177,9 +178,9 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
       _loadData();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Friend request canceled'),
-            backgroundColor: Colors.orange,
+            backgroundColor: context.colors.warning,
           ),
         );
       }
@@ -200,9 +201,9 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
         _loadData();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('Friend removed'),
-              backgroundColor: Colors.red,
+              backgroundColor: context.colors.error,
             ),
           );
         }
@@ -233,13 +234,13 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
                 placeholder: (context, url) => Container(
                   width: radius * 2,
                   height: radius * 2,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        Color(0xFF6366F1),
-                        Color(0xFF8B5CF6),
+                        context.colors.board,
+                        context.colors.board,
                       ],
                     ),
                   ),
@@ -247,9 +248,9 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
                     child: SizedBox(
                       width: radius * 0.6,
                       height: radius * 0.6,
-                      child: const CircularProgressIndicator(
+                      child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                       ),
                     ),
                   ),
@@ -265,13 +266,13 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
     return Container(
       width: radius * 2,
       height: radius * 2,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFF6366F1),
-            Color(0xFF8B5CF6),
+            context.colors.board,
+            context.colors.board,
           ],
         ),
       ),
@@ -281,7 +282,7 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
           style: TextStyle(
             fontSize: radius * 0.8,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: context.colors.label,
           ),
         ),
       ),
@@ -304,7 +305,7 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
               child: _isLoading
                   ? Center(
                       child: CircularProgressIndicator(
-                        valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                        valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                       ),
                     )
                   : _buildTabContent(),
@@ -347,19 +348,19 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: context.colors.shelf,
         borderRadius: BorderRadius.circular(12),
       ),
       child: TabBar(
         controller: _tabController,
         indicator: BoxDecoration(
-          color: const Color(0xFF6366F1),
+          color: context.colors.save,
           borderRadius: BorderRadius.circular(12),
         ),
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
-        labelColor: Colors.white,
-        unselectedLabelColor: Colors.grey,
+        labelColor: context.colors.onSave,
+        unselectedLabelColor: context.colors.muted,
         tabs: const [
           Tab(text: 'Friends'),
           Tab(text: 'Requests'),
@@ -376,18 +377,18 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
       child: TextField(
         controller: _searchController,
         onChanged: _onSearchChanged,
-        decoration: const InputDecoration(
+        decoration: InputDecoration(
           hintText: 'Search users...',
-          hintStyle: TextStyle(color: Colors.grey),
-          prefixIcon: Icon(Icons.search, color: Colors.grey),
+          hintStyle: TextStyle(color: context.colors.muted),
+          prefixIcon: Icon(Icons.search, color: context.colors.muted),
           filled: true,
-          fillColor: Color(0xFF1E293B),
+          fillColor: context.colors.shelf,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.all(Radius.circular(12)),
             borderSide: BorderSide.none,
           ),
         ),
-        style: const TextStyle(color: Colors.white),
+        style: TextStyle(color: context.colors.label),
       ),
     );
   }
@@ -409,29 +410,29 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
 
   Widget _buildFriendsList() {
     if (_friends.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.people_outline,
               size: 64,
-              color: Colors.grey,
+              color: context.colors.muted,
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'No friends yet',
               style: TextStyle(
                 fontSize: 18,
-                color: Colors.grey,
+                color: context.colors.muted,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Search for users to add as friends',
               style: TextStyle(
                 fontSize: 14,
-                color: Colors.grey,
+                color: context.colors.muted,
               ),
             ),
           ],
@@ -451,21 +452,21 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
 
   Widget _buildRequestsList() {
     if (_pendingRequests.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.inbox_outlined,
               size: 64,
-              color: Colors.grey,
+              color: context.colors.muted,
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'No pending requests',
               style: TextStyle(
                 fontSize: 18,
-                color: Colors.grey,
+                color: context.colors.muted,
               ),
             ),
           ],
@@ -485,21 +486,21 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
 
   Widget _buildSentRequestsList() {
     if (_sentRequests.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.send_outlined,
               size: 64,
-              color: Colors.grey,
+              color: context.colors.muted,
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'No sent requests',
               style: TextStyle(
                 fontSize: 18,
-                color: Colors.grey,
+                color: context.colors.muted,
               ),
             ),
           ],
@@ -519,37 +520,37 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
 
   Widget _buildSearchResults() {
     if (_isSearching) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF6366F1)),
+          valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
         ),
       );
     }
 
     if (_searchController.text.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.search,
               size: 64,
-              color: Colors.grey,
+              color: context.colors.muted,
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Search for users',
               style: TextStyle(
                 fontSize: 18,
-                color: Colors.grey,
+                color: context.colors.muted,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Enter a username or email to find friends',
               style: TextStyle(
                 fontSize: 14,
-                color: Colors.grey,
+                color: context.colors.muted,
               ),
             ),
           ],
@@ -558,21 +559,21 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
     }
 
     if (_searchResults.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.search_off,
               size: 64,
-              color: Colors.grey,
+              color: context.colors.muted,
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'No users found',
               style: TextStyle(
                 fontSize: 18,
-                color: Colors.grey,
+                color: context.colors.muted,
               ),
             ),
           ],
@@ -595,9 +596,9 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: context.colors.shelf,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF374151)),
+        border: Border.all(color: context.colors.ledge),
       ),
       child: Row(
         children: [
@@ -628,19 +629,19 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
                 children: [
                   Text(
                     friend['displayName'] ?? friend['username'] ?? 'Unknown User',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: context.colors.label,
                     ),
                   ),
                   if (friend['username'] != null && friend['username'].toString().isNotEmpty && friend['username'] != friend['displayName']) ...[
                     const SizedBox(height: 4),
                     Text(
                       '@${friend['username']}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
-                        color: Colors.grey,
+                        color: context.colors.muted,
                       ),
                     ),
                   ],
@@ -649,7 +650,7 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
             ),
           ),
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert, color: Colors.grey),
+            icon: Icon(Icons.more_vert, color: context.colors.muted),
             onSelected: (value) {
               if (value == 'remove') {
                 _removeFriend(friend);
@@ -684,9 +685,9 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: context.colors.shelf,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF374151)),
+        border: Border.all(color: context.colors.ledge),
       ),
       child: Row(
         children: [
@@ -698,18 +699,18 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
               children: [
                 Text(
                   senderProfile['displayName'] ?? senderProfile['username'] ?? 'Unknown User',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: context.colors.label,
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Wants to be friends',
                   style: TextStyle(
                     fontSize: 12,
-                    color: Colors.grey,
+                    color: context.colors.muted,
                   ),
                 ),
               ],
@@ -720,7 +721,7 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
               ElevatedButton(
                 onPressed: () => _acceptFriendRequest(request),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF10B981),
+                  backgroundColor: context.colors.finished,
                   minimumSize: const Size(60, 32),
                 ),
                 child: const Text('Accept', style: TextStyle(fontSize: 12)),
@@ -729,7 +730,7 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
               ElevatedButton(
                 onPressed: () => _declineFriendRequest(request),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFEF4444),
+                  backgroundColor: context.colors.error,
                   minimumSize: const Size(60, 32),
                 ),
                 child: const Text('Decline', style: TextStyle(fontSize: 12)),
@@ -747,9 +748,9 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: context.colors.shelf,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF374151)),
+        border: Border.all(color: context.colors.ledge),
       ),
       child: Row(
         children: [
@@ -761,18 +762,18 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
               children: [
                 Text(
                   recipientProfile['displayName'] ?? recipientProfile['username'] ?? 'Unknown User',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: context.colors.label,
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Request pending',
                   style: TextStyle(
                     fontSize: 12,
-                    color: Colors.grey,
+                    color: context.colors.muted,
                   ),
                 ),
               ],
@@ -781,7 +782,7 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
           ElevatedButton(
             onPressed: () => _cancelFriendRequest(request),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
+              backgroundColor: context.colors.error,
               minimumSize: const Size(60, 32),
             ),
             child: const Text('Cancel', style: TextStyle(fontSize: 12)),
@@ -796,9 +797,9 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: context.colors.shelf,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF374151)),
+        border: Border.all(color: context.colors.ledge),
       ),
       child: Row(
         children: [
@@ -829,19 +830,19 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
                 children: [
                   Text(
                     user['displayName'] ?? user['username'] ?? 'Unknown User',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: context.colors.label,
                     ),
                   ),
                   if (user['username'] != null && user['username'].toString().isNotEmpty && user['username'] != user['displayName']) ...[
                     const SizedBox(height: 4),
                     Text(
                       '@${user['username']}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
-                        color: Colors.grey,
+                        color: context.colors.muted,
                       ),
                     ),
                   ],
@@ -849,9 +850,9 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
                     const SizedBox(height: 4),
                     Text(
                       user['bio'],
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: Colors.grey,
+                        color: context.colors.muted,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -900,7 +901,7 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
         return ElevatedButton(
           onPressed: () => _sendFriendRequestFromSearch(user['id']),
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF6366F1),
+            backgroundColor: context.colors.save,
             minimumSize: const Size(80, 32),
           ),
           child: const Text('Add Friend', style: TextStyle(fontSize: 12)),
@@ -909,7 +910,7 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
         return ElevatedButton(
           onPressed: null,
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF10B981),
+            backgroundColor: context.colors.finished,
             minimumSize: const Size(80, 32),
           ),
           child: const Text('Friends', style: TextStyle(fontSize: 12)),
@@ -918,7 +919,7 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
         return ElevatedButton(
           onPressed: null,
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.grey,
+            backgroundColor: context.colors.ledge,
             minimumSize: const Size(80, 32),
           ),
           child: const Text('Pending', style: TextStyle(fontSize: 12)),
@@ -927,7 +928,7 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
         return ElevatedButton(
           onPressed: () => _acceptFriendRequestFromSearch(user['id']),
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF10B981),
+            backgroundColor: context.colors.finished,
             minimumSize: const Size(80, 32),
           ),
           child: const Text('Accept', style: TextStyle(fontSize: 12)),
@@ -936,7 +937,7 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
         return ElevatedButton(
           onPressed: null,
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.grey,
+            backgroundColor: context.colors.ledge,
             minimumSize: const Size(80, 32),
           ),
           child: const Text('You', style: TextStyle(fontSize: 12)),
@@ -952,9 +953,9 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
         if (mounted) {
           setState(() {}); // Refresh to update button state
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('Friend request sent!'),
-              backgroundColor: Colors.green,
+              backgroundColor: context.colors.finished,
             ),
           );
         }
@@ -964,7 +965,7 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to send friend request: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
           ),
         );
       }
@@ -980,9 +981,9 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
           setState(() {}); // Refresh to update button state
           _loadData(); // Reload friends data
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('Friend request accepted!'),
-              backgroundColor: Colors.green,
+              backgroundColor: context.colors.finished,
             ),
           );
         }
@@ -992,7 +993,7 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to accept friend request: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
           ),
         );
       }

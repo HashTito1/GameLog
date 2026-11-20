@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/game.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class GameCard extends StatelessWidget {
   final Game game;
   final VoidCallback? onTap;
@@ -32,7 +33,7 @@ class GameCard extends StatelessWidget {
                     fit: BoxFit.cover,
                     placeholder: (context, url) => Container(
                       height: 120,
-                      color: const Color(0xFFE5E7EB),
+                      color: context.colors.ledge,
                       child: const Center(
                         child: CircularProgressIndicator(strokeWidth: 2),
                       ),
@@ -40,7 +41,7 @@ class GameCard extends StatelessWidget {
                     errorWidget: (context, error, stackTrace) {
                       return Container(
                         height: 120,
-                        color: const Color(0xFFE5E7EB),
+                        color: context.colors.ledge,
                         child: const Icon(Icons.image_not_supported),
                       );
                     },
@@ -60,8 +61,8 @@ class GameCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   'Rating: ${game.averageRating.toStringAsFixed(1)}',
-                  style: const TextStyle(
-                    color: Color(0xFF9CA3AF),
+                  style: TextStyle(
+                    color: context.colors.muted,
                     fontSize: 14,
                   ),
                 ),

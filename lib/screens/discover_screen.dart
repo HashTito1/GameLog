@@ -12,6 +12,7 @@ import '../services/rating_interaction_service.dart';
 import 'game_detail_screen.dart';
 import 'user_profile_screen.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class DiscoverScreen extends StatefulWidget {
   const DiscoverScreen({super.key});
 
@@ -300,7 +301,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           CircularProgressIndicator(
-                            valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                            valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                           ),
                           const SizedBox(height: 16),
                           Text(
@@ -341,14 +342,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                color: context.colors.ledge,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
                 'Filtered',
                 style: TextStyle(
                   fontSize: 10,
-                  color: theme.colorScheme.primary,
+                  color: context.colors.label,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -359,7 +360,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             onPressed: hasActiveFilters ? _clearFilters : null,
             icon: Icon(
               Icons.filter_list_off, 
-              color: hasActiveFilters ? theme.colorScheme.primary : theme.colorScheme.onSurface.withValues(alpha: 0.5), 
+              color: hasActiveFilters ? context.colors.label : theme.colorScheme.onSurface.withValues(alpha: 0.5), 
               size: 20
             ), // Smaller icon
             tooltip: hasActiveFilters ? 'Clear Filters' : 'No active filters',
@@ -450,7 +451,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           label,
           style: TextStyle(
             fontSize: 12,
-            color: isSelected ? Colors.white : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+            color: isSelected ? context.colors.label : theme.colorScheme.onSurface.withValues(alpha: 0.6),
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
           ),
         ),
@@ -583,7 +584,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                     return Icon(
                       isFullStar ? Icons.star : (isHalfStar ? Icons.star_half : Icons.star_border),
                       size: 16,
-                      color: (isFullStar || isHalfStar) ? theme.colorScheme.primary : theme.colorScheme.outline.withValues(alpha: 0.3),
+                      color: (isFullStar || isHalfStar) ? context.colors.label : theme.colorScheme.outline.withValues(alpha: 0.3),
                     );
                   }),
                 ),
@@ -626,7 +627,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       Icon(
                         _isRatingLiked(review) ? Icons.favorite : Icons.favorite_border,
                         size: 16,
-                        color: _isRatingLiked(review) ? Colors.red : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                        color: _isRatingLiked(review) ? context.colors.error : theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -794,7 +795,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   label: const Text('Refresh'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: theme.colorScheme.primary,
-                    foregroundColor: Colors.white,
+                    foregroundColor: context.colors.onSave,
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -869,10 +870,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               color: theme.colorScheme.primary,
               child: Text(
                 displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: context.colors.onSave,
                 ),
               ),
             ),
@@ -882,10 +883,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               color: theme.colorScheme.primary,
               child: Text(
                 displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: context.colors.onSave,
                 ),
               ),
             ),
@@ -899,10 +900,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         backgroundColor: theme.colorScheme.primary,
         child: Text(
           displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: context.colors.onSave,
           ),
         ),
       );
@@ -1049,7 +1050,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           return Icon(
                             isFullStar ? Icons.star : (isHalfStar ? Icons.star_half : Icons.star_border),
                             size: 16,
-                            color: (isFullStar || isHalfStar) ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+                            color: (isFullStar || isHalfStar) ? context.colors.label : Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
                           );
                         }),
                       ),
@@ -1379,7 +1380,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
       body: _isLoading
           ? Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
               ),
             )
           : Column(
@@ -1425,10 +1426,10 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                   (widget.rating.displayName ?? widget.rating.username).isNotEmpty 
                       ? (widget.rating.displayName ?? widget.rating.username)[0].toUpperCase() 
                       : '?',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: context.colors.onSave,
                   ),
                 ),
               ),
@@ -1464,7 +1465,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                   return Icon(
                     isFullStar ? Icons.star : (isHalfStar ? Icons.star_half : Icons.star_border),
                     size: 20,
-                    color: (isFullStar || isHalfStar) ? theme.colorScheme.primary : theme.colorScheme.outline.withValues(alpha: 0.3),
+                    color: (isFullStar || isHalfStar) ? context.colors.label : theme.colorScheme.outline.withValues(alpha: 0.3),
                   );
                 }),
               ),
@@ -1499,7 +1500,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                   children: [
                     Icon(
                       _isLiked ? Icons.favorite : Icons.favorite_border,
-                      color: _isLiked ? Colors.red : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                      color: _isLiked ? context.colors.error : theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       size: 20,
                     ),
                     const SizedBox(width: 4),
@@ -1581,10 +1582,10 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                   (comment.authorDisplayName ?? comment.authorUsername).isNotEmpty 
                       ? (comment.authorDisplayName ?? comment.authorUsername)[0].toUpperCase() 
                       : '?',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: context.colors.onSave,
                   ),
                 ),
               ),
@@ -1608,10 +1609,10 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                              color: context.colors.ledge,
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                color: theme.colorScheme.primary.withValues(alpha: 0.5),
+                                color: context.colors.label.withValues(alpha: 0.5),
                                 width: 1,
                               ),
                             ),
@@ -1620,7 +1621,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
-                                color: theme.colorScheme.primary,
+                                color: context.colors.label,
                                 letterSpacing: 0.5,
                               ),
                             ),
@@ -1644,7 +1645,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                   children: [
                     Icon(
                       isLiked ? Icons.favorite : Icons.favorite_border,
-                      color: isLiked ? Colors.red : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                      color: isLiked ? context.colors.error : theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       size: 16,
                     ),
                     const SizedBox(width: 4),
@@ -1746,7 +1747,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: theme.colorScheme.primary),
+                  borderSide: BorderSide(color: context.colors.label),
                 ),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               ),
@@ -1760,7 +1761,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                   height: 24,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                    valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                   ),
                 )
               : IconButton(
@@ -1768,7 +1769,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                   icon: Icon(
                     Icons.send,
                     color: _hasCommentText
-                        ? theme.colorScheme.primary
+                        ? context.colors.label
                         : theme.colorScheme.onSurface.withValues(alpha: 0.4),
                   ),
                 ),

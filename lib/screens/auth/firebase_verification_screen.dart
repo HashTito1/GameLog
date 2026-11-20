@@ -3,6 +3,7 @@ import 'dart:async';
 import '../../services/firebase_auth_service.dart';
 import '../main_screen.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class FirebaseVerificationScreen extends StatefulWidget {
   final String email;
   
@@ -78,9 +79,9 @@ class _FirebaseVerificationScreenState extends State<FirebaseVerificationScreen>
         
         // Show success message
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Email verified successfully!'),
-            backgroundColor: Colors.green,
+            backgroundColor: context.colors.finished,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -118,9 +119,9 @@ class _FirebaseVerificationScreenState extends State<FirebaseVerificationScreen>
         });
         
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Verification email sent!'),
-            backgroundColor: Color(0xFF8B5CF6),
+            backgroundColor: context.colors.save,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -128,7 +129,7 @@ class _FirebaseVerificationScreenState extends State<FirebaseVerificationScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(FirebaseAuthService().error ?? 'Failed to send verification email'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -140,14 +141,14 @@ class _FirebaseVerificationScreenState extends State<FirebaseVerificationScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: RadialGradient(
             center: Alignment.topRight,
             radius: 1.5,
             colors: [
-              Color(0xFF1F2937),
-              Color(0xFF111827),
-              Color(0xFF000000),
+              context.colors.board,
+              context.colors.shelf,
+              context.colors.shelf,
             ],
           ),
         ),
@@ -161,8 +162,8 @@ class _FirebaseVerificationScreenState extends State<FirebaseVerificationScreen>
                   alignment: Alignment.topLeft,
                   child: IconButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.arrow_back_ios,
-                      color: Colors.white,
+                    icon: Icon(Icons.arrow_back_ios,
+                      color: context.colors.label,
                     ),
                   ),
                 ),
@@ -174,19 +175,19 @@ class _FirebaseVerificationScreenState extends State<FirebaseVerificationScreen>
                       _buildFloatingElement(
                         top: 50,
                         right: 30,
-                        color: const Color(0xFF8B5CF6),
+                        color: context.colors.save,
                         size: 60,
                       ),
                       _buildFloatingElement(
                         top: 120,
                         left: 40,
-                        color: const Color(0xFF06D6A0),
+                        color: context.colors.finished,
                         size: 40,
                       ),
                       _buildFloatingElement(
                         top: 200,
                         right: 80,
-                        color: const Color(0xFFF59E0B),
+                        color: context.colors.warning,
                         size: 30,
                       ),
                       
@@ -204,27 +205,27 @@ class _FirebaseVerificationScreenState extends State<FirebaseVerificationScreen>
                                   width: 120,
                                   height: 120,
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF8B5CF6).withValues(alpha: 0.2),
+                                    color: context.colors.save.withValues(alpha: 0.2),
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: const Color(0xFF8B5CF6).withValues(alpha: 0.3),
+                                      color: context.colors.label.withValues(alpha: 0.3),
                                       width: 2,
                                     ),
                                   ),
-                                  child: const Icon(Icons.email_outlined,
+                                  child: Icon(Icons.email_outlined,
                                     size: 60,
-                                    color: const Color(0xFF8B5CF6),
+                                    color: context.colors.onSave,
                                   ),
                                 ),
                                 const SizedBox(height: 32),
                                 
                                 // Title
-                                const Text(
+                                Text(
                                   'Check Your Email',
                                   style: TextStyle(
                                     fontSize: 32,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.white,
+                                    color: context.colors.onSave,
                                   ),
                                   textAlign: TextAlign.center,
                                 ),
@@ -233,9 +234,9 @@ class _FirebaseVerificationScreenState extends State<FirebaseVerificationScreen>
                                 // Subtitle
                                 Text(
                                   'We sent a verification link to\n${widget.email}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 16,
-                                    color: Colors.grey,
+                                    color: context.colors.muted,
                                     height: 1.5,
                                   ),
                                   textAlign: TextAlign.center,
@@ -243,11 +244,11 @@ class _FirebaseVerificationScreenState extends State<FirebaseVerificationScreen>
                                 const SizedBox(height: 8),
                                 
                                 // Instructions
-                                const Text(
+                                Text(
                                   'Click the link in your email to verify your account.\nWe\'ll automatically detect when you\'ve verified.',
                                   style: TextStyle(
                                     fontSize: 14,
-                                    color: Colors.grey,
+                                    color: context.colors.muted,
                                     height: 1.5,
                                   ),
                                   textAlign: TextAlign.center,
@@ -256,16 +257,16 @@ class _FirebaseVerificationScreenState extends State<FirebaseVerificationScreen>
                                 
                                 // Checking status
                                 if (_isCheckingVerification) ...[
-                                  const Column(
+                                  Column(
                                     children: [
                                       CircularProgressIndicator(
-                                        valueColor: AlwaysStoppedAnimation<Color>(const Color(0xFF8B5CF6)),
+                                        valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                                       ),
                                       const SizedBox(height: 16),
-                                      const Text(
+                                      Text(
                                         'Checking verification status...',
                                         style: TextStyle(
-                                          color: Colors.grey,
+                                          color: context.colors.muted,
                                           fontSize: 14,
                                         ),
                                       ),
@@ -281,14 +282,14 @@ class _FirebaseVerificationScreenState extends State<FirebaseVerificationScreen>
                                   height: 56,
                                   decoration: BoxDecoration(
                                     gradient: LinearGradient(
-                                      colors: [const Color(0xFF8B5CF6), const Color(0xFF6366F1)],
+                                      colors: [context.colors.board, context.colors.board],
                                       begin: Alignment.centerLeft,
                                       end: Alignment.centerRight,
                                     ),
                                     borderRadius: BorderRadius.circular(16),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: const Color(0xFF8B5CF6).withValues(alpha: 0.3),
+                                        color: Colors.black.withValues(alpha: 0.3),
                                         blurRadius: 20,
                                         offset: const Offset(0, 10),
                                       ),
@@ -303,12 +304,12 @@ class _FirebaseVerificationScreenState extends State<FirebaseVerificationScreen>
                                         borderRadius: BorderRadius.circular(16),
                                       ),
                                     ),
-                                    child: const Text(
+                                    child: Text(
                                       'I\'ve Verified My Email',
                                       style: TextStyle(
                                         fontSize: 18,
                                         fontWeight: FontWeight.w600,
-                                        color: Colors.white,
+                                        color: context.colors.label,
                                       ),
                                     ),
                                   ),
@@ -319,10 +320,10 @@ class _FirebaseVerificationScreenState extends State<FirebaseVerificationScreen>
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    const Text(
+                                    Text(
                                       'Didn\'t receive the email? ',
                                       style: TextStyle(
-                                        color: Colors.grey,
+                                        color: context.colors.muted,
                                         fontSize: 16,
                                       ),
                                     ),
@@ -334,8 +335,8 @@ class _FirebaseVerificationScreenState extends State<FirebaseVerificationScreen>
                                           : 'Resend Email',
                                         style: TextStyle(
                                           color: _resendCooldown > 0 
-                                            ? Colors.grey 
-                                            : const Color(0xFF8B5CF6),
+                                            ? context.colors.muted 
+                                            : context.colors.label,
                                           fontSize: 16,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -349,28 +350,28 @@ class _FirebaseVerificationScreenState extends State<FirebaseVerificationScreen>
                                 Container(
                                   padding: EdgeInsets.all(16),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF1F2937).withValues(alpha: 0.5),
+                                    color: context.colors.board.withValues(alpha: 0.5),
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
-                                      color: Colors.grey.withValues(alpha: 0.2),
+                                      color: context.colors.ledge.withValues(alpha: 0.2),
                                     ),
                                   ),
-                                  child: const Column(
+                                  child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      const Text(
+                                      Text(
                                         '💡 Tips:',
                                         style: TextStyle(
-                                          color: Colors.white,
+                                          color: context.colors.label,
                                           fontWeight: FontWeight.bold,
                                           fontSize: 16,
                                         ),
                                       ),
                                       const SizedBox(height: 8),
-                                      const Text(
+                                      Text(
                                         '• Check your spam/junk folder\n• Make sure you clicked the link in the email\n• The verification happens automatically',
                                         style: TextStyle(
-                                          color: Colors.grey,
+                                          color: context.colors.muted,
                                           fontSize: 14,
                                           height: 1.5,
                                         ),

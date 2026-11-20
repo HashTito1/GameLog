@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/admin_service.dart';
 import '../services/firebase_auth_service.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class AdminContentModerationScreen extends StatefulWidget {
   const AdminContentModerationScreen({super.key});
 
@@ -66,7 +67,7 @@ class _AdminContentModerationScreenState extends State<AdminContentModerationScr
             child: _isLoading
                 ? Center(
                     child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                      valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                     ),
                   )
                 : _buildContent(theme),
@@ -104,17 +105,17 @@ class _AdminContentModerationScreenState extends State<AdminContentModerationScr
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: isSelected ? theme.colorScheme.primary : theme.colorScheme.surface,
+            color: isSelected ? context.colors.label : theme.colorScheme.surface,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: isSelected ? theme.colorScheme.primary : theme.colorScheme.outline.withValues(alpha: 0.3),
+              color: isSelected ? context.colors.label : theme.colorScheme.outline.withValues(alpha: 0.3),
             ),
           ),
           child: Text(
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: isSelected ? Colors.white : theme.colorScheme.onSurface,
+              color: isSelected ? context.colors.label : theme.colorScheme.onSurface,
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
               fontSize: 14,
             ),
@@ -171,7 +172,7 @@ class _AdminContentModerationScreenState extends State<AdminContentModerationScr
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                color: context.colors.board,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
@@ -179,7 +180,7 @@ class _AdminContentModerationScreenState extends State<AdminContentModerationScr
                   Icon(
                     Icons.construction,
                     size: 32,
-                    color: theme.colorScheme.primary,
+                    color: context.colors.label,
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -187,7 +188,7 @@ class _AdminContentModerationScreenState extends State<AdminContentModerationScr
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: theme.colorScheme.primary,
+                      color: context.colors.label,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -195,7 +196,7 @@ class _AdminContentModerationScreenState extends State<AdminContentModerationScr
                     'Advanced content moderation tools are being developed.',
                     style: TextStyle(
                       fontSize: 12,
-                      color: theme.colorScheme.primary,
+                      color: context.colors.label,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -242,7 +243,7 @@ class _AdminContentModerationScreenState extends State<AdminContentModerationScr
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                color: context.colors.board,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
@@ -250,7 +251,7 @@ class _AdminContentModerationScreenState extends State<AdminContentModerationScr
                   Icon(
                     Icons.construction,
                     size: 32,
-                    color: theme.colorScheme.primary,
+                    color: context.colors.label,
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -258,7 +259,7 @@ class _AdminContentModerationScreenState extends State<AdminContentModerationScr
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: theme.colorScheme.primary,
+                      color: context.colors.label,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -266,7 +267,7 @@ class _AdminContentModerationScreenState extends State<AdminContentModerationScr
                     'Comment moderation interface is in development.',
                     style: TextStyle(
                       fontSize: 12,
-                      color: theme.colorScheme.primary,
+                      color: context.colors.label,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -313,7 +314,7 @@ class _AdminContentModerationScreenState extends State<AdminContentModerationScr
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                color: context.colors.board,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
@@ -321,7 +322,7 @@ class _AdminContentModerationScreenState extends State<AdminContentModerationScr
                   Icon(
                     Icons.construction,
                     size: 32,
-                    color: theme.colorScheme.primary,
+                    color: context.colors.label,
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -329,7 +330,7 @@ class _AdminContentModerationScreenState extends State<AdminContentModerationScr
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: theme.colorScheme.primary,
+                      color: context.colors.label,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -337,7 +338,7 @@ class _AdminContentModerationScreenState extends State<AdminContentModerationScr
                     'User reporting system is being implemented.',
                     style: TextStyle(
                       fontSize: 12,
-                      color: theme.colorScheme.primary,
+                      color: context.colors.label,
                     ),
                     textAlign: TextAlign.center,
                   ),

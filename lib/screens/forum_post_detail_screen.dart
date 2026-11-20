@@ -6,6 +6,7 @@ import '../services/admin_service.dart';
 import '../services/firebase_auth_service.dart';
 import 'user_profile_screen.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class ForumPostDetailScreen extends StatefulWidget {
   final String postId;
 
@@ -195,7 +196,7 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: context.colors.error),
             child: const Text('Delete'),
           ),
         ],
@@ -259,7 +260,7 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
       body: _isLoading
           ? Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
               ),
             )
           : _post == null
@@ -307,7 +308,7 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
                   margin: const EdgeInsets.only(right: 8),
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                    color: context.colors.ledge,
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
@@ -315,7 +316,7 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.primary,
+                      color: context.colors.label,
                     ),
                   ),
                 ),
@@ -347,13 +348,13 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
                     }
                   },
                   itemBuilder: (context) => [
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'delete',
                       child: Row(
                         children: [
-                          Icon(Icons.delete, color: Colors.red),
+                          Icon(Icons.delete, color: context.colors.error),
                           SizedBox(width: 8),
-                          Text('Delete Post', style: TextStyle(color: Colors.red)),
+                          Text('Delete Post', style: TextStyle(color: context.colors.error)),
                         ],
                       ),
                     ),
@@ -387,14 +388,14 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
               children: post.tags.map((tag) => Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                  color: context.colors.board,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Text(
                   '#$tag',
                   style: TextStyle(
                     fontSize: 14,
-                    color: theme.colorScheme.primary,
+                    color: context.colors.label,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -443,7 +444,7 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
                     onPressed: () => _toggleLike(post),
                     icon: Icon(
                       isLiked ? Icons.favorite : Icons.favorite_border,
-                      color: isLiked ? Colors.red : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                      color: isLiked ? context.colors.error : theme.colorScheme.onSurface.withValues(alpha: 0.6),
                     ),
                   ),
                   Text(
@@ -549,7 +550,7 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
                     onPressed: () => _toggleLike(reply),
                     icon: Icon(
                       isLiked ? Icons.favorite : Icons.favorite_border,
-                      color: isLiked ? Colors.red : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                      color: isLiked ? context.colors.error : theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       size: 18,
                     ),
                   ),
@@ -568,13 +569,13 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
                         }
                       },
                       itemBuilder: (context) => [
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'delete',
                           child: Row(
                             children: [
-                              Icon(Icons.delete, color: Colors.red, size: 16),
+                              Icon(Icons.delete, color: context.colors.error, size: 16),
                               SizedBox(width: 8),
-                              Text('Delete', style: TextStyle(color: Colors.red)),
+                              Text('Delete', style: TextStyle(color: context.colors.error)),
                             ],
                           ),
                         ),
@@ -626,7 +627,7 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: theme.colorScheme.primary),
+                  borderSide: BorderSide(color: context.colors.label),
                 ),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               ),
@@ -640,7 +641,7 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
                   height: 24,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                    valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                   ),
                 )
               : IconButton(
@@ -648,7 +649,7 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
                   icon: Icon(
                     Icons.send,
                     color: _replyController.text.trim().isNotEmpty
-                        ? theme.colorScheme.primary
+                        ? context.colors.label
                         : theme.colorScheme.onSurface.withValues(alpha: 0.4),
                   ),
                 ),
@@ -679,7 +680,7 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
                 style: TextStyle(
                   fontSize: size * 0.6,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: context.colors.onSave,
                 ),
               ),
             ),
@@ -692,7 +693,7 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
                 style: TextStyle(
                   fontSize: size * 0.6,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: context.colors.onSave,
                 ),
               ),
             ),
@@ -708,7 +709,7 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
           style: TextStyle(
             fontSize: size * 0.6,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: context.colors.onSave,
           ),
         ),
       );
@@ -750,7 +751,7 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
               onPressed: () => Navigator.of(context).pop(),
               style: ElevatedButton.styleFrom(
                 backgroundColor: theme.colorScheme.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: context.colors.onSave,
               ),
               child: const Text('Go Back'),
             ),

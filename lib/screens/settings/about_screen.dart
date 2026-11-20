@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/update_service.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});
 
@@ -70,26 +71,26 @@ class _AboutScreenState extends State<AboutScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1F2937),
+        backgroundColor: context.colors.board,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFF10B981),
+                color: context.colors.finished,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.system_update,
-                color: Colors.white,
+                color: context.colors.onSave,
                 size: 20,
               ),
             ),
             const SizedBox(width: 12),
-            const Text(
+            Text(
               'Update Available',
-              style: TextStyle(color: Colors.white, fontSize: 18),
+              style: TextStyle(color: context.colors.onSave, fontSize: 18),
             ),
           ],
         ),
@@ -99,17 +100,17 @@ class _AboutScreenState extends State<AboutScreen> {
           children: [
             Text(
               'Version ${updateInfo.version} (${updateInfo.buildNumber}) is now available!',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+              style: TextStyle(color: context.colors.label, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 12),
             Text(
               'Current version: ${_versionInfo['version']} (${_versionInfo['buildNumber']})',
-              style: const TextStyle(color: Colors.grey, fontSize: 14),
+              style: TextStyle(color: context.colors.muted, fontSize: 14),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Release Notes:',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+              style: TextStyle(color: context.colors.label, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Container(
@@ -117,7 +118,7 @@ class _AboutScreenState extends State<AboutScreen> {
               child: SingleChildScrollView(
                 child: Text(
                   updateInfo.releaseNotes,
-                  style: const TextStyle(color: Colors.grey, fontSize: 13),
+                  style: TextStyle(color: context.colors.muted, fontSize: 13),
                 ),
               ),
             ),
@@ -126,9 +127,9 @@ class _AboutScreenState extends State<AboutScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text(
+            child: Text(
               'Later',
-              style: TextStyle(color: Colors.grey),
+              style: TextStyle(color: context.colors.muted),
             ),
           ),
           TextButton(
@@ -136,9 +137,9 @@ class _AboutScreenState extends State<AboutScreen> {
               Navigator.of(context).pop();
               UpdateService.instance.openReleasesPage();
             },
-            child: const Text(
+            child: Text(
               'View on GitHub',
-              style: TextStyle(color: Color(0xFF6366F1)),
+              style: TextStyle(color: context.colors.label),
             ),
           ),
           ElevatedButton(
@@ -147,8 +148,8 @@ class _AboutScreenState extends State<AboutScreen> {
               _downloadAndInstallUpdate(updateInfo);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF10B981),
-              foregroundColor: Colors.white,
+              backgroundColor: context.colors.finished,
+              foregroundColor: context.colors.onSave,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -164,39 +165,39 @@ class _AboutScreenState extends State<AboutScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1F2937),
+        backgroundColor: context.colors.board,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFF6366F1),
+                color: context.colors.save,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.check_circle,
-                color: Colors.white,
+                color: context.colors.onSave,
                 size: 20,
               ),
             ),
             const SizedBox(width: 12),
-            const Text(
+            Text(
               'You\'re Up to Date',
-              style: TextStyle(color: Colors.white, fontSize: 18),
+              style: TextStyle(color: context.colors.onSave, fontSize: 18),
             ),
           ],
         ),
         content: Text(
           'You have the latest version of GameLog (${_versionInfo['version']}).',
-          style: const TextStyle(color: Colors.grey),
+          style: TextStyle(color: context.colors.muted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text(
+            child: Text(
               'OK',
-              style: TextStyle(color: Color(0xFF6366F1)),
+              style: TextStyle(color: context.colors.label),
             ),
           ),
         ],
@@ -208,43 +209,43 @@ class _AboutScreenState extends State<AboutScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1F2937),
+        backgroundColor: context.colors.board,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFFF59E0B),
+                color: context.colors.warning,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.settings,
-                color: Colors.white,
+                color: context.colors.onSave,
                 size: 20,
               ),
             ),
             const SizedBox(width: 12),
-            const Text(
+            Text(
               'Setup Required',
-              style: TextStyle(color: Colors.white, fontSize: 18),
+              style: TextStyle(color: context.colors.onSave, fontSize: 18),
             ),
           ],
         ),
-        content: const Text(
+        content: Text(
           'Update checking is not configured yet. To enable automatic updates:\n\n'
           '1. Set up a GitHub repository\n'
           '2. Configure repository information in UpdateService\n'
           '3. Create releases with APK files\n\n'
           'See UPDATE_SETUP.md for detailed instructions.',
-          style: TextStyle(color: Colors.grey),
+          style: TextStyle(color: context.colors.muted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text(
+            child: Text(
               'OK',
-              style: TextStyle(color: Color(0xFF6366F1)),
+              style: TextStyle(color: context.colors.label),
             ),
           ),
           TextButton(
@@ -252,9 +253,9 @@ class _AboutScreenState extends State<AboutScreen> {
               Navigator.of(context).pop();
               UpdateService.instance.openReleasesPage();
             },
-            child: const Text(
+            child: Text(
               'Browse GitHub',
-              style: TextStyle(color: Color(0xFF6366F1)),
+              style: TextStyle(color: context.colors.label),
             ),
           ),
         ],
@@ -266,43 +267,43 @@ class _AboutScreenState extends State<AboutScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1F2937),
+        backgroundColor: context.colors.board,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFFEF4444),
+                color: context.colors.error,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.error,
-                color: Colors.white,
+                color: context.colors.onSave,
                 size: 20,
               ),
             ),
             const SizedBox(width: 12),
-            const Text(
+            Text(
               'Update Check Failed',
-              style: TextStyle(color: Colors.white, fontSize: 18),
+              style: TextStyle(color: context.colors.onSave, fontSize: 18),
             ),
           ],
         ),
-        content: const Text(
+        content: Text(
           'Unable to check for updates. This could be due to:\n\n'
           '• Repository not configured\n'
           '• No internet connection\n'
           '• GitHub API unavailable\n\n'
           'Please check your connection and try again, or visit GitHub manually.',
-          style: TextStyle(color: Colors.grey),
+          style: TextStyle(color: context.colors.muted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text(
+            child: Text(
               'OK',
-              style: TextStyle(color: Color(0xFF6366F1)),
+              style: TextStyle(color: context.colors.label),
             ),
           ),
           TextButton(
@@ -310,9 +311,9 @@ class _AboutScreenState extends State<AboutScreen> {
               Navigator.of(context).pop();
               UpdateService.instance.openReleasesPage();
             },
-            child: const Text(
+            child: Text(
               'View on GitHub',
-              style: TextStyle(color: Color(0xFF6366F1)),
+              style: TextStyle(color: context.colors.label),
             ),
           ),
         ],
@@ -323,9 +324,9 @@ class _AboutScreenState extends State<AboutScreen> {
   Future<void> _downloadAndInstallUpdate(UpdateInfo updateInfo) async {
     if (updateInfo.downloadUrl.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('No download link available. Please visit GitHub to download manually.'),
-          backgroundColor: Color(0xFFEF4444),
+          backgroundColor: context.colors.error,
         ),
       );
       UpdateService.instance.openReleasesPage();
@@ -442,8 +443,8 @@ class _AboutScreenState extends State<AboutScreen> {
               color: theme.colorScheme.primary,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Icon(Icons.videogame_asset,
-              color: Colors.white,
+            child: Icon(Icons.videogame_asset,
+              color: context.colors.onSave,
               size: 40,
             ),
           ),
@@ -548,12 +549,12 @@ class _AboutScreenState extends State<AboutScreen> {
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                color: context.colors.board,
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Icon(
                 _isCheckingForUpdates ? Icons.refresh : Icons.system_update,
-                color: theme.colorScheme.primary,
+                color: context.colors.label,
                 size: 16,
               ),
             ),
@@ -587,7 +588,7 @@ class _AboutScreenState extends State<AboutScreen> {
                 height: 16,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                  valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                 ),
               )
             else
@@ -660,11 +661,11 @@ class _AboutScreenState extends State<AboutScreen> {
         width: 48,
         height: 48,
         decoration: BoxDecoration(
-          color: const Color(0xFF6366F1),
+          color: context.colors.save,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: const Icon(Icons.videogame_asset,
-          color: Colors.white,
+        child: Icon(Icons.videogame_asset,
+          color: context.colors.onSave,
           size: 24,
         ),
       ),
@@ -675,17 +676,17 @@ class _AboutScreenState extends State<AboutScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1F2937),
+        backgroundColor: context.colors.board,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Coming Soon', style: TextStyle(color: Colors.white)),
-        content: const Text(
+        title: Text('Coming Soon', style: TextStyle(color: context.colors.label)),
+        content: Text(
           'This feature is currently under development and will be available in a future update.',
-          style: TextStyle(color: Colors.grey),
+          style: TextStyle(color: context.colors.muted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('OK', style: TextStyle(color: Color(0xFF6366F1))),
+            child: Text('OK', style: TextStyle(color: context.colors.label)),
           ),
         ],
       ),

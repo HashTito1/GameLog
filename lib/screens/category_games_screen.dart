@@ -5,6 +5,7 @@ import '../services/igdb_service.dart';
 import '../services/content_filter_service.dart';
 import 'game_detail_screen.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class CategoryGamesScreen extends StatefulWidget {
   final String categoryTitle;
   final String categoryType; // 'trending', 'popular', 'action', 'rpg', 'indie'
@@ -272,7 +273,7 @@ class _CategoryGamesScreenState extends State<CategoryGamesScreen> {
       body: _isLoading
           ? Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
               ),
             )
           : _games.isEmpty
@@ -358,29 +359,29 @@ class _CategoryGamesScreenState extends State<CategoryGamesScreen> {
                             height: double.infinity,
                             fit: BoxFit.cover,
                             placeholder: (context, url) => Container(
-                              color: Colors.grey[800],
-                              child: const Center(
+                              color: context.colors.board,
+                              child: Center(
                                 child: Icon(Icons.videogame_asset,
-                                  color: Colors.white54,
+                                  color: context.colors.muted,
                                   size: 32,
                                 ),
                               ),
                             ),
                             errorWidget: (context, url, error) => Container(
-                              color: Colors.grey[800],
-                              child: const Center(
+                              color: context.colors.board,
+                              child: Center(
                                 child: Icon(Icons.videogame_asset,
-                                  color: Colors.white54,
+                                  color: context.colors.muted,
                                   size: 32,
                                 ),
                               ),
                             ),
                           )
                         : Container(
-                            color: Colors.grey[800],
-                            child: const Center(
+                            color: context.colors.board,
+                            child: Center(
                               child: Icon(Icons.videogame_asset,
-                                color: Colors.white54,
+                                color: context.colors.muted,
                                 size: 32,
                               ),
                             ),
@@ -399,15 +400,15 @@ class _CategoryGamesScreenState extends State<CategoryGamesScreen> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.star,
-                              color: Color(0xFFFBBF24),
+                            Icon(Icons.star,
+                              color: context.colors.save,
                               size: 10,
                             ),
                             const SizedBox(width: 2),
                             Text(
                               game.averageRating.toStringAsFixed(1),
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: context.colors.onSave,
                                 fontSize: 9,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -461,14 +462,14 @@ class _CategoryGamesScreenState extends State<CategoryGamesScreen> {
                             return Container(
                               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                               decoration: BoxDecoration(
-                                color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                                color: context.colors.ledge,
                                 borderRadius: BorderRadius.circular(3),
                               ),
                               child: Text(
                                 genre,
                                 style: TextStyle(
                                   fontSize: 9,
-                                  color: theme.colorScheme.primary,
+                                  color: context.colors.label,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -497,7 +498,7 @@ class _CategoryGamesScreenState extends State<CategoryGamesScreen> {
       ),
       child: Center(
         child: CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+          valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
           strokeWidth: 2,
         ),
       ),

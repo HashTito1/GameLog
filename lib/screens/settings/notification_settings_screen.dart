@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class NotificationSettingsScreen extends StatefulWidget {
   const NotificationSettingsScreen({super.key});
 
@@ -186,8 +187,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       ),
       value: value,
       onChanged: onChanged,
-      activeThumbColor: theme.colorScheme.primary,
-      activeTrackColor: theme.colorScheme.primary.withValues(alpha: 0.3),
+      activeThumbColor: context.colors.label,
+      activeTrackColor: context.colors.ledge,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
     );
   }
@@ -203,10 +204,10 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       leading: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: theme.colorScheme.primary.withValues(alpha: 0.1),
+          color: context.colors.board,
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Icon(icon, color: theme.colorScheme.primary, size: 20),
+        child: Icon(icon, color: context.colors.label, size: 20),
       ),
       title: Text(
         title,
@@ -248,7 +249,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text('OK', style: TextStyle(color: theme.colorScheme.primary)),
+            child: Text('OK', style: TextStyle(color: context.colors.label)),
           ),
         ],
       ),
@@ -282,7 +283,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                 ),
               );
             },
-            child: Text('Clear', style: TextStyle(color: theme.colorScheme.primary)),
+            child: Text('Clear', style: TextStyle(color: context.colors.onSave)),
           ),
         ],
       ),

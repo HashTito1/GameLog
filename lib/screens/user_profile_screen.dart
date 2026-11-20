@@ -11,6 +11,7 @@ import '../services/follow_service.dart';
 import 'game_detail_screen.dart';
 import '../models/game.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class UserProfileScreen extends StatefulWidget {
   final String userId;
   
@@ -219,7 +220,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey,
+                color: context.colors.ledge,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -228,17 +229,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               children: [
                 Icon(
                   Icons.playlist_play,
-                  color: theme.colorScheme.secondary,
+                  color: context.colors.label,
                   size: 24,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     playlist['name'] ?? 'Untitled Playlist',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: context.colors.label,
                     ),
                   ),
                 ),
@@ -248,28 +249,28 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             ListTile(
               leading: Icon(
                 playlist['isPublic'] == true ? Icons.lock : Icons.public,
-                color: theme.colorScheme.primary,
+                color: context.colors.label,
               ),
               title: Text(
                 playlist['isPublic'] == true ? 'Make Private' : 'Make Public',
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: context.colors.label),
               ),
               subtitle: Text(
                 playlist['isPublic'] == true 
                     ? 'Only you will be able to see this playlist'
                     : 'Others will be able to see this playlist on your profile',
-                style: const TextStyle(color: Colors.grey, fontSize: 12),
+                style: TextStyle(color: context.colors.muted, fontSize: 12),
               ),
               onTap: () => _togglePlaylistPrivacy(playlist),
             ),
             ListTile(
               leading: Icon(
                 Icons.visibility,
-                color: theme.colorScheme.secondary,
+                color: context.colors.label,
               ),
-              title: const Text(
+              title: Text(
                 'View Playlist',
-                style: TextStyle(color: Colors.white),
+                style: TextStyle(color: context.colors.label),
               ),
               onTap: () {
                 Navigator.pop(context);
@@ -300,7 +301,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         playlist['isPublic'] = newPrivacy;
       });
       
-      final theme = Theme.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -308,14 +308,14 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 ? 'Playlist is now public' 
                 : 'Playlist is now private',
           ),
-          backgroundColor: theme.colorScheme.secondary,
+          backgroundColor: context.colors.save,
         ),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Failed to update playlist privacy: $e'),
-          backgroundColor: Colors.red,
+          backgroundColor: context.colors.error,
         ),
       );
     }
@@ -352,7 +352,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   children: [
                     Icon(
                       Icons.playlist_play,
-                      color: theme.colorScheme.secondary,
+                      color: context.colors.label,
                       size: 24,
                     ),
                     const SizedBox(width: 12),
@@ -362,18 +362,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         children: [
                           Text(
                             playlist['name'] ?? 'Untitled Playlist',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                              color: context.colors.label,
                             ),
                           ),
                           if (playlist['description'] != null && playlist['description'].toString().isNotEmpty)
                             Text(
                               playlist['description'],
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
-                                color: Colors.grey,
+                                color: context.colors.muted,
                               ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -383,7 +383,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     ),
                     IconButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close, color: Colors.grey),
+                      icon: Icon(Icons.close, color: context.colors.muted),
                     ),
                   ],
                 ),
@@ -404,21 +404,21 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     final games = List<Map<String, dynamic>>.from(playlist['games'] ?? []);
     
     if (games.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               Icons.playlist_remove,
               size: 64,
-              color: Colors.grey,
+              color: context.colors.muted,
             ),
             SizedBox(height: 16),
             Text(
               'This playlist is empty',
               style: TextStyle(
                 fontSize: 16,
-                color: Colors.grey,
+                color: context.colors.muted,
               ),
             ),
           ],
@@ -470,7 +470,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               child: Center(
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).colorScheme.primary),
+                                  valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                                 ),
                               ),
                             ),
@@ -503,10 +503,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       children: [
                         Text(
                           game['title'] ?? game['name'] ?? 'Unknown Game',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: context.colors.label,
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -515,25 +515,25 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         if (game['developer'] != null && game['developer'].toString().isNotEmpty)
                           Text(
                             game['developer'],
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: Colors.grey,
+                              color: context.colors.muted,
                             ),
                           ),
                         if (game['releaseDate'] != null && game['releaseDate'].toString().isNotEmpty)
                           Text(
                             game['releaseDate'],
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: Colors.grey,
+                              color: context.colors.muted,
                             ),
                           ),
                       ],
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.arrow_forward_ios,
-                    color: Colors.grey,
+                    color: context.colors.muted,
                     size: 16,
                   ),
                 ],
@@ -564,7 +564,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             onPressed: () => Navigator.of(context).pop(),
           ),
         ),
-        body: Center(child: CircularProgressIndicator(color: theme.colorScheme.primary)),
+        body: Center(child: CircularProgressIndicator(color: context.colors.label)),
       );
     }
 
@@ -658,10 +658,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: [
-                          Theme.of(context).colorScheme.primary,
-                          Theme.of(context).colorScheme.secondary,
-                          Theme.of(context).colorScheme.tertiary ?? Theme.of(context).colorScheme.primary,
-                          Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
+                          context.colors.board,
+                          context.colors.board,
+                          Theme.of(context).colorScheme.tertiary ?? context.colors.board,
+                          context.colors.board,
                         ],
                       )
                     : null,
@@ -702,7 +702,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     height: 100,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 3),
+                      border: Border.all(color: context.colors.label, width: 3),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.3),
@@ -719,7 +719,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               placeholder: (context, url) => Center(
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).colorScheme.primary),
+                                  valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                                 ),
                               ),
                               errorWidget: (context, url, error) => _buildDefaultAvatar(displayName),
@@ -731,13 +731,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   // Name and username
                   Text(
                     displayName,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: context.colors.label,
                       shadows: [
                         Shadow(
-                          color: Colors.black54,
+                          color: context.colors.ledge,
                           offset: Offset(0, 2),
                           blurRadius: 4,
                         ),
@@ -747,12 +747,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   const SizedBox(height: 4),
                   Text(
                     '@$username',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
-                      color: Colors.white70,
+                      color: context.colors.muted,
                       shadows: [
                         Shadow(
-                          color: Colors.black54,
+                          color: context.colors.ledge,
                           offset: Offset(0, 1),
                           blurRadius: 2,
                         ),
@@ -766,7 +766,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         ),
       ),
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+        icon: Icon(Icons.arrow_back_ios, color: context.colors.label),
         onPressed: () => Navigator.of(context).pop(),
       ),
     );
@@ -779,18 +779,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Theme.of(context).colorScheme.primary,
-            Theme.of(context).colorScheme.secondary,
+            context.colors.board,
+            context.colors.board,
           ],
         ),
       ),
       child: Center(
         child: Text(
           displayName.isNotEmpty ? displayName[0].toUpperCase() : 'U',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 48,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: context.colors.label,
           ),
         ),
       ),
@@ -829,30 +829,29 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   Widget _buildStatItem(String value, String label, IconData icon) {
-    final theme = Theme.of(context);
     
     return Column(
       children: [
         Icon(
           icon,
-          color: theme.colorScheme.primary,
+          color: context.colors.label,
           size: 20,
         ),
         const SizedBox(height: 6),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: context.colors.label,
           ),
         ),
         const SizedBox(height: 2),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
-            color: Colors.grey,
+            color: context.colors.muted,
           ),
         ),
       ],
@@ -890,11 +889,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(
                 Icons.favorite,
-                color: Color(0xFFEC4899),
+                color: context.colors.save,
                 size: 20,
               ),
               SizedBox(width: 8),
@@ -903,7 +902,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: context.colors.onSave,
                 ),
               ),
             ],
@@ -957,10 +956,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         children: [
                           Text(
                             _favoriteGame!.title,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                              color: context.colors.label,
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -969,25 +968,25 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           if (_favoriteGame!.releaseDate.isNotEmpty)
                             Text(
                               _favoriteGame!.releaseDate,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.grey,
+                                color: context.colors.muted,
                               ),
                             ),
                           const SizedBox(height: 6),
                           Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.star,
-                                color: Color(0xFFFBBF24),
+                                color: context.colors.save,
                                 size: 14,
                               ),
                               const SizedBox(width: 4),
                               Text(
                                 _favoriteGame!.averageRating.toStringAsFixed(1),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
-                                  color: Colors.white,
+                                  color: context.colors.onSave,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -996,9 +995,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         ],
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.arrow_forward_ios,
-                      color: Colors.grey,
+                      color: context.colors.muted,
                       size: 16,
                     ),
                   ],
@@ -1014,11 +1013,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
               ),
-              child: const Column(
+              child: Column(
                 children: [
                   Icon(
                     Icons.videogame_asset,
-                    color: Colors.grey,
+                    color: context.colors.muted,
                     size: 40,
                   ),
                   SizedBox(height: 8),
@@ -1026,7 +1025,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     'No favorite game selected',
                     style: TextStyle(
                       fontSize: 14,
-                      color: Colors.grey,
+                      color: context.colors.muted,
                     ),
                   ),
                 ],
@@ -1063,23 +1062,23 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             children: [
               Icon(
                 Icons.playlist_play,
-                color: theme.colorScheme.secondary,
+                color: context.colors.label,
                 size: 20,
               ),
               const SizedBox(width: 8),
-              const Text(
+              Text(
                 'Playlists',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: context.colors.label,
                 ),
               ),
               const Spacer(),
               Text(
                 '${_userPlaylists.length}',
                 style: TextStyle(
-                  color: theme.colorScheme.secondary,
+                  color: context.colors.label,
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),
@@ -1115,10 +1114,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Flexible( // Wrapped in Flexible to prevent overflow
                               child: Text(
                                 playlist['name'] ?? 'Untitled',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.white,
+                                  color: context.colors.label,
                                 ),
                                 maxLines: 2, // Increased from 1 to 2 for better text display
                                 overflow: TextOverflow.ellipsis,
@@ -1129,7 +1128,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               Icon(
                                 playlist['isPublic'] == true ? Icons.public : Icons.lock,
                                 size: 12,
-                                color: playlist['isPublic'] == true ? theme.colorScheme.secondary : theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                                color: playlist['isPublic'] == true ? context.colors.label : theme.colorScheme.onSurface.withValues(alpha: 0.7),
                               ),
                             ],
                           ],
@@ -1137,17 +1136,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         const SizedBox(height: 4),
                         Text(
                           '${(playlist['games'] as List?)?.length ?? 0} games',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10,
-                            color: Colors.grey,
+                            color: context.colors.muted,
                           ),
                         ),
                         if (_isCurrentUser && playlist['isPublic'] != true)
-                          const Text(
+                          Text(
                             'Private',
                             style: TextStyle(
                               fontSize: 9,
-                              color: Colors.grey,
+                              color: context.colors.muted,
                               fontStyle: FontStyle.italic,
                             ),
                           ),
@@ -1156,7 +1155,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           alignment: Alignment.centerRight,
                           child: Icon(
                             Icons.playlist_play,
-                            color: Theme.of(context).colorScheme.secondary,
+                            color: context.colors.label,
                             size: 16,
                           ),
                         ),
@@ -1192,20 +1191,20 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         return ElevatedButton.icon(
           onPressed: _isLoadingAction ? null : _sendFriendRequest,
           icon: _isLoadingAction
-              ? const SizedBox(
+              ? SizedBox(
                   width: 16,
                   height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  child: CircularProgressIndicator(strokeWidth: 2, color: context.colors.label),
                 )
               : const Icon(Icons.person_add, size: 18),
           label: const Text('Send Friend Request'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.1),
-            foregroundColor: theme.colorScheme.primary,
+            backgroundColor: context.colors.board,
+            foregroundColor: context.colors.label,
             padding: const EdgeInsets.symmetric(vertical: 12),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
-              side: BorderSide(color: theme.colorScheme.primary.withValues(alpha: 0.3)),
+              side: BorderSide(color: context.colors.label.withValues(alpha: 0.3)),
             ),
             elevation: 0,
           ),
@@ -1216,12 +1215,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           icon: const Icon(Icons.schedule, size: 18),
           label: const Text('Request Sent'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.grey.withValues(alpha: 0.1),
-            foregroundColor: Colors.grey,
+            backgroundColor: context.colors.ledge.withValues(alpha: 0.1),
+            foregroundColor: context.colors.muted,
             padding: const EdgeInsets.symmetric(vertical: 12),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
-              side: BorderSide(color: Colors.grey.withValues(alpha: 0.3)),
+              side: BorderSide(color: context.colors.ledge.withValues(alpha: 0.3)),
             ),
             elevation: 0,
           ),
@@ -1233,20 +1232,20 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               child: ElevatedButton.icon(
                 onPressed: _isLoadingAction ? null : _acceptFriendRequest,
                 icon: _isLoadingAction
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 16,
                         height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        child: CircularProgressIndicator(strokeWidth: 2, color: context.colors.label),
                       )
                     : const Icon(Icons.check, size: 18),
                 label: const Text('Accept'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: theme.colorScheme.secondary.withValues(alpha: 0.1),
-                  foregroundColor: theme.colorScheme.secondary,
+                  backgroundColor: context.colors.board,
+                  foregroundColor: context.colors.label,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
-                    side: BorderSide(color: theme.colorScheme.secondary.withValues(alpha: 0.3)),
+                    side: BorderSide(color: context.colors.label.withValues(alpha: 0.3)),
                   ),
                   elevation: 0,
                 ),
@@ -1276,10 +1275,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         return ElevatedButton.icon(
           onPressed: _isLoadingAction ? null : _removeFriend,
           icon: _isLoadingAction
-              ? const SizedBox(
+              ? SizedBox(
                   width: 16,
                   height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  child: CircularProgressIndicator(strokeWidth: 2, color: context.colors.label),
                 )
               : const Icon(Icons.person_remove, size: 18),
           label: const Text('Remove Friend'),
@@ -1311,9 +1310,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('Friend request sent!'),
-              backgroundColor: Colors.green,
+              backgroundColor: context.colors.finished,
             ),
           );
         }
@@ -1323,7 +1322,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to send friend request: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
           ),
         );
       }
@@ -1344,9 +1343,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('Friend request accepted!'),
-              backgroundColor: Colors.green,
+              backgroundColor: context.colors.finished,
             ),
           );
         }
@@ -1356,7 +1355,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to accept friend request: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
           ),
         );
       }
@@ -1377,9 +1376,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('Friend request declined'),
-              backgroundColor: Colors.orange,
+              backgroundColor: context.colors.warning,
             ),
           );
         }
@@ -1389,7 +1388,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to decline friend request: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
           ),
         );
       }
@@ -1410,9 +1409,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('Friend removed'),
-              backgroundColor: Colors.red,
+              backgroundColor: context.colors.error,
             ),
           );
         }
@@ -1422,7 +1421,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to remove friend: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
           ),
         );
       }
@@ -1456,7 +1455,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             children: [
               Icon(
                 Icons.people,
-                color: Theme.of(context).colorScheme.primary,
+                color: context.colors.label,
                 size: 20,
               ),
               SizedBox(width: 8),
@@ -1465,7 +1464,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: context.colors.label,
                 ),
               ),
             ],
@@ -1493,16 +1492,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               child: ElevatedButton.icon(
                 onPressed: _isLoadingFollow ? null : _toggleFollow,
                 icon: _isLoadingFollow
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 16,
                         height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        child: CircularProgressIndicator(strokeWidth: 2, color: context.colors.label),
                       )
                     : Icon(_isFollowing ? Icons.person_remove : Icons.person_add),
                 label: Text(_isFollowing ? 'Unfollow' : 'Follow'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _isFollowing ? theme.colorScheme.outline.withValues(alpha: 0.3) : theme.colorScheme.secondary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: _isFollowing ? theme.colorScheme.outline.withValues(alpha: 0.3) : context.colors.label,
+                  foregroundColor: context.colors.label,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -1521,18 +1520,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       children: [
         Text(
           count.toString(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 18, // Reduced from 20
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: context.colors.label,
           ),
         ),
         const SizedBox(height: 2),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
-            color: Colors.grey,
+            color: context.colors.muted,
           ),
         ),
       ],
@@ -1550,9 +1549,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         setState(() => _realTimeFollowers = _realTimeFollowers - 1);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('Unfollowed successfully'),
-              backgroundColor: Colors.orange,
+              backgroundColor: context.colors.warning,
             ),
           );
         }
@@ -1563,9 +1562,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         setState(() => _realTimeFollowers = _realTimeFollowers + 1);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('Following successfully'),
-              backgroundColor: Colors.green,
+              backgroundColor: context.colors.finished,
             ),
           );
         }
@@ -1582,7 +1581,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to ${_isFollowing ? 'unfollow' : 'follow'}: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
           ),
         );
       }

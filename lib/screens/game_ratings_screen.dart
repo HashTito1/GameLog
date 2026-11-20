@@ -9,6 +9,7 @@ import '../services/rating_interaction_service.dart';
 import '../services/firebase_auth_service.dart';
 import 'user_profile_screen.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class GameRatingsScreen extends StatefulWidget {
   final String gameId;
   final String gameName;
@@ -238,7 +239,7 @@ class _GameRatingsScreenState extends State<GameRatingsScreen> {
       body: _isLoading
           ? Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
               ),
             )
           : _ratings.isEmpty
@@ -259,13 +260,13 @@ class _GameRatingsScreenState extends State<GameRatingsScreen> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                color: context.colors.board,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.star_outline,
                 size: 48,
-                color: theme.colorScheme.primary.withValues(alpha: 0.6),
+                color: context.colors.label.withValues(alpha: 0.6),
               ),
             ),
             const SizedBox(height: 20),
@@ -356,7 +357,7 @@ class _GameRatingsScreenState extends State<GameRatingsScreen> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                      color: context.colors.label.withValues(alpha: 0.3),
                       width: 1.5,
                     ),
                   ),
@@ -407,10 +408,10 @@ class _GameRatingsScreenState extends State<GameRatingsScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                  color: context.colors.board,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                    color: context.colors.label.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
@@ -419,7 +420,7 @@ class _GameRatingsScreenState extends State<GameRatingsScreen> {
                     Icon(
                       Icons.star,
                       size: 12,
-                      color: theme.colorScheme.primary,
+                      color: context.colors.label,
                     ),
                     const SizedBox(width: 3),
                     Text(
@@ -427,7 +428,7 @@ class _GameRatingsScreenState extends State<GameRatingsScreen> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.primary,
+                        color: context.colors.label,
                       ),
                     ),
                   ],
@@ -454,7 +455,7 @@ class _GameRatingsScreenState extends State<GameRatingsScreen> {
                       Icon(
                         Icons.star,
                         size: 16,
-                        color: theme.colorScheme.primary,
+                        color: context.colors.label,
                       ),
                     // Half star overlay
                     if (rating.rating == index + 0.5)
@@ -463,7 +464,7 @@ class _GameRatingsScreenState extends State<GameRatingsScreen> {
                         child: Icon(
                           Icons.star,
                           size: 16,
-                          color: theme.colorScheme.primary,
+                          color: context.colors.label,
                         ),
                       ),
                   ],
@@ -500,7 +501,7 @@ class _GameRatingsScreenState extends State<GameRatingsScreen> {
               _buildActionButton(
                 icon: _isRatingLiked(rating) ? Icons.favorite : Icons.favorite_border,
                 label: rating.likeCount.toString(),
-                color: _isRatingLiked(rating) ? Colors.red : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                color: _isRatingLiked(rating) ? context.colors.error : theme.colorScheme.onSurface.withValues(alpha: 0.6),
                 onTap: () => _toggleRatingLike(rating),
               ),
               const SizedBox(width: 16),
@@ -674,7 +675,7 @@ class _GameRatingsScreenState extends State<GameRatingsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(wasLiked ? 'Rating unliked!' : 'Rating liked!'),
-            backgroundColor: Colors.green,
+            backgroundColor: context.colors.finished,
             duration: const Duration(seconds: 1),
           ),
         );
@@ -707,7 +708,7 @@ class _GameRatingsScreenState extends State<GameRatingsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to toggle like: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
           ),
         );
       }
@@ -953,7 +954,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
       body: _isLoading
           ? Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
               ),
             )
           : Column(
@@ -1004,7 +1005,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                    color: context.colors.label.withValues(alpha: 0.3),
                     width: 1.5,
                   ),
                 ),
@@ -1056,10 +1057,10 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                  color: context.colors.board,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                    color: context.colors.label.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
@@ -1068,7 +1069,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                     Icon(
                       Icons.star,
                       size: 12,
-                      color: theme.colorScheme.primary,
+                      color: context.colors.label,
                     ),
                     const SizedBox(width: 3),
                     Text(
@@ -1076,7 +1077,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.primary,
+                        color: context.colors.label,
                       ),
                     ),
                   ],
@@ -1103,7 +1104,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                       Icon(
                         Icons.star,
                         size: 16,
-                        color: theme.colorScheme.primary,
+                        color: context.colors.label,
                       ),
                     // Half star overlay
                     if (widget.rating.rating == index + 0.5)
@@ -1112,7 +1113,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                         child: Icon(
                           Icons.star,
                           size: 16,
-                          color: theme.colorScheme.primary,
+                          color: context.colors.label,
                         ),
                       ),
                   ],
@@ -1149,7 +1150,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
               _buildActionButton(
                 icon: _isLiked ? Icons.favorite : Icons.favorite_border,
                 label: _likeCount.toString(),
-                color: _isLiked ? Colors.red : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                color: _isLiked ? context.colors.error : theme.colorScheme.onSurface.withValues(alpha: 0.6),
                 onTap: _toggleLike,
               ),
               const SizedBox(width: 16),
@@ -1253,7 +1254,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                    color: context.colors.label.withValues(alpha: 0.3),
                     width: 1.5,
                   ),
                 ),
@@ -1297,10 +1298,10 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                              color: context.colors.ledge,
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                color: theme.colorScheme.primary.withValues(alpha: 0.5),
+                                color: context.colors.label.withValues(alpha: 0.5),
                                 width: 1,
                               ),
                             ),
@@ -1309,7 +1310,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
-                                color: theme.colorScheme.primary,
+                                color: context.colors.label,
                                 letterSpacing: 0.5,
                               ),
                             ),
@@ -1332,7 +1333,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
               _buildActionButton(
                 icon: isLiked ? Icons.favorite : Icons.favorite_border,
                 label: comment.likeCount.toString(),
-                color: isLiked ? Colors.red : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                color: isLiked ? context.colors.error : theme.colorScheme.onSurface.withValues(alpha: 0.6),
                 onTap: () => _toggleCommentLike(comment),
               ),
             ],
@@ -1431,7 +1432,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: theme.colorScheme.primary),
+                  borderSide: BorderSide(color: context.colors.label),
                 ),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               ),
@@ -1445,7 +1446,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                   height: 24,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                    valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                   ),
                 )
               : IconButton(
@@ -1453,7 +1454,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                   icon: Icon(
                     Icons.send,
                     color: _hasCommentText
-                        ? theme.colorScheme.primary
+                        ? context.colors.label
                         : theme.colorScheme.onSurface.withValues(alpha: 0.4),
                   ),
                 ),

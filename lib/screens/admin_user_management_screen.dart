@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../services/admin_service.dart';
 import '../services/user_data_service.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class AdminUserManagementScreen extends StatefulWidget {
   const AdminUserManagementScreen({super.key});
 
@@ -71,7 +72,7 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('User "$username" not found'),
-              backgroundColor: Colors.red,
+              backgroundColor: context.colors.error,
             ),
           );
         }
@@ -85,7 +86,7 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('$username is already an admin'),
-              backgroundColor: Colors.orange,
+              backgroundColor: context.colors.warning,
             ),
           );
         }
@@ -116,8 +117,8 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
             ),
             ElevatedButton(
               onPressed: () => Navigator.of(context).pop(true),
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-              child: const Text('Add Admin', style: TextStyle(color: Colors.white)),
+              style: ElevatedButton.styleFrom(backgroundColor: context.colors.finished),
+              child: Text('Add Admin', style: TextStyle(color: context.colors.onSave)),
             ),
           ],
         ),
@@ -132,7 +133,7 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('$username added as admin successfully'),
-              backgroundColor: Colors.green,
+              backgroundColor: context.colors.finished,
             ),
           );
         }
@@ -142,7 +143,7 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to add admin: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
           ),
         );
       }
@@ -162,8 +163,8 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Remove', style: TextStyle(color: Colors.white)),
+            style: ElevatedButton.styleFrom(backgroundColor: context.colors.error),
+            child: Text('Remove', style: TextStyle(color: context.colors.onSave)),
           ),
         ],
       ),
@@ -178,7 +179,7 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('${admin['displayName']} removed from admin privileges'),
-              backgroundColor: Colors.orange,
+              backgroundColor: context.colors.warning,
             ),
           );
         }
@@ -187,7 +188,7 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Failed to remove admin: $e'),
-              backgroundColor: Colors.red,
+              backgroundColor: context.colors.error,
             ),
           );
         }
@@ -221,7 +222,7 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
       body: _isLoading
           ? Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
               ),
             )
           : !_isSuperAdmin
@@ -316,7 +317,7 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: theme.colorScheme.primary),
+                      borderSide: BorderSide(color: context.colors.label),
                     ),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
@@ -331,7 +332,7 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
                 label: const Text('Add'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.colorScheme.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: context.colors.onSave,
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 ),
               ),
@@ -400,7 +401,7 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isSuperAdmin 
-              ? theme.colorScheme.primary.withValues(alpha: 0.5)
+              ? context.colors.label.withValues(alpha: 0.5)
               : theme.colorScheme.outline.withValues(alpha: 0.3),
         ),
       ),
@@ -427,7 +428,7 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                          color: context.colors.ledge,
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
@@ -435,7 +436,7 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
-                            color: theme.colorScheme.primary,
+                            color: context.colors.label,
                           ),
                         ),
                       ),
@@ -463,7 +464,7 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
           if (!isSuperAdmin)
             IconButton(
               onPressed: () => _removeAdmin(admin),
-              icon: const Icon(Icons.remove_circle, color: Colors.red),
+              icon: Icon(Icons.remove_circle, color: context.colors.error),
               tooltip: 'Remove Admin',
             ),
         ],
@@ -490,10 +491,10 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
               color: theme.colorScheme.primary,
               child: Text(
                 displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: context.colors.onSave,
                 ),
               ),
             ),
@@ -503,10 +504,10 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
               color: theme.colorScheme.primary,
               child: Text(
                 displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: context.colors.onSave,
                 ),
               ),
             ),
@@ -519,10 +520,10 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
         backgroundColor: theme.colorScheme.primary,
         child: Text(
           displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: context.colors.onSave,
           ),
         ),
       );

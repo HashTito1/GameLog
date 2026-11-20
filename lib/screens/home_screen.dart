@@ -15,6 +15,7 @@ import 'category_games_screen.dart';
 import 'search_screen.dart';
 import '../services/recommendation_service.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -135,7 +136,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error loading games: $e'),
-            backgroundColor: const Color(0xFFEA4335),
+            backgroundColor: context.colors.error,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
@@ -338,7 +339,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildMainContent(ThemeData theme) {
     return RefreshIndicator(
       onRefresh: _loadAllGames,
-      color: theme.colorScheme.primary,
+      color: context.colors.label,
       backgroundColor: theme.colorScheme.surface,
       child: SingleChildScrollView(
         padding: const EdgeInsets.only(top: 8),
@@ -380,16 +381,12 @@ class _HomeScreenState extends State<HomeScreen> {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF4285F4), Color(0xFF34A853), Color(0xFFFBBC05), Color(0xFFEA4335)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              color: context.colors.save,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.videogame_asset,
-              color: Colors.white,
+              color: context.colors.label,
               size: 18,
             ),
           ),
@@ -504,7 +501,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: theme.colorScheme.surface,
                         child: Center(
                           child: CircularProgressIndicator(
-                            valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                            valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                           ),
                         ),
                       ),
@@ -547,8 +544,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 right: 12, // Reduced from 16
                 child: Text(
                   game.title,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.colors.label,
                     fontSize: 14, // Reduced from 16
                     fontWeight: FontWeight.bold,
                   ),
@@ -611,12 +608,12 @@ class _HomeScreenState extends State<HomeScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                  color: context.colors.board,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   Icons.arrow_forward,
-                  color: theme.colorScheme.primary,
+                  color: context.colors.label,
                   size: 24,
                 ),
               ),
@@ -659,12 +656,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                        color: context.colors.board,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(
                         Icons.auto_awesome,
-                        color: theme.colorScheme.primary,
+                        color: context.colors.label,
                         size: 20,
                       ),
                     ),
@@ -827,7 +824,7 @@ class _HomeScreenState extends State<HomeScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+            valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
             strokeWidth: 3,
           ),
           const SizedBox(height: 16),
@@ -865,14 +862,14 @@ class _HomeScreenState extends State<HomeScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                  color: context.colors.ledge,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.3)),
+                  border: Border.all(color: context.colors.label.withValues(alpha: 0.3)),
                 ),
                 child: Text(
                   'Daily Selection',
                   style: TextStyle(
-                    color: theme.colorScheme.primary,
+                    color: context.colors.label,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),
@@ -936,7 +933,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: theme.colorScheme.surface,
                         child: Center(
                           child: CircularProgressIndicator(
-                            valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                            valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                           ),
                         ),
                       ),
@@ -978,8 +975,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Text(
                       game.title,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: context.colors.label,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -989,8 +986,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 4),
                     Text(
                       game.developer,
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: context.colors.muted,
                         fontSize: 14,
                       ),
                     ),
@@ -1002,7 +999,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(width: 4),
                           Text(
                             game.averageRating.toStringAsFixed(1),
-                            style: const TextStyle(color: Colors.white, fontSize: 14),
+                            style: TextStyle(color: context.colors.label, fontSize: 14),
                           ),
                           const Spacer(),
                         ],
@@ -1012,10 +1009,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: theme.colorScheme.primary,
                             borderRadius: BorderRadius.circular(16),
                           ),
-                          child: const Text(
+                          child: Text(
                             'Review',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: context.colors.onSave,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -1035,10 +1032,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: theme.colorScheme.primary,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Text(
+                  child: Text(
                     'FEATURED',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: context.colors.onSave,
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
                     ),
@@ -1093,13 +1090,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                      color: context.colors.board,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
                       Icons.people_outline,
                       size: 18, // Reduced from 20
-                      color: theme.colorScheme.primary,
+                      color: context.colors.label,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -1188,7 +1185,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 CircleAvatar(
                   radius: 12,
-                  backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.1),
+                  backgroundColor: context.colors.board,
                   backgroundImage: profileImage != null && profileImage.isNotEmpty
                       ? CachedNetworkImageProvider(profileImage)
                       : null,
@@ -1196,7 +1193,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ? Text(
                           username.isNotEmpty ? username[0].toUpperCase() : 'F',
                           style: TextStyle(
-                            color: theme.colorScheme.primary,
+                            color: context.colors.label,
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
                           ),
@@ -1269,7 +1266,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                    color: context.colors.board,
                     borderRadius: BorderRadius.circular(3),
                   ),
                   child: Row(
@@ -1278,13 +1275,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       Icon(
                         Icons.thumb_up_outlined,
                         size: 9,
-                        color: theme.colorScheme.primary,
+                        color: context.colors.label,
                       ),
                       const SizedBox(width: 1),
                       Text(
                         '${review.likeCount}',
                         style: TextStyle(
-                          color: theme.colorScheme.primary,
+                          color: context.colors.label,
                           fontSize: 9,
                           fontWeight: FontWeight.w500,
                         ),
@@ -1344,12 +1341,12 @@ class _HomeScreenState extends State<HomeScreen> {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                  color: context.colors.ledge,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Icon(
                   Icons.auto_awesome,
-                  color: theme.colorScheme.primary,
+                  color: context.colors.label,
                   size: 16,
                 ),
               ),
@@ -1476,13 +1473,13 @@ class _HomeScreenState extends State<HomeScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             decoration: BoxDecoration(
-              border: Border.all(color: theme.colorScheme.primary),
+              border: Border.all(color: context.colors.label),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Text(
               'Review',
               style: TextStyle(
-                color: theme.colorScheme.primary,
+                color: context.colors.label,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -1505,7 +1502,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           child: Center(
             child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+              valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
               strokeWidth: 2,
             ),
           ),
@@ -1586,7 +1583,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
                 child: Icon(
                   Icons.arrow_forward,
-                  color: theme.colorScheme.primary,
+                  color: context.colors.label,
                   size: 18,
                 ),
               ),
@@ -1649,7 +1646,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: theme.colorScheme.surface,
                             child: Center(
                               child: CircularProgressIndicator(
-                                valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                                valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                                 strokeWidth: 2,
                               ),
                             ),
@@ -1750,7 +1747,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Text(
                 '$rank',
                 style: TextStyle(
-                  color: rank <= 3 ? theme.colorScheme.primary : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                  color: rank <= 3 ? context.colors.label : theme.colorScheme.onSurface.withValues(alpha: 0.6),
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
@@ -1825,13 +1822,13 @@ class _HomeScreenState extends State<HomeScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: BoxDecoration(
-                border: Border.all(color: theme.colorScheme.primary),
+                border: Border.all(color: context.colors.label),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
                 'Review',
                 style: TextStyle(
-                  color: theme.colorScheme.primary,
+                  color: context.colors.label,
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                 ),
@@ -1845,13 +1842,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildCategoryGrid(ThemeData theme) {
     final categories = [
-      {'name': 'Action', 'icon': Icons.flash_on, 'color': const Color(0xFFEA4335), 'type': 'shooter'},
-      {'name': 'Adventure', 'icon': Icons.explore, 'color': const Color(0xFF34A853), 'type': 'adventure'},
-      {'name': 'RPG', 'icon': Icons.auto_stories, 'color': const Color(0xFF8B5CF6), 'type': 'rpg'},
-      {'name': 'Strategy', 'icon': Icons.psychology, 'color': const Color(0xFFFBBC05), 'type': 'strategy'},
-      {'name': 'Indie', 'icon': Icons.palette, 'color': const Color(0xFFFF6B6B), 'type': 'indie'},
-      {'name': '${DateTime.now().year - 1} Winners', 'icon': Icons.emoji_events, 'color': const Color(0xFFFFD700), 'type': 'goty'},
-      {'name': 'Trending', 'icon': Icons.trending_up, 'color': const Color(0xFF4ECDC4), 'type': 'trending'},
+      {'name': 'Action', 'icon': Icons.flash_on, 'color': context.colors.label, 'type': 'shooter'},
+      {'name': 'Adventure', 'icon': Icons.explore, 'color': context.colors.label, 'type': 'adventure'},
+      {'name': 'RPG', 'icon': Icons.auto_stories, 'color': context.colors.label, 'type': 'rpg'},
+      {'name': 'Strategy', 'icon': Icons.psychology, 'color': context.colors.label, 'type': 'strategy'},
+      {'name': 'Indie', 'icon': Icons.palette, 'color': context.colors.label, 'type': 'indie'},
+      {'name': '${DateTime.now().year - 1} Winners', 'icon': Icons.emoji_events, 'color': context.colors.label, 'type': 'goty'},
+      {'name': 'Trending', 'icon': Icons.trending_up, 'color': context.colors.label, 'type': 'trending'},
     ];
 
     return GridView.builder(

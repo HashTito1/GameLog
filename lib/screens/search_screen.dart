@@ -7,6 +7,7 @@ import '../services/content_filter_service.dart';
 import '../services/theme_service.dart';
 import 'game_detail_screen.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
 
@@ -248,7 +249,7 @@ class _SearchScreenState extends State<SearchScreen> {
     if (_isLoading) {
       return Center(
         child: CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+          valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
         ),
       );
     }
@@ -333,7 +334,7 @@ class _SearchScreenState extends State<SearchScreen> {
               label: const Text('Clear Filters'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: theme.colorScheme.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: context.colors.onSave,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -607,7 +608,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
             onPressed: _clearFilters,
             child: Text(
               'Clear All',
-              style: TextStyle(color: theme.colorScheme.primary),
+              style: TextStyle(color: context.colors.label),
             ),
           ),
         ],
@@ -698,24 +699,24 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
-                color: isSelected ? theme.colorScheme.primary.withValues(alpha: 0.1) : Colors.transparent,
+                color: isSelected ? context.colors.label.withValues(alpha: 0.1) : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: isSelected ? theme.colorScheme.primary : Colors.transparent,
+                  color: isSelected ? context.colors.label : Colors.transparent,
                 ),
               ),
               child: Row(
                 children: [
                   Icon(
                     isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                    color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                    color: isSelected ? context.colors.label : theme.colorScheme.onSurface.withValues(alpha: 0.6),
                     size: 20,
                   ),
                   const SizedBox(width: 12),
                   Text(
                     genre['label']!,
                     style: TextStyle(
-                      color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+                      color: isSelected ? context.colors.label : theme.colorScheme.onSurface,
                       fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                     ),
                   ),
@@ -749,24 +750,24 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
-                color: isSelected ? theme.colorScheme.primary.withValues(alpha: 0.1) : Colors.transparent,
+                color: isSelected ? context.colors.label.withValues(alpha: 0.1) : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: isSelected ? theme.colorScheme.primary : Colors.transparent,
+                  color: isSelected ? context.colors.label : Colors.transparent,
                 ),
               ),
               child: Row(
                 children: [
                   Icon(
                     isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                    color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                    color: isSelected ? context.colors.label : theme.colorScheme.onSurface.withValues(alpha: 0.6),
                     size: 20,
                   ),
                   const SizedBox(width: 12),
                   Text(
                     platform['label']!,
                     style: TextStyle(
-                      color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+                      color: isSelected ? context.colors.label : theme.colorScheme.onSurface,
                       fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                     ),
                   ),
@@ -800,24 +801,24 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
-                color: isSelected ? theme.colorScheme.primary.withValues(alpha: 0.1) : Colors.transparent,
+                color: isSelected ? context.colors.label.withValues(alpha: 0.1) : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: isSelected ? theme.colorScheme.primary : Colors.transparent,
+                  color: isSelected ? context.colors.label : Colors.transparent,
                 ),
               ),
               child: Row(
                 children: [
                   Icon(
                     isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                    color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                    color: isSelected ? context.colors.label : theme.colorScheme.onSurface.withValues(alpha: 0.6),
                     size: 20,
                   ),
                   const SizedBox(width: 12),
                   Text(
                     ordering['label']!,
                     style: TextStyle(
-                      color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+                      color: isSelected ? context.colors.label : theme.colorScheme.onSurface,
                       fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                     ),
                   ),
@@ -865,7 +866,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
             min: 0,
             max: 100,
             divisions: 20,
-            activeColor: theme.colorScheme.primary,
+            activeColor: context.colors.label,
             inactiveColor: theme.colorScheme.outline.withValues(alpha: 0.3),
             labels: RangeLabels(
               _metacriticRange.start.round().toString(),
@@ -915,7 +916,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
             min: 1990,
             max: (DateTime.now().year + 2).toDouble(),
             divisions: (DateTime.now().year + 2 - 1990),
-            activeColor: theme.colorScheme.primary,
+            activeColor: context.colors.label,
             inactiveColor: theme.colorScheme.outline.withValues(alpha: 0.3),
             labels: RangeLabels(
               _releasedYearRange.start.round().toString(),
@@ -968,7 +969,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
               onPressed: _applyFilters,
               style: ElevatedButton.styleFrom(
                 backgroundColor: theme.colorScheme.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: context.colors.onSave,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),

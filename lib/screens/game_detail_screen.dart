@@ -17,6 +17,7 @@ import '../services/friends_service.dart';
 import '../services/event_bus.dart';
 import '../services/rating_interaction_service.dart';
 import 'game_ratings_screen.dart';
+import 'package:gamelog/theme/gamelog_colors.dart';
 // Forum functionality disabled - keeping import commented
 // import 'create_forum_post_screen.dart';
 
@@ -696,7 +697,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(_userRating != null ? 'Rating updated successfully!' : 'Rating submitted successfully!'),
-              backgroundColor: Colors.green,
+              backgroundColor: context.colors.finished,
             ),
           );
         }
@@ -704,9 +705,9 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
         debugPrint('❌ Current user is null or game is null');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('Please log in to rate games'),
-              backgroundColor: Colors.red,
+              backgroundColor: context.colors.error,
             ),
           );
         }
@@ -717,7 +718,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to submit rating: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
           ),
         );
       }
@@ -732,24 +733,24 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
     return showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1F2937),
-        title: const Text(
+        backgroundColor: context.colors.board,
+        title: Text(
           'How would you categorize this game?',
-          style: TextStyle(color: Colors.white, fontSize: 16),
+          style: TextStyle(color: context.colors.label, fontSize: 16),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
+            Text(
               'Since you\'re rating this game, where should it go in your library?',
-              style: TextStyle(color: Colors.grey, fontSize: 14),
+              style: TextStyle(color: context.colors.muted, fontSize: 14),
             ),
             const SizedBox(height: 16),
             _buildStatusOption(
               'Completed',
               'You finished this game',
               Icons.check_circle,
-              const Color(0xFF10B981),
+              context.colors.finished,
               'completed',
             ),
             const SizedBox(height: 8),
@@ -757,7 +758,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
               'Dropped',
               'You stopped playing this game',
               Icons.cancel,
-              const Color(0xFFEF4444),
+              context.colors.error,
               'dropped',
             ),
           ],
@@ -765,7 +766,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+            child: Text('Cancel', style: TextStyle(color: context.colors.muted)),
           ),
         ],
       ),
@@ -781,7 +782,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFF374151),
+            color: context.colors.ledge,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Row(
@@ -805,17 +806,17 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: context.colors.label,
                       ),
                     ),
                     Text(
                       description,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: Colors.grey,
+                        color: context.colors.muted,
                       ),
                     ),
                   ],
@@ -855,9 +856,9 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('Rating deleted successfully!'),
-              backgroundColor: Colors.orange,
+              backgroundColor: context.colors.warning,
             ),
           );
         }
@@ -867,7 +868,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to delete rating: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
           ),
         );
       }
@@ -927,7 +928,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text('${_game!.title} removed from favorites'),
-                backgroundColor: Colors.orange,
+                backgroundColor: context.colors.warning,
               ),
             );
           }
@@ -948,7 +949,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text('${_game!.title} added to favorites!'),
-                backgroundColor: Colors.green,
+                backgroundColor: context.colors.finished,
               ),
             );
           }
@@ -959,7 +960,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to update favorite: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
           ),
         );
       }
@@ -1024,7 +1025,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(statusMessage),
-              backgroundColor: Colors.green,
+              backgroundColor: context.colors.finished,
             ),
           );
         }
@@ -1034,7 +1035,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to add to library: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
           ),
         );
       }
@@ -1065,9 +1066,9 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
       if (mounted) {
         // Show success message
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Game marked as completed!'),
-            backgroundColor: Colors.green,
+            backgroundColor: context.colors.finished,
             duration: Duration(seconds: 2),
           ),
         );
@@ -1083,7 +1084,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to mark as completed: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
           ),
         );
       }
@@ -1095,14 +1096,14 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
       context: context,
       barrierDismissible: false, // User must make a choice
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1F2937),
+        backgroundColor: context.colors.board,
         title: Row(
           children: [
-            const Icon(Icons.check_circle, color: Color(0xFF10B981), size: 24),
+            Icon(Icons.check_circle, color: context.colors.finished, size: 24),
             const SizedBox(width: 8),
-            const Text(
+            Text(
               'Game Completed!',
-              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(color: context.colors.label, fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -1112,12 +1113,12 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
           children: [
             Text(
               'Congratulations on completing ${_game?.title ?? 'this game'}!',
-              style: const TextStyle(color: Colors.white, fontSize: 14),
+              style: TextStyle(color: context.colors.label, fontSize: 14),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Would you like to rate and review this game?',
-              style: TextStyle(color: Colors.grey, fontSize: 13),
+              style: TextStyle(color: context.colors.muted, fontSize: 13),
             ),
           ],
         ),
@@ -1126,9 +1127,9 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
             onPressed: () {
               Navigator.of(context).pop();
             },
-            child: const Text(
+            child: Text(
               'Maybe Later',
-              style: TextStyle(color: Colors.grey),
+              style: TextStyle(color: context.colors.muted),
             ),
           ),
           ElevatedButton.icon(
@@ -1140,8 +1141,8 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
             icon: const Icon(Icons.star, size: 16),
             label: const Text('Rate Game'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
-              foregroundColor: Colors.white,
+              backgroundColor: context.colors.save,
+              foregroundColor: context.colors.onSave,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -1158,9 +1159,9 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
     if (mounted) {
       // Show a message to guide the user
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Scroll down to rate and review this game!'),
-          backgroundColor: Color(0xFF6366F1),
+          backgroundColor: context.colors.save,
           duration: Duration(seconds: 3),
         ),
       );
@@ -1172,8 +1173,8 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
       context: context,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
-        decoration: const BoxDecoration(
-          color: Color(0xFF1F2937),
+        decoration: BoxDecoration(
+          color: context.colors.board,
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(20),
             topRight: Radius.circular(20),
@@ -1190,18 +1191,18 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey[600],
+                  color: context.colors.ledge,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'Add to Library',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: context.colors.label,
               ),
             ),
             const SizedBox(height: 16),
@@ -1210,28 +1211,28 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
               'Games you want to play in the future',
               Icons.bookmark_border,
               'backlog',
-              const Color(0xFF6366F1),
+              context.colors.label,
             ),
             _buildLibraryOption(
               'Playing',
               'Games you are currently playing',
               Icons.play_circle_outline,
               'playing',
-              const Color(0xFF10B981),
+              context.colors.finished,
             ),
             _buildLibraryOption(
               'Completed',
               'Games you have finished',
               Icons.check_circle_outline,
               'completed',
-              const Color(0xFFFBBF24),
+              context.colors.save,
             ),
             _buildLibraryOption(
               'Dropped',
               'Games you stopped playing',
               Icons.cancel_outlined,
               'dropped',
-              const Color(0xFFEF4444),
+              context.colors.error,
             ),
             const SizedBox(height: 10),
           ],
@@ -1256,7 +1257,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: isCurrentStatus ? color.withValues(alpha: 0.1) : const Color(0xFF374151),
+              color: isCurrentStatus ? color.withValues(alpha: 0.1) : context.colors.muted,
               borderRadius: BorderRadius.circular(12),
               border: isCurrentStatus ? Border.all(color: color, width: 2) : null,
             ),
@@ -1283,10 +1284,10 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                         children: [
                           Text(
                             title,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
-                              color: Colors.white,
+                              color: context.colors.label,
                             ),
                           ),
                           if (isCurrentStatus) ...[
@@ -1302,9 +1303,9 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                       const SizedBox(height: 4),
                       Text(
                         description,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: Colors.grey,
+                          color: context.colors.muted,
                         ),
                       ),
                     ],
@@ -1316,10 +1317,10 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                       Navigator.of(context).pop();
                       _markAsCompleted();
                     },
-                    child: const Text(
+                    child: Text(
                       'Mark Complete',
                       style: TextStyle(
-                        color: Color(0xFF10B981),
+                        color: context.colors.finished,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1350,7 +1351,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
         ),
         body: Center(
           child: CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+            valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
           ),
         ),
       );
@@ -1413,28 +1414,28 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
       expandedHeight: 250, // Reduced from 300
       floating: false,
       pinned: true,
-      backgroundColor: const Color(0xFF1F2937),
+      backgroundColor: context.colors.board,
       flexibleSpace: FlexibleSpaceBar(
         background: (_game?.coverImage?.isNotEmpty ?? false)
             ? CachedNetworkImage(
                 imageUrl: _game!.coverImage,
                 fit: BoxFit.contain, // Changed from cover to contain to show full image
                 placeholder: (context, url) => Container(
-                  color: Colors.grey[800],
+                  color: context.colors.board,
                   child: const Center(child: CircularProgressIndicator()),
                 ),
                 errorWidget: (context, url, error) => Container(
-                  color: Colors.grey[800],
-                  child: const Icon(Icons.error, color: Colors.white),
+                  color: context.colors.board,
+                  child: Icon(Icons.error, color: context.colors.label),
                 ),
               )
             : Container(
-                color: Colors.grey[800],
-                child: const Icon(Icons.games, color: Colors.white, size: 64),
+                color: context.colors.board,
+                child: Icon(Icons.games, color: context.colors.label, size: 64),
               ),
       ),
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+        icon: Icon(Icons.arrow_back_ios, color: context.colors.label),
         onPressed: () => Navigator.of(context).pop(),
       ),
       actions: [
@@ -1450,24 +1451,24 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
         //       ),
         //     );
         //   },
-        //   icon: const Icon(Icons.forum, color: Colors.white),
+        //   icon: const Icon(Icons.forum, color: context.colors.label),
         //   tooltip: 'Create Forum Post',
         // ),
         // Favorite star button
         IconButton(
           onPressed: _isUpdatingFavorite ? null : _toggleFavorite,
           icon: _isUpdatingFavorite
-              ? const SizedBox(
+              ? SizedBox(
                   width: 20,
                   height: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: context.colors.label,
                   ),
                 )
               : Icon(
                   _isFavorite ? Icons.star : Icons.star_border,
-                  color: _isFavorite ? const Color(0xFFFBBF24) : Colors.white,
+                  color: _isFavorite ? context.colors.save : context.colors.label,
                   size: 28,
                 ),
         ),
@@ -1481,10 +1482,10 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
       children: [
         Text(
           _game?.title ?? 'Loading...',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: context.colors.label,
           ),
         ),
         const SizedBox(height: 8),
@@ -1493,15 +1494,15 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
             children: [
               Text(
                 _game!.releaseDate,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
-                  color: Colors.grey,
+                  color: context.colors.muted,
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(
+              Icon(
                 Icons.chevron_right,
-                color: Colors.grey,
+                color: context.colors.muted,
                 size: 16,
               ),
             ],
@@ -1531,8 +1532,8 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
               ),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFBBF24), // Yellow color like in image
-              foregroundColor: Colors.black,
+              backgroundColor: context.colors.save, // Yellow color like in image
+              foregroundColor: context.colors.onSave,
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
@@ -1548,14 +1549,14 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFF374151),
+        color: context.colors.ledge,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Text(
         platform,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
-          color: Colors.white,
+          color: context.colors.label,
           fontWeight: FontWeight.w500,
         ),
       ),
@@ -1587,25 +1588,25 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
               icon: Icons.star,
               value: _averageRating > 0 ? _averageRating.toStringAsFixed(1) : '0.0',
               label: 'GameLoggers',
-              color: const Color(0xFFFBBF24),
+              color: context.colors.save,
             ),
             _buildStatItem(
               icon: Icons.bookmark_border,
               value: _isLoadingStats ? '...' : '$_backlogCount',
               label: 'Backlog',
-              color: const Color(0xFF6366F1),
+              color: context.colors.save,
             ),
             _buildStatItem(
               icon: Icons.play_circle_outline,
               value: _isLoadingStats ? '...' : '$_playingCount',
               label: 'Playing',
-              color: const Color(0xFF10B981),
+              color: context.colors.finished,
             ),
             _buildStatItem(
               icon: Icons.rate_review,
               value: '$_totalRatings',
               label: 'Reviews',
-              color: const Color(0xFFEF4444),
+              color: context.colors.error,
             ),
           ],
         ),
@@ -1620,17 +1621,17 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
             isLongDescription 
                 ? '${description.substring(0, 200)}...' 
                 : description,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
-              color: Colors.grey,
+              color: context.colors.muted,
               height: 1.5,
             ),
           ),
           secondChild: Text(
             description,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
-              color: Colors.grey,
+              color: context.colors.muted,
               height: 1.5,
             ),
           ),
@@ -1645,9 +1646,9 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
             },
             child: Text(
               _isDescriptionExpanded ? 'Show less' : 'Show more',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
-                color: Color(0xFF6366F1),
+                color: context.colors.label,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -1677,10 +1678,10 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
               const SizedBox(width: 4),
               Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: context.colors.label,
                 ),
               ),
             ],
@@ -1688,9 +1689,9 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
           const SizedBox(height: 4),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: Colors.grey,
+              color: context.colors.muted,
             ),
           ),
         ],
@@ -1702,19 +1703,19 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(12), // Reduced from 16
       decoration: BoxDecoration(
-        color: const Color(0xFF1F2937),
+        color: context.colors.board,
         borderRadius: BorderRadius.circular(10), // Reduced from 12
-        border: Border.all(color: const Color(0xFF374151)),
+        border: Border.all(color: context.colors.ledge),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             _userRating != null ? 'Your Rating' : 'Rate This Game',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16, // Reduced from 18
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: context.colors.label,
             ),
           ),
           const SizedBox(height: 12), // Reduced from 16
@@ -1725,7 +1726,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).colorScheme.primary),
+                  valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                 ),
               ),
             ),
@@ -1736,7 +1737,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF374151),
+                  color: context.colors.ledge,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Column(
@@ -1756,21 +1757,21 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                                   Icon(
                                     Icons.star,
                                     size: 20,
-                                    color: const Color(0xFF374151),
+                                    color: context.colors.muted,
                                   ),
                                   if (_userRating!.rating >= index + 1)
                                     Icon(
                                       Icons.star,
                                       size: 20,
-                                      color: const Color(0xFF10B981),
+                                      color: context.colors.finished,
                                     ),
                                   if (_userRating!.rating == index + 0.5)
                                     ClipRect(
                                       clipper: HalfStarClipper(),
-                                      child: const Icon(
+                                      child: Icon(
                                         Icons.star,
                                         size: 20,
-                                        color: Color(0xFF10B981),
+                                        color: context.colors.finished,
                                       ),
                                     ),
                                 ],
@@ -1781,10 +1782,10 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                         const SizedBox(width: 8),
                         Text(
                           _userRating!.rating.toString(),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: context.colors.label,
                           ),
                         ),
                         const Spacer(),
@@ -1796,9 +1797,9 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                             });
                             _showEditRatingDialog();
                           },
-                          child: const Text(
+                          child: Text(
                             'Edit',
-                            style: TextStyle(color: Color(0xFF6366F1)),
+                            style: TextStyle(color: context.colors.label),
                           ),
                         ),
                       ],
@@ -1807,9 +1808,9 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                       const SizedBox(height: 8),
                       Text(
                         _userRating!.review!,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
-                          color: Colors.grey,
+                          color: context.colors.muted,
                           fontStyle: FontStyle.italic,
                         ),
                       ),
@@ -1819,17 +1820,17 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                       children: [
                         Text(
                           'Rated on ${_formatDate(_userRating!.updatedAt)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
-                            color: Colors.grey,
+                            color: context.colors.muted,
                           ),
                         ),
                         const Spacer(),
                         TextButton(
                           onPressed: _deleteRating,
-                          child: const Text(
+                          child: Text(
                             'Delete',
-                            style: TextStyle(color: Colors.red, fontSize: 12),
+                            style: TextStyle(color: context.colors.error, fontSize: 12),
                           ),
                         ),
                       ],
@@ -1879,23 +1880,23 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                           Icon(
                             Icons.star,
                             size: 28, // Reduced from 32
-                            color: const Color(0xFF374151),
+                            color: context.colors.muted,
                           ),
                           // Full star overlay - only show if rating is >= index + 1 (full star)
                           if (_selectedRating >= index + 1)
                             Icon(
                               Icons.star,
                               size: 28, // Reduced from 32
-                              color: const Color(0xFF10B981), // Green color like in reference
+                              color: context.colors.finished, // Green color like in reference
                             ),
                           // Half star overlay - only show if rating is exactly index + 0.5
                           if (_selectedRating == index + 0.5)
                             ClipRect(
                               clipper: HalfStarClipper(),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.star,
                                 size: 28, // Reduced from 32
-                                color: Color(0xFF10B981), // Green color like in reference
+                                color: context.colors.finished, // Green color like in reference
                               ),
                             ),
                         ],
@@ -1908,16 +1909,16 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
               TextField(
                 controller: _reviewController,
                 maxLines: 2, // Reduced from 3
-                style: const TextStyle(color: Colors.white, fontSize: 13), // Smaller text
-                decoration: const InputDecoration(
+                style: TextStyle(color: context.colors.label, fontSize: 13), // Smaller text
+                decoration: InputDecoration(
                   hintText: 'Write a review (optional)',
-                  hintStyle: TextStyle(color: Colors.grey, fontSize: 13),
+                  hintStyle: TextStyle(color: context.colors.muted, fontSize: 13),
                   border: OutlineInputBorder(),
                   enabledBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Colors.grey),
+                    borderSide: BorderSide(color: context.colors.ledge),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Color(0xFF6366F1)),
+                    borderSide: BorderSide(color: context.colors.label),
                   ),
                   contentPadding: EdgeInsets.all(10), // Reduced padding
                 ),
@@ -1928,15 +1929,15 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                 child: ElevatedButton(
                   onPressed: _isSubmittingRating ? null : _submitRating,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6366F1),
-                    foregroundColor: Colors.white,
+                    backgroundColor: context.colors.save,
+                    foregroundColor: context.colors.onSave,
                     padding: const EdgeInsets.symmetric(vertical: 10), // Reduced padding
                   ),
                   child: _isSubmittingRating
-                      ? const SizedBox(
+                      ? SizedBox(
                           height: 16,
                           width: 16,
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                          child: CircularProgressIndicator(color: context.colors.onSave, strokeWidth: 2),
                         )
                       : const Text(
                           'Submit Rating',
@@ -1970,10 +1971,10 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1F2937),
-        title: const Text(
+        backgroundColor: context.colors.board,
+        title: Text(
           'Edit Rating',
-          style: TextStyle(color: Colors.white, fontSize: 16),
+          style: TextStyle(color: context.colors.label, fontSize: 16),
         ),
         content: StatefulBuilder(
           builder: (context, setDialogState) => Column(
@@ -2016,21 +2017,21 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                           Icon(
                             Icons.star,
                             size: 24,
-                            color: const Color(0xFF374151),
+                            color: context.colors.muted,
                           ),
                           if (_selectedRating >= index + 1)
                             Icon(
                               Icons.star,
                               size: 24,
-                              color: const Color(0xFF10B981),
+                              color: context.colors.finished,
                             ),
                           if (_selectedRating == index + 0.5)
                             ClipRect(
                               clipper: HalfStarClipper(),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.star,
                                 size: 24,
-                                color: Color(0xFF10B981),
+                                color: context.colors.finished,
                               ),
                             ),
                         ],
@@ -2043,16 +2044,16 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
               TextField(
                 controller: _reviewController,
                 maxLines: 3,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
-                decoration: const InputDecoration(
+                style: TextStyle(color: context.colors.label, fontSize: 13),
+                decoration: InputDecoration(
                   hintText: 'Write a review (optional)',
-                  hintStyle: TextStyle(color: Colors.grey, fontSize: 13),
+                  hintStyle: TextStyle(color: context.colors.muted, fontSize: 13),
                   border: OutlineInputBorder(),
                   enabledBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Colors.grey),
+                    borderSide: BorderSide(color: context.colors.ledge),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Color(0xFF6366F1)),
+                    borderSide: BorderSide(color: context.colors.label),
                   ),
                 ),
               ),
@@ -2062,7 +2063,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+            child: Text('Cancel', style: TextStyle(color: context.colors.muted)),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -2075,8 +2076,8 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
-              foregroundColor: Colors.white,
+              backgroundColor: context.colors.save,
+              foregroundColor: context.colors.onSave,
             ),
             child: const Text('Update'),
           ),
@@ -2089,27 +2090,27 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(12), // Reduced from 16
       decoration: BoxDecoration(
-        color: const Color(0xFF1F2937),
+        color: context.colors.board,
         borderRadius: BorderRadius.circular(10), // Reduced from 12
-        border: Border.all(color: const Color(0xFF374151)),
+        border: Border.all(color: context.colors.ledge),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.people,
-                color: Color(0xFF6366F1),
+                color: context.colors.label,
                 size: 18, // Reduced from 20
               ),
               const SizedBox(width: 6), // Reduced from 8
-              const Text(
+              Text(
                 'Reviews',
                 style: TextStyle(
                   fontSize: 16, // Reduced from 18
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: context.colors.label,
                 ),
               ),
               const Spacer(),
@@ -2118,8 +2119,8 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                   onTap: _showAllRatings,
                   child: Text(
                     'View All ($_totalRatings)',
-                    style: const TextStyle(
-                      color: Color(0xFF6366F1),
+                    style: TextStyle(
+                      color: context.colors.label,
                       fontSize: 12, // Reduced from 14
                       fontWeight: FontWeight.w500,
                     ),
@@ -2133,24 +2134,24 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
               children: [
                 Text(
                   _averageRating.toStringAsFixed(1),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 24, // Reduced from 28
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: context.colors.label,
                   ),
                 ),
                 const SizedBox(width: 6), // Reduced from 8
-                const Icon(
+                Icon(
                   Icons.star,
-                  color: Color(0xFFFBBF24),
+                  color: context.colors.save,
                   size: 20, // Reduced from 24
                 ),
                 const SizedBox(width: 12), // Reduced from 16
                 Text(
                   '$_totalRatings rating${_totalRatings == 1 ? '' : 's'}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12, // Reduced from 14
-                    color: Colors.grey,
+                    color: context.colors.muted,
                   ),
                 ),
               ],
@@ -2158,20 +2159,20 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
             const SizedBox(height: 12), // Reduced from 16
             _buildRecentRatings(),
           ] else ...[
-            const Center(
+            Center(
               child: Column(
                 children: [
                   Icon(
                     Icons.star_outline,
                     size: 40, // Reduced from 48
-                    color: Colors.grey,
+                    color: context.colors.muted,
                   ),
                   SizedBox(height: 6), // Reduced from 8
                   Text(
                     'No ratings yet',
                     style: TextStyle(
                       fontSize: 14, // Reduced from 16
-                      color: Colors.grey,
+                      color: context.colors.muted,
                     ),
                   ),
                   SizedBox(height: 3), // Reduced from 4
@@ -2179,7 +2180,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                     'Be the first to rate this game!',
                     style: TextStyle(
                       fontSize: 12, // Reduced from 14
-                      color: Colors.grey,
+                      color: context.colors.muted,
                     ),
                   ),
                 ],
@@ -2200,41 +2201,41 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFF10B981).withValues(alpha: 0.1),
+              color: context.colors.finished.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+              border: Border.all(color: context.colors.finished.withValues(alpha: 0.3)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.group,
-                      color: Color(0xFF10B981),
+                      color: context.colors.finished,
                       size: 18,
                     ),
                     const SizedBox(width: 8),
-                    const Text(
+                    Text(
                       'Friend Reviews',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF10B981),
+                        color: context.colors.finished,
                       ),
                     ),
                     const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF10B981),
+                        color: context.colors.finished,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         '${_friendRatings.length}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: Colors.white,
+                          color: context.colors.onSave,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -2250,8 +2251,8 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                       onPressed: _showAllRatings,
                       child: Text(
                         'View All ${_friendRatings.length} Friend Reviews',
-                        style: const TextStyle(
-                          color: Color(0xFF10B981),
+                        style: TextStyle(
+                          color: context.colors.finished,
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
@@ -2269,41 +2270,41 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+            color: context.colors.save.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.3)),
+            border: Border.all(color: context.colors.label.withValues(alpha: 0.3)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.public,
-                    color: Color(0xFF6366F1),
+                    color: context.colors.label,
                     size: 18,
                   ),
                   const SizedBox(width: 8),
-                  const Text(
+                  Text(
                     'Community Reviews',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF6366F1),
+                      color: context.colors.label,
                     ),
                   ),
                   const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF6366F1),
+                      color: context.colors.save,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       '${_gameRatings.length}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: Colors.white,
+                        color: context.colors.onSave,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -2320,8 +2321,8 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                       onPressed: _showAllRatings,
                       child: Text(
                         'View All ${_gameRatings.length} Community Reviews',
-                        style: const TextStyle(
-                          color: Color(0xFF6366F1),
+                        style: TextStyle(
+                          color: context.colors.label,
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
@@ -2333,15 +2334,15 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF374151),
+                    color: context.colors.ledge,
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Text(
                       'No community reviews yet. Be the first to review!',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.grey,
+                        color: context.colors.muted,
                       ),
                     ),
                   ),
@@ -2363,9 +2364,9 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFF10B981).withValues(alpha: 0.05),
+        color: context.colors.finished.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.2)),
+        border: Border.all(color: context.colors.finished.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2376,32 +2377,32 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981),
+                  color: context.colors.finished,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Text(
+                child: Text(
                   'FRIEND',
                   style: TextStyle(
                     fontSize: 8,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: context.colors.onSave,
                   ),
                 ),
               ),
               const SizedBox(width: 8),
               CircleAvatar(
                 radius: 12,
-                backgroundColor: const Color(0xFF374151),
+                backgroundColor: context.colors.ledge,
                 backgroundImage: rating.profileImage != null && rating.profileImage!.isNotEmpty
                     ? CachedNetworkImageProvider(rating.profileImage!)
                     : null,
                 child: rating.profileImage == null || rating.profileImage!.isEmpty
                     ? Text(
                         displayName.isNotEmpty ? displayName[0].toUpperCase() : 'U',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: context.colors.onSave,
                         ),
                       )
                     : null,
@@ -2410,10 +2411,10 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
               Expanded(
                 child: Text(
                   displayName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    color: Colors.white,
+                    color: context.colors.label,
                   ),
                 ),
               ),
@@ -2424,21 +2425,21 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                       Icon(
                         Icons.star,
                         size: 10,
-                        color: const Color(0xFF374151),
+                        color: context.colors.muted,
                       ),
                       if (rating.rating >= index + 1)
                         Icon(
                           Icons.star,
                           size: 10,
-                          color: const Color(0xFF10B981),
+                          color: context.colors.finished,
                         ),
                       if (rating.rating == index + 0.5)
                         ClipRect(
                           clipper: HalfStarClipper(),
-                          child: const Icon(
+                          child: Icon(
                             Icons.star,
                             size: 10,
-                            color: Color(0xFF10B981),
+                            color: context.colors.finished,
                           ),
                         ),
                     ],
@@ -2451,9 +2452,9 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
             const SizedBox(height: 6),
             Text(
               rating.review!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
-                color: Colors.grey,
+                color: context.colors.muted,
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -2470,14 +2471,14 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                     Icon(
                       isLiked ? Icons.favorite : Icons.favorite_border,
                       size: 14,
-                      color: isLiked ? Colors.red : Colors.grey,
+                      color: isLiked ? context.colors.error : context.colors.muted,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       rating.likeCount.toString(),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: Colors.grey,
+                        color: context.colors.muted,
                       ),
                     ),
                   ],
@@ -2489,17 +2490,17 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.comment_outlined,
                       size: 14,
-                      color: Colors.grey,
+                      color: context.colors.muted,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       rating.commentCount.toString(),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: Colors.grey,
+                        color: context.colors.muted,
                       ),
                     ),
                   ],
@@ -2521,9 +2522,9 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFF6366F1).withValues(alpha: 0.05),
+        color: context.colors.save.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.2)),
+        border: Border.all(color: context.colors.label.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2534,32 +2535,32 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1),
+                  color: context.colors.save,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Text(
+                child: Text(
                   'COMMUNITY',
                   style: TextStyle(
                     fontSize: 8,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: context.colors.onSave,
                   ),
                 ),
               ),
               const SizedBox(width: 8),
               CircleAvatar(
                 radius: 12,
-                backgroundColor: const Color(0xFF374151),
+                backgroundColor: context.colors.ledge,
                 backgroundImage: rating.profileImage != null && rating.profileImage!.isNotEmpty
                     ? CachedNetworkImageProvider(rating.profileImage!)
                     : null,
                 child: rating.profileImage == null || rating.profileImage!.isEmpty
                     ? Text(
                         displayName.isNotEmpty ? displayName[0].toUpperCase() : 'U',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: context.colors.onSave,
                         ),
                       )
                     : null,
@@ -2568,10 +2569,10 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
               Expanded(
                 child: Text(
                   displayName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    color: Colors.white,
+                    color: context.colors.label,
                   ),
                 ),
               ),
@@ -2582,21 +2583,21 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                       Icon(
                         Icons.star,
                         size: 10,
-                        color: const Color(0xFF374151),
+                        color: context.colors.muted,
                       ),
                       if (rating.rating >= index + 1)
                         Icon(
                           Icons.star,
                           size: 10,
-                          color: const Color(0xFF6366F1),
+                          color: context.colors.label,
                         ),
                       if (rating.rating == index + 0.5)
                         ClipRect(
                           clipper: HalfStarClipper(),
-                          child: const Icon(
+                          child: Icon(
                             Icons.star,
                             size: 10,
-                            color: Color(0xFF6366F1),
+                            color: context.colors.label,
                           ),
                         ),
                     ],
@@ -2609,9 +2610,9 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
             const SizedBox(height: 6),
             Text(
               rating.review!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
-                color: Colors.grey,
+                color: context.colors.muted,
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -2628,14 +2629,14 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                     Icon(
                       isLiked ? Icons.favorite : Icons.favorite_border,
                       size: 14,
-                      color: isLiked ? Colors.red : Colors.grey,
+                      color: isLiked ? context.colors.error : context.colors.muted,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       rating.likeCount.toString(),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: Colors.grey,
+                        color: context.colors.muted,
                       ),
                     ),
                   ],
@@ -2647,17 +2648,17 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.comment_outlined,
                       size: 14,
-                      color: Colors.grey,
+                      color: context.colors.muted,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       rating.commentCount.toString(),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: Colors.grey,
+                        color: context.colors.muted,
                       ),
                     ),
                   ],
@@ -2681,7 +2682,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
       margin: const EdgeInsets.only(bottom: 6), // Reduced from 8
       padding: const EdgeInsets.all(10), // Reduced from 12
       decoration: BoxDecoration(
-        color: const Color(0xFF374151),
+        color: context.colors.ledge,
         borderRadius: BorderRadius.circular(6), // Reduced from 8
       ),
       child: Column(
@@ -2691,17 +2692,17 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
             children: [
               CircleAvatar(
                 radius: 10, // Reduced from 12
-                backgroundColor: const Color(0xFF6366F1),
+                backgroundColor: context.colors.save,
                 backgroundImage: profileImage.isNotEmpty && profileImage.startsWith('http')
                     ? NetworkImage(profileImage)
                     : null,
                 child: profileImage.isEmpty || !profileImage.startsWith('http')
                     ? Text(
                         displayName.isNotEmpty ? displayName[0].toUpperCase() : 'U',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 8, // Reduced from 10
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: context.colors.onSave,
                         ),
                       )
                     : null,
@@ -2710,10 +2711,10 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
               Expanded(
                 child: Text(
                   displayName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12, // Reduced from 14
                     fontWeight: FontWeight.w500,
-                    color: Colors.white,
+                    color: context.colors.onSave,
                   ),
                 ),
               ),
@@ -2724,23 +2725,23 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                       Icon(
                         Icons.star,
                         size: 10, // Reduced from 12
-                        color: const Color(0xFF374151),
+                        color: context.colors.muted,
                       ),
                       // Full star overlay - only show if rating is >= index + 1
                       if (rating.rating >= index + 1)
                         Icon(
                           Icons.star,
                           size: 10, // Reduced from 12
-                          color: const Color(0xFF10B981), // Green color like in reference
+                          color: context.colors.finished, // Green color like in reference
                         ),
                       // Half star overlay - only show if rating is exactly index + 0.5
                       if (rating.rating == index + 0.5)
                         ClipRect(
                           clipper: HalfStarClipper(),
-                          child: const Icon(
+                          child: Icon(
                             Icons.star,
                             size: 10, // Reduced from 12
-                            color: Color(0xFF10B981), // Green color like in reference
+                            color: context.colors.finished, // Green color like in reference
                           ),
                         ),
                     ],
@@ -2753,9 +2754,9 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
             const SizedBox(height: 6), // Reduced from 8
             Text(
               rating.review!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11, // Reduced from 12
-                color: Colors.grey,
+                color: context.colors.muted,
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -2774,14 +2775,14 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                     Icon(
                       isLiked ? Icons.favorite : Icons.favorite_border,
                       size: 14,
-                      color: isLiked ? Colors.red : Colors.grey,
+                      color: isLiked ? context.colors.error : context.colors.muted,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       rating.likeCount.toString(),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: Colors.grey,
+                        color: context.colors.muted,
                       ),
                     ),
                   ],
@@ -2794,17 +2795,17 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.comment_outlined,
                       size: 14,
-                      color: Colors.grey,
+                      color: context.colors.muted,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       rating.commentCount.toString(),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: Colors.grey,
+                        color: context.colors.muted,
                       ),
                     ),
                   ],
@@ -2857,7 +2858,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(wasLiked ? 'Rating unliked!' : 'Rating liked!'),
-            backgroundColor: Colors.green,
+            backgroundColor: context.colors.finished,
             duration: const Duration(seconds: 1),
           ),
         );
@@ -2890,7 +2891,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to toggle like: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
           ),
         );
       }
@@ -2955,7 +2956,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                           return Icon(
                             isFullStar ? Icons.star : (isHalfStar ? Icons.star_half : Icons.star_border),
                             size: 16,
-                            color: (isFullStar || isHalfStar) ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+                            color: (isFullStar || isHalfStar) ? context.colors.label : Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
                           );
                         }),
                       ),
@@ -3188,22 +3189,22 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Similar Games',
           style: TextStyle(
             fontSize: 18, // Reduced from 20
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: context.colors.label,
           ),
         ),
         const SizedBox(height: 12), // Reduced from 16
         if (_isLoadingSimilarGames)
           const Center(child: CircularProgressIndicator())
         else if (_similarGames.isEmpty)
-          const Center(
+          Center(
             child: Text(
               'No similar games found',
-              style: TextStyle(color: Colors.grey, fontSize: 13), // Smaller text
+              style: TextStyle(color: context.colors.muted, fontSize: 13), // Smaller text
             ),
           )
         else
@@ -3249,27 +3250,27 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                         fit: BoxFit.cover,
                         width: double.infinity,
                         placeholder: (context, url) => Container(
-                          color: Colors.grey[800],
+                          color: context.colors.board,
                           child: const Center(child: CircularProgressIndicator()),
                         ),
                         errorWidget: (context, url, error) => Container(
-                          color: Colors.grey[800],
-                          child: const Icon(Icons.games, color: Colors.white),
+                          color: context.colors.board,
+                          child: Icon(Icons.games, color: context.colors.label),
                         ),
                       )
                     : Container(
-                        color: Colors.grey[800],
-                        child: const Icon(Icons.games, color: Colors.white),
+                        color: context.colors.board,
+                        child: Icon(Icons.games, color: context.colors.label),
                       ),
               ),
             ),
             const SizedBox(height: 6), // Reduced from 8
             Text(
               game.title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11, // Reduced from 12
                 fontWeight: FontWeight.w500,
-                color: Colors.white,
+                color: context.colors.label,
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -3505,7 +3506,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
       body: _isLoading
           ? Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
               ),
             )
           : Column(
@@ -3556,7 +3557,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                    color: context.colors.label.withValues(alpha: 0.3),
                     width: 1.5,
                   ),
                 ),
@@ -3608,10 +3609,10 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                  color: context.colors.board,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                    color: context.colors.label.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
@@ -3620,7 +3621,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                     Icon(
                       Icons.star,
                       size: 12,
-                      color: theme.colorScheme.primary,
+                      color: context.colors.label,
                     ),
                     const SizedBox(width: 3),
                     Text(
@@ -3628,7 +3629,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.primary,
+                        color: context.colors.label,
                       ),
                     ),
                   ],
@@ -3655,7 +3656,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                       Icon(
                         Icons.star,
                         size: 16,
-                        color: theme.colorScheme.primary,
+                        color: context.colors.label,
                       ),
                     // Half star overlay
                     if (widget.rating.rating == index + 0.5)
@@ -3664,7 +3665,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                         child: Icon(
                           Icons.star,
                           size: 16,
-                          color: theme.colorScheme.primary,
+                          color: context.colors.label,
                         ),
                       ),
                   ],
@@ -3701,7 +3702,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
               _buildActionButton(
                 icon: _isLiked ? Icons.favorite : Icons.favorite_border,
                 label: _likeCount.toString(),
-                color: _isLiked ? Colors.red : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                color: _isLiked ? context.colors.error : theme.colorScheme.onSurface.withValues(alpha: 0.6),
                 onTap: _toggleLike,
               ),
               const SizedBox(width: 16),
@@ -3801,10 +3802,10 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                   (comment.authorDisplayName ?? comment.authorUsername).isNotEmpty 
                       ? (comment.authorDisplayName ?? comment.authorUsername)[0].toUpperCase() 
                       : '?',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: context.colors.onSave,
                   ),
                 ),
               ),
@@ -3828,10 +3829,10 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                              color: context.colors.ledge,
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                color: theme.colorScheme.primary.withValues(alpha: 0.5),
+                                color: context.colors.label.withValues(alpha: 0.5),
                                 width: 1,
                               ),
                             ),
@@ -3840,7 +3841,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
-                                color: theme.colorScheme.primary,
+                                color: context.colors.label,
                                 letterSpacing: 0.5,
                               ),
                             ),
@@ -3864,7 +3865,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                   children: [
                     Icon(
                       isLiked ? Icons.favorite : Icons.favorite_border,
-                      color: isLiked ? Colors.red : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                      color: isLiked ? context.colors.error : theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       size: 16,
                     ),
                     const SizedBox(width: 4),
@@ -3966,7 +3967,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: theme.colorScheme.primary),
+                  borderSide: BorderSide(color: context.colors.label),
                 ),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               ),
@@ -3980,7 +3981,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                   height: 24,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                    valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                   ),
                 )
               : IconButton(
@@ -3988,7 +3989,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                   icon: Icon(
                     Icons.send,
                     color: _hasCommentText
-                        ? theme.colorScheme.primary
+                        ? context.colors.label
                         : theme.colorScheme.onSurface.withValues(alpha: 0.4),
                   ),
                 ),

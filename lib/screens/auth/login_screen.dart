@@ -5,6 +5,8 @@ import '../../services/firebase_auth_service.dart';
 import 'register_screen.dart';
 import 'forgot_password_screen.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
+import 'package:gamelog/services/theme_service.dart';
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -90,26 +92,26 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
-          backgroundColor: const Color(0xFF1E1E2E),
+          backgroundColor: context.colors.shelf,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0xFF6366F1), width: 1),
+            side: BorderSide(color: context.colors.label, width: 1),
           ),
-          title: const Row(
+          title: Row(
             children: [
-              Icon(Icons.error_outline, color: Color(0xFFEF4444), size: 24),
+              Icon(Icons.error_outline, color: context.colors.error, size: 24),
               SizedBox(width: 12),
-              Text('Login Failed', style: TextStyle(color: Colors.white, fontSize: 18)),
+              Text('Login Failed', style: TextStyle(color: context.colors.label, fontSize: 18)),
             ],
           ),
           content: Text(
             error,
-            style: const TextStyle(color: Colors.white70, fontSize: 14),
+            style: TextStyle(color: context.colors.muted, fontSize: 14),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              style: TextButton.styleFrom(foregroundColor: const Color(0xFF6366F1)),
+              style: TextButton.styleFrom(foregroundColor: context.colors.label),
               child: const Text('OK'),
             ),
           ],
@@ -201,7 +203,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                                   suffixIcon: IconButton(
                                     icon: Icon(
                                       _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                                      color: theme.colorScheme.primary,
+                                      color: context.colors.label,
                                     ),
                                     onPressed: () {
                                       setState(() {
@@ -233,7 +235,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                                     child: Text(
                                       'Forgot Password?',
                                       style: TextStyle(
-                                        color: theme.colorScheme.primary,
+                                        color: context.colors.label,
                                         fontSize: 14,
                                         fontWeight: FontWeight.w500,
                                       ),
@@ -287,7 +289,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
             borderRadius: BorderRadius.circular(18),
             boxShadow: [
               BoxShadow(
-                color: theme.colorScheme.primary.withValues(alpha: _glowAnimation.value * 0.3),
+                color: Colors.black.withValues(alpha: _glowAnimation.value * 0.3),
                 blurRadius: 20,
                 spreadRadius: 2,
               ),
@@ -316,7 +318,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
               ),
               prefixIcon: Icon(
                 icon,
-                color: theme.colorScheme.primary,
+                color: context.colors.label,
                 size: 22,
               ),
               suffixIcon: suffixIcon,
@@ -329,28 +331,28 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(18),
                 borderSide: BorderSide(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                  color: context.colors.label.withValues(alpha: 0.3),
                   width: 1.5,
                 ),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(18),
                 borderSide: BorderSide(
-                  color: theme.colorScheme.primary,
+                  color: context.colors.label,
                   width: 2.5,
                 ),
               ),
               errorBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(18),
-                borderSide: const BorderSide(
-                  color: Color(0xFFEF4444),
+                borderSide: BorderSide(
+                  color: context.colors.error,
                   width: 1.5,
                 ),
               ),
               focusedErrorBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(18),
-                borderSide: const BorderSide(
-                  color: Color(0xFFEF4444),
+                borderSide: BorderSide(
+                  color: context.colors.error,
                   width: 2.5,
                 ),
               ),
@@ -373,19 +375,19 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
             shape: BoxShape.circle,
             gradient: RadialGradient(
               colors: [
-                theme.colorScheme.primary.withValues(alpha: _glowAnimation.value * 0.5),
-                theme.colorScheme.secondary.withValues(alpha: _glowAnimation.value * 0.4),
+                context.colors.board.withValues(alpha: _glowAnimation.value * 0.5),
+                context.colors.board.withValues(alpha: _glowAnimation.value * 0.4),
                 Colors.transparent,
               ],
             ),
             boxShadow: [
               BoxShadow(
-                color: theme.colorScheme.primary.withValues(alpha: _glowAnimation.value * 0.7),
+                color: Colors.black.withValues(alpha: _glowAnimation.value * 0.7),
                 blurRadius: 40,
                 spreadRadius: 12,
               ),
               BoxShadow(
-                color: theme.colorScheme.secondary.withValues(alpha: _glowAnimation.value * 0.3),
+                color: Colors.black.withValues(alpha: _glowAnimation.value * 0.3),
                 blurRadius: 60,
                 spreadRadius: 5,
               ),
@@ -395,8 +397,8 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
             Icons.games,
             size: 75,
             color: Color.lerp(
-              theme.colorScheme.primary,
-              theme.colorScheme.secondary,
+              context.colors.label,
+              context.colors.label,
               _glowAnimation.value,
             ),
           ),
@@ -414,9 +416,9 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
             ShaderMask(
               shaderCallback: (bounds) => LinearGradient(
                 colors: [
-                  theme.colorScheme.primary,
-                  theme.colorScheme.secondary,
-                  theme.colorScheme.tertiary ?? theme.colorScheme.primary,
+                  context.colors.board,
+                  context.colors.board,
+                  theme.colorScheme.tertiary ?? context.colors.board,
                 ],
                 stops: [0.0, _glowAnimation.value, 1.0],
               ).createShader(bounds),
@@ -429,7 +431,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                   letterSpacing: 1.4,
                   shadows: [
                     Shadow(color: theme.colorScheme.primary, blurRadius: 20),
-                    Shadow(color: theme.colorScheme.secondary, blurRadius: 40),
+                    Shadow(color: context.colors.save, blurRadius: 40),
                   ],
                 ),
                 textAlign: TextAlign.center,
@@ -466,11 +468,11 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                 borderRadius: BorderRadius.circular(20),
                 gradient: LinearGradient(
                   colors: FirebaseAuthService().isLoading
-                      ? [Colors.grey[700]!, Colors.grey[600]!]
+                      ? [context.colors.board, context.colors.board]
                       : [
-                          theme.colorScheme.primary,
-                          theme.colorScheme.secondary,
-                          theme.colorScheme.tertiary ?? theme.colorScheme.primary,
+                          context.colors.board,
+                          context.colors.board,
+                          theme.colorScheme.tertiary ?? context.colors.board,
                         ],
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
@@ -478,12 +480,12 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                 boxShadow: !FirebaseAuthService().isLoading
                     ? [
                         BoxShadow(
-                          color: theme.colorScheme.primary.withValues(alpha: _glowAnimation.value * 0.7),
+                          color: Colors.black.withValues(alpha: _glowAnimation.value * 0.7),
                           blurRadius: 32,
                           offset: const Offset(0, 16),
                         ),
                         BoxShadow(
-                          color: theme.colorScheme.secondary.withValues(alpha: _glowAnimation.value * 0.5),
+                          color: Colors.black.withValues(alpha: _glowAnimation.value * 0.5),
                           blurRadius: 22,
                           spreadRadius: 3,
                         ),
@@ -500,20 +502,20 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                   ),
                 ),
                 child: FirebaseAuthService().isLoading
-                    ? const SizedBox(
+                    ? SizedBox(
                         height: 28,
                         width: 28,
                         child: CircularProgressIndicator(
                           strokeWidth: 3,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                         ),
                       )
-                    : const Text(
+                    : Text(
                         'Sign In',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: context.colors.label,
                           letterSpacing: 1,
                         ),
                       ),
@@ -538,7 +540,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                   gradient: LinearGradient(
                     colors: [
                       Colors.transparent,
-                      theme.colorScheme.primary.withValues(alpha: _glowAnimation.value * 0.6),
+                      context.colors.board.withValues(alpha: _glowAnimation.value * 0.6),
                       Colors.transparent,
                     ],
                   ),
@@ -553,7 +555,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                   color: theme.colorScheme.surface.withValues(alpha: 0.8),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                    color: context.colors.label.withValues(alpha: 0.3),
                     width: 1,
                   ),
                 ),
@@ -575,7 +577,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                   gradient: LinearGradient(
                     colors: [
                       Colors.transparent,
-                      theme.colorScheme.primary.withValues(alpha: _glowAnimation.value * 0.6),
+                      context.colors.board.withValues(alpha: _glowAnimation.value * 0.6),
                       Colors.transparent,
                     ],
                   ),
@@ -615,12 +617,12 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: theme.colorScheme.primary.withValues(alpha: _glowAnimation.value * 0.5),
+                    color: context.colors.label.withValues(alpha: _glowAnimation.value * 0.5),
                     width: 1,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: theme.colorScheme.primary.withValues(alpha: _glowAnimation.value * 0.3),
+                      color: Colors.black.withValues(alpha: _glowAnimation.value * 0.3),
                       blurRadius: 10,
                       spreadRadius: 1,
                     ),
@@ -629,7 +631,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                 child: Text(
                   'Sign Up',
                   style: TextStyle(
-                    color: theme.colorScheme.primary,
+                    color: context.colors.label,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.5,
@@ -653,10 +655,10 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
         final y = progress * (size.height + 200) - 100;
         final particleSize = 2.0 + (index % 4);
         final colors = [
-          theme.colorScheme.primary,
-          theme.colorScheme.secondary,
-          theme.colorScheme.tertiary ?? theme.colorScheme.primary,
-          theme.colorScheme.primary.withValues(alpha: 0.8),
+          context.colors.label,
+          context.colors.label,
+          theme.colorScheme.tertiary ?? context.colors.label,
+          context.colors.label.withValues(alpha: 0.8),
         ];
         
         return Positioned(
@@ -710,7 +712,7 @@ class GeometricBackgroundPainter extends CustomPainter {
 
     // Draw animated geometric lines
     for (int i = 0; i < 5; i++) {
-      paint.color = theme.colorScheme.primary.withValues(alpha: 0.1 + animationValue * 0.2);
+      paint.color = ThemeService().tokens.label.withValues(alpha: 0.1 + animationValue * 0.2);
       
       final startX = size.width * (i / 5) + math.sin(animationValue * 2 * math.pi + i) * 20;
       final startY = size.height * 0.2;
@@ -726,7 +728,7 @@ class GeometricBackgroundPainter extends CustomPainter {
 
     // Draw animated circles
     for (int i = 0; i < 3; i++) {
-      paint.color = theme.colorScheme.secondary.withValues(alpha: 0.05 + animationValue * 0.1);
+      paint.color = ThemeService().tokens.label.withValues(alpha: 0.05 + animationValue * 0.1);
       final centerX = size.width * (0.2 + i * 0.3);
       final centerY = size.height * (0.3 + math.sin(animationValue * math.pi + i) * 0.1);
       final radius = 50 + animationValue * 20;

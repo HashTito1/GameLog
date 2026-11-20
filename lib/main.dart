@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'services/firebase_auth_service.dart';
@@ -40,20 +39,12 @@ class GameLogApp extends StatelessWidget {
     return AnimatedBuilder(
       animation: ThemeService(),
       builder: (context, child) {
-        final themeService = ThemeService();
-        final themeData = themeService.getThemeData();
-        
+        // Colors, type and component styles all come from the Shelf tokens
+        // in lib/theme/, assembled by ThemeService.
         return MaterialApp(
           title: 'GameLog',
           debugShowCheckedModeBanner: false,
-          theme: themeData.copyWith(
-            textTheme: GoogleFonts.interTextTheme(
-              themeData.textTheme.apply(
-                bodyColor: themeService.currentThemeConfig.textColor,
-                displayColor: themeService.currentThemeConfig.textColor,
-              ),
-            ),
-          ),
+          theme: ThemeService().getThemeData(),
           home: const AuthWrapper(),
         );
       },

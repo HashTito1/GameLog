@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/content_filter_service.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class AgeVerificationDialog extends StatefulWidget {
   final VoidCallback? onVerified;
   
@@ -27,22 +28,22 @@ class _AgeVerificationDialogState extends State<AgeVerificationDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: const Color(0xFF1F2937),
+      backgroundColor: context.colors.board,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
-      title: const Row(
+      title: Row(
         children: [
           Icon(
             Icons.warning_amber_rounded,
-            color: Color(0xFFF59E0B),
+            color: context.colors.warning,
             size: 24,
           ),
           SizedBox(width: 8),
           Text(
             'Age Verification',
             style: TextStyle(
-              color: Colors.white,
+              color: context.colors.onSave,
               fontSize: 20,
               fontWeight: FontWeight.bold,
             ),
@@ -53,45 +54,45 @@ class _AgeVerificationDialogState extends State<AgeVerificationDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Adult Content Warning',
             style: TextStyle(
-              color: Colors.white,
+              color: context.colors.onSave,
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'You are about to enable access to mature content that may include:',
             style: TextStyle(
-              color: Colors.grey,
+              color: context.colors.muted,
               fontSize: 14,
             ),
           ),
           const SizedBox(height: 8),
-          const Column(
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('• Violence and Gore', style: TextStyle(color: Colors.grey, fontSize: 13)),
-              Text('• Sexual Content and Nudity', style: TextStyle(color: Colors.grey, fontSize: 13)),
-              Text('• Strong Language', style: TextStyle(color: Colors.grey, fontSize: 13)),
-              Text('• Mature Themes', style: TextStyle(color: Colors.grey, fontSize: 13)),
+              Text('• Violence and Gore', style: TextStyle(color: context.colors.muted, fontSize: 13)),
+              Text('• Sexual Content and Nudity', style: TextStyle(color: context.colors.muted, fontSize: 13)),
+              Text('• Strong Language', style: TextStyle(color: context.colors.muted, fontSize: 13)),
+              Text('• Mature Themes', style: TextStyle(color: context.colors.muted, fontSize: 13)),
             ],
           ),
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFF374151),
+              color: context.colors.ledge,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFF59E0B), width: 1),
+              border: Border.all(color: context.colors.warning, width: 1),
             ),
-            child: const Row(
+            child: Row(
               children: [
                 Icon(
                   Icons.info_outline,
-                  color: Color(0xFFF59E0B),
+                  color: context.colors.warning,
                   size: 16,
                 ),
                 SizedBox(width: 8),
@@ -99,7 +100,7 @@ class _AgeVerificationDialogState extends State<AgeVerificationDialog> {
                   child: Text(
                     'You must be 18 years or older to access this content.',
                     style: TextStyle(
-                      color: Color(0xFFF59E0B),
+                      color: context.colors.warning,
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                     ),
@@ -109,10 +110,10 @@ class _AgeVerificationDialogState extends State<AgeVerificationDialog> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Are you 18 years of age or older?',
             style: TextStyle(
-              color: Colors.white,
+              color: context.colors.label,
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
@@ -122,10 +123,10 @@ class _AgeVerificationDialogState extends State<AgeVerificationDialog> {
       actions: [
         TextButton(
           onPressed: _isVerifying ? null : () => Navigator.of(context).pop(false),
-          child: const Text(
+          child: Text(
             'No, I am under 18',
             style: TextStyle(
-              color: Colors.grey,
+              color: context.colors.muted,
               fontSize: 14,
             ),
           ),
@@ -133,18 +134,18 @@ class _AgeVerificationDialogState extends State<AgeVerificationDialog> {
         ElevatedButton(
           onPressed: _isVerifying ? null : _verifyAge,
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFF59E0B),
-            foregroundColor: Colors.white,
+            backgroundColor: context.colors.warning,
+            foregroundColor: context.colors.onSave,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
             ),
           ),
           child: _isVerifying
-              ? const SizedBox(
+              ? SizedBox(
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(
-                    color: Colors.white,
+                    color: context.colors.onSave,
                     strokeWidth: 2,
                   ),
                 )
@@ -172,9 +173,9 @@ class _AgeVerificationDialogState extends State<AgeVerificationDialog> {
         widget.onVerified?.call();
         
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Adult content enabled. You can disable this in Settings.'),
-            backgroundColor: Color(0xFFF59E0B),
+            backgroundColor: context.colors.warning,
           ),
         );
       }
@@ -184,7 +185,7 @@ class _AgeVerificationDialogState extends State<AgeVerificationDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
           ),
         );
       }

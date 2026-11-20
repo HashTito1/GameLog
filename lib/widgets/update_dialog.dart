@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/update_service.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class UpdateDialog extends StatefulWidget {
   final UpdateInfo updateInfo;
   final VoidCallback? onDismiss;
@@ -61,8 +62,8 @@ class _UpdateDialogState extends State<UpdateDialog> with TickerProviderStateMix
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                theme.colorScheme.primary.withValues(alpha: 0.1),
-                theme.colorScheme.secondary.withValues(alpha: 0.05),
+                context.colors.board,
+                context.colors.board,
               ],
             ),
           ),
@@ -74,7 +75,7 @@ class _UpdateDialogState extends State<UpdateDialog> with TickerProviderStateMix
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                  color: context.colors.board,
                 ),
                 child: Column(
                   children: [
@@ -85,15 +86,15 @@ class _UpdateDialogState extends State<UpdateDialog> with TickerProviderStateMix
                         color: theme.colorScheme.primary,
                         boxShadow: [
                           BoxShadow(
-                            color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                            color: Colors.black.withValues(alpha: 0.3),
                             blurRadius: 12,
                             offset: const Offset(0, 4),
                           ),
                         ],
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.system_update,
-                        color: Colors.white,
+                        color: context.colors.onSave,
                         size: 32,
                       ),
                     ),
@@ -115,8 +116,8 @@ class _UpdateDialogState extends State<UpdateDialog> with TickerProviderStateMix
                       ),
                       child: Text(
                         'Version ${widget.updateInfo.version}',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: context.colors.onSave,
                           fontWeight: FontWeight.w600,
                           fontSize: 14,
                         ),
@@ -137,7 +138,7 @@ class _UpdateDialogState extends State<UpdateDialog> with TickerProviderStateMix
                       children: [
                         Icon(
                           Icons.info_outline,
-                          color: theme.colorScheme.primary,
+                          color: context.colors.label,
                           size: 20,
                         ),
                         const SizedBox(width: 8),
@@ -178,7 +179,7 @@ class _UpdateDialogState extends State<UpdateDialog> with TickerProviderStateMix
                         children: [
                           Icon(
                             Icons.article_outlined,
-                            color: theme.colorScheme.primary,
+                            color: context.colors.label,
                             size: 20,
                           ),
                           const SizedBox(width: 8),
@@ -225,7 +226,7 @@ class _UpdateDialogState extends State<UpdateDialog> with TickerProviderStateMix
                             children: [
                               Icon(
                                 Icons.download,
-                                color: theme.colorScheme.primary,
+                                color: context.colors.label,
                                 size: 20,
                               ),
                               const SizedBox(width: 8),
@@ -234,7 +235,7 @@ class _UpdateDialogState extends State<UpdateDialog> with TickerProviderStateMix
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
-                                  color: theme.colorScheme.primary,
+                                  color: context.colors.label,
                                 ),
                               ),
                             ],
@@ -243,7 +244,7 @@ class _UpdateDialogState extends State<UpdateDialog> with TickerProviderStateMix
                           LinearProgressIndicator(
                             value: _downloadProgress,
                             backgroundColor: theme.colorScheme.outline.withValues(alpha: 0.3),
-                            valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                            valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                           ),
                           const SizedBox(height: 8),
                           Text(
@@ -274,7 +275,7 @@ class _UpdateDialogState extends State<UpdateDialog> with TickerProviderStateMix
                         onPressed: _isDownloading ? null : _handleDownload,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: theme.colorScheme.primary,
-                          foregroundColor: Colors.white,
+                          foregroundColor: context.colors.onSave,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -286,7 +287,7 @@ class _UpdateDialogState extends State<UpdateDialog> with TickerProviderStateMix
                                 height: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                                  valueColor: AlwaysStoppedAnimation<Color>(context.colors.onSave),
                                 ),
                               )
                             : const Icon(Icons.download, size: 20),
@@ -309,7 +310,7 @@ class _UpdateDialogState extends State<UpdateDialog> with TickerProviderStateMix
                           child: TextButton.icon(
                             onPressed: _openGitHub,
                             style: TextButton.styleFrom(
-                              foregroundColor: theme.colorScheme.primary,
+                              foregroundColor: context.colors.label,
                               padding: const EdgeInsets.symmetric(vertical: 12),
                             ),
                             icon: const Icon(Icons.open_in_new, size: 18),
@@ -423,7 +424,7 @@ class _UpdateDialogState extends State<UpdateDialog> with TickerProviderStateMix
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: const Text('Update downloaded successfully!'),
-              backgroundColor: Colors.green,
+              backgroundColor: context.colors.finished,
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
@@ -444,7 +445,7 @@ class _UpdateDialogState extends State<UpdateDialog> with TickerProviderStateMix
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Download failed: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colors.error,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
@@ -461,7 +462,7 @@ class _UpdateDialogState extends State<UpdateDialog> with TickerProviderStateMix
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Could not open GitHub: $e'),
-            backgroundColor: Colors.orange,
+            backgroundColor: context.colors.warning,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),

@@ -7,6 +7,7 @@ import '../services/firebase_auth_service.dart';
 import 'forum_post_detail_screen.dart';
 import 'user_profile_screen.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class AdminForumModerationScreen extends StatefulWidget {
   const AdminForumModerationScreen({super.key});
 
@@ -130,7 +131,7 @@ class _AdminForumModerationScreenState extends State<AdminForumModerationScreen>
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: context.colors.error),
             child: const Text('Delete'),
           ),
         ],
@@ -189,7 +190,7 @@ class _AdminForumModerationScreenState extends State<AdminForumModerationScreen>
             child: _isLoading
                 ? Center(
                     child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                      valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                     ),
                   )
                 : _buildPostsList(theme),
@@ -235,7 +236,7 @@ class _AdminForumModerationScreenState extends State<AdminForumModerationScreen>
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: theme.colorScheme.primary),
+                borderSide: BorderSide(color: context.colors.label),
               ),
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             ),
@@ -274,9 +275,9 @@ class _AdminForumModerationScreenState extends State<AdminForumModerationScreen>
         _loadPosts();
       },
       backgroundColor: theme.colorScheme.surface,
-      selectedColor: theme.colorScheme.primary.withValues(alpha: 0.2),
+      selectedColor: context.colors.ledge,
       labelStyle: TextStyle(
-        color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+        color: isSelected ? context.colors.label : theme.colorScheme.onSurface,
         fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
       ),
     );
@@ -353,7 +354,7 @@ class _AdminForumModerationScreenState extends State<AdminForumModerationScreen>
                   margin: const EdgeInsets.only(right: 8),
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                    color: context.colors.ledge,
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -361,7 +362,7 @@ class _AdminForumModerationScreenState extends State<AdminForumModerationScreen>
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.primary,
+                      color: context.colors.label,
                     ),
                   ),
                 ),
@@ -438,13 +439,13 @@ class _AdminForumModerationScreenState extends State<AdminForumModerationScreen>
                       ],
                     ),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'delete',
                     child: Row(
                       children: [
-                        Icon(Icons.delete, color: Colors.red),
+                        Icon(Icons.delete, color: context.colors.error),
                         SizedBox(width: 8),
-                        Text('Delete', style: TextStyle(color: Colors.red)),
+                        Text('Delete', style: TextStyle(color: context.colors.error)),
                       ],
                     ),
                   ),
@@ -556,10 +557,10 @@ class _AdminForumModerationScreenState extends State<AdminForumModerationScreen>
               color: theme.colorScheme.primary,
               child: Text(
                 displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: context.colors.onSave,
                 ),
               ),
             ),
@@ -569,10 +570,10 @@ class _AdminForumModerationScreenState extends State<AdminForumModerationScreen>
               color: theme.colorScheme.primary,
               child: Text(
                 displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: context.colors.onSave,
                 ),
               ),
             ),
@@ -585,10 +586,10 @@ class _AdminForumModerationScreenState extends State<AdminForumModerationScreen>
         backgroundColor: theme.colorScheme.primary,
         child: Text(
           displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: context.colors.onSave,
           ),
         ),
       );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'login_screen.dart';
 import 'register_screen.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class WelcomeScreen extends StatefulWidget {
   final VoidCallback? onWelcomeComplete;
   
@@ -91,14 +92,14 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
                       _buildFloatingElement(
                         top: 200,
                         left: 40,
-                        color: theme.colorScheme.secondary,
+                        color: context.colors.save,
                         size: 60,
                         delay: 500,
                       ),
                       _buildFloatingElement(
                         top: 350,
                         right: 60,
-                        color: theme.colorScheme.tertiary ?? theme.colorScheme.primary,
+                        color: theme.colorScheme.tertiary ?? context.colors.onSave,
                         size: 40,
                         delay: 1000,
                       ),
@@ -130,7 +131,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
                                       borderRadius: BorderRadius.circular(100),
                                       boxShadow: [
                                         BoxShadow(
-                                          color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                                          color: Colors.black.withValues(alpha: 0.2),
                                           blurRadius: 30,
                                           spreadRadius: 10,
                                         ),
@@ -138,7 +139,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
                                     ),
                                     child: Icon(Icons.videogame_asset,
                                       size: 100,
-                                      color: theme.colorScheme.primary,
+                                      color: context.colors.label,
                                     ),
                                   ),
                                   const SizedBox(height: 40),
@@ -209,15 +210,15 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
                           width: double.infinity,
                           height: 56,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF8B5CF6), Color(0xFF6366F1)],
+                            gradient: LinearGradient(
+                              colors: [context.colors.board, context.colors.board],
                               begin: Alignment.centerLeft,
                               end: Alignment.centerRight,
                             ),
                             borderRadius: BorderRadius.circular(28),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF8B5CF6).withValues(alpha: 0.4),
+                                color: Colors.black.withValues(alpha: 0.4),
                                 blurRadius: 20,
                                 offset: const Offset(0, 10),
                               ),
@@ -237,12 +238,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
                                 borderRadius: BorderRadius.circular(28),
                               ),
                             ),
-                            child: const Text(
+                            child: Text(
                               'Start Playing',
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.white,
+                                color: context.colors.label,
                               ),
                             ),
                           ),
@@ -253,10 +254,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Text(
+                            Text(
                               'Already have an account? ',
                               style: TextStyle(
-                                color: Colors.grey,
+                                color: context.colors.muted,
                                 fontSize: 16,
                               ),
                             ),
@@ -267,10 +268,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
                                   MaterialPageRoute(builder: (context) => const LoginScreen()),
                                 );
                               },
-                              child: const Text(
+                              child: Text(
                                 'Sign In',
                                 style: TextStyle(
-                                  color: Color(0xFF8B5CF6),
+                                  color: context.colors.label,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                 ),

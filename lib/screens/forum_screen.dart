@@ -8,6 +8,7 @@ import 'forum_post_detail_screen.dart';
 import 'create_forum_post_screen.dart';
 import 'user_profile_screen.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class ForumScreen extends StatefulWidget {
   const ForumScreen({super.key});
 
@@ -139,7 +140,7 @@ class _ForumScreenState extends State<ForumScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: context.colors.error),
             child: const Text('Delete'),
           ),
         ],
@@ -245,7 +246,7 @@ class _ForumScreenState extends State<ForumScreen> {
             child: _isLoading
                 ? Center(
                     child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                      valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                     ),
                   )
                 : _buildPostsList(theme),
@@ -265,7 +266,7 @@ class _ForumScreenState extends State<ForumScreen> {
           }
         },
         backgroundColor: theme.colorScheme.primary,
-        child: const Icon(Icons.add, color: Colors.white),
+        child: Icon(Icons.add, color: context.colors.onSave),
       ),
     );
   }
@@ -354,7 +355,7 @@ class _ForumScreenState extends State<ForumScreen> {
                     margin: const EdgeInsets.only(right: 8),
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                      color: context.colors.ledge,
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
@@ -362,7 +363,7 @@ class _ForumScreenState extends State<ForumScreen> {
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.primary,
+                        color: context.colors.label,
                       ),
                     ),
                   ),
@@ -431,13 +432,13 @@ class _ForumScreenState extends State<ForumScreen> {
                           ],
                         ),
                       ),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'delete',
                         child: Row(
                           children: [
-                            Icon(Icons.delete, color: Colors.red),
+                            Icon(Icons.delete, color: context.colors.error),
                             SizedBox(width: 8),
-                            Text('Delete', style: TextStyle(color: Colors.red)),
+                            Text('Delete', style: TextStyle(color: context.colors.error)),
                           ],
                         ),
                       ),
@@ -464,14 +465,14 @@ class _ForumScreenState extends State<ForumScreen> {
                 children: post.tags.take(3).map((tag) => Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                    color: context.colors.board,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     '#$tag',
                     style: TextStyle(
                       fontSize: 12,
-                      color: theme.colorScheme.primary,
+                      color: context.colors.label,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -521,7 +522,7 @@ class _ForumScreenState extends State<ForumScreen> {
                       icon: Icon(
                         isLiked ? Icons.favorite : Icons.favorite_border,
                         size: 16,
-                        color: isLiked ? Colors.red : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                        color: isLiked ? context.colors.error : theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       ),
                     ),
                     Text(
@@ -574,10 +575,10 @@ class _ForumScreenState extends State<ForumScreen> {
               color: theme.colorScheme.primary,
               child: Text(
                 displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: context.colors.onSave,
                 ),
               ),
             ),
@@ -587,10 +588,10 @@ class _ForumScreenState extends State<ForumScreen> {
               color: theme.colorScheme.primary,
               child: Text(
                 displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: context.colors.onSave,
                 ),
               ),
             ),
@@ -603,10 +604,10 @@ class _ForumScreenState extends State<ForumScreen> {
         backgroundColor: theme.colorScheme.primary,
         child: Text(
           displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: context.colors.onSave,
           ),
         ),
       );
@@ -663,7 +664,7 @@ class _ForumScreenState extends State<ForumScreen> {
                 label: const Text('Create Post'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.colorScheme.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: context.colors.onSave,
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),

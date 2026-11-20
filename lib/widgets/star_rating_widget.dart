@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../theme/gamelog_colors.dart';
 
 class StarRatingWidget extends StatelessWidget {
   final double rating;
   final Function(double)? onRatingChanged;
   final double size;
   final bool interactive;
-  final Color activeColor;
-  final Color inactiveColor;
+  /// Defaults to the Save token (ratings are the one yellow thing).
+  final Color? activeColor;
+  /// Defaults to the Ledge token.
+  final Color? inactiveColor;
 
   const StarRatingWidget({
     super.key,
@@ -15,8 +18,8 @@ class StarRatingWidget extends StatelessWidget {
     this.onRatingChanged,
     this.size = 24.0,
     this.interactive = false,
-    this.activeColor = const Color(0xFF10B981), // Green color like in reference
-    this.inactiveColor = const Color(0xFF374151), // Darker gray for better contrast
+    this.activeColor,
+    this.inactiveColor,
   });
 
   @override
@@ -48,7 +51,7 @@ class StarRatingWidget extends StatelessWidget {
               width: size + 4,
               height: size + 4,
               padding: const EdgeInsets.all(2),
-              child: _buildStar(index),
+              child: _buildStar(context, index),
             ),
           );
         } else {
@@ -56,14 +59,16 @@ class StarRatingWidget extends StatelessWidget {
             width: size + 4,
             height: size + 4,
             padding: const EdgeInsets.all(2),
-            child: _buildStar(index),
+            child: _buildStar(context, index),
           );
         }
       }),
     );
   }
 
-  Widget _buildStar(int index) {
+  Widget _buildStar(BuildContext context, int index) {
+    final activeColor = this.activeColor ?? context.colors.save;
+    final inactiveColor = this.inactiveColor ?? context.colors.ledge;
     return Stack(
       alignment: Alignment.center,
       children: [

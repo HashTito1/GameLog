@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class PrivacySettingsScreen extends StatefulWidget {
   const PrivacySettingsScreen({super.key});
 
@@ -187,8 +188,8 @@ class _PrivacySettingsScreenState extends State<PrivacySettingsScreen> {
       ),
       value: value,
       onChanged: onChanged,
-      activeThumbColor: theme.colorScheme.primary,
-      activeTrackColor: theme.colorScheme.primary.withValues(alpha: 0.3),
+      activeThumbColor: context.colors.label,
+      activeTrackColor: context.colors.ledge,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
     );
   }
@@ -201,7 +202,7 @@ class _PrivacySettingsScreenState extends State<PrivacySettingsScreen> {
     required ThemeData theme,
     bool isDestructive = false,
   }) {
-    final color = isDestructive ? Colors.red : theme.colorScheme.primary;
+    final color = isDestructive ? context.colors.error : context.colors.label;
     
     return ListTile(
       leading: Container(
@@ -217,7 +218,7 @@ class _PrivacySettingsScreenState extends State<PrivacySettingsScreen> {
         style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w500,
-          color: isDestructive ? Colors.red : theme.colorScheme.onSurface,
+          color: isDestructive ? context.colors.error : theme.colorScheme.onSurface,
         ),
       ),
       subtitle: Text(
@@ -252,7 +253,7 @@ class _PrivacySettingsScreenState extends State<PrivacySettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text('OK', style: TextStyle(color: theme.colorScheme.primary)),
+            child: Text('OK', style: TextStyle(color: context.colors.label)),
           ),
         ],
       ),
@@ -266,7 +267,7 @@ class _PrivacySettingsScreenState extends State<PrivacySettingsScreen> {
       builder: (context) => AlertDialog(
         backgroundColor: theme.colorScheme.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Delete Account', style: TextStyle(color: Colors.red)),
+        title: Text('Delete Account', style: TextStyle(color: context.colors.error)),
         content: Text(
           'Are you sure you want to delete your account? This action cannot be undone and will permanently remove all your data including:\n\n• Game library and ratings\n• Playlists and reviews\n• Friends and social connections\n• Profile information',
           style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.7)),
@@ -281,7 +282,7 @@ class _PrivacySettingsScreenState extends State<PrivacySettingsScreen> {
               Navigator.of(context).pop();
               _showComingSoonDialog(context, 'Account Deletion');
             },
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            child: Text('Delete', style: TextStyle(color: context.colors.error)),
           ),
         ],
       ),

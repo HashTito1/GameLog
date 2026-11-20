@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class ProfilePictureViewer extends StatelessWidget {
   final String? imageUrl;
   final double size;
@@ -21,7 +22,7 @@ class ProfilePictureViewer extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Color(0xFFE5E7EB),
+          color: context.colors.ledge,
         ),
         child: imageUrl != null
             ? ClipOval(
@@ -34,7 +35,7 @@ class ProfilePictureViewer extends StatelessWidget {
                     return Icon(
                       Icons.person,
                       size: size * 0.6,
-                      color: Color(0xFF9CA3AF),
+                      color: context.colors.muted,
                     );
                   },
                 ),
@@ -42,7 +43,7 @@ class ProfilePictureViewer extends StatelessWidget {
             : Icon(
                 Icons.person,
                 size: size * 0.6,
-                color: Color(0xFF9CA3AF),
+                color: context.colors.muted,
               ),
       ),
     );

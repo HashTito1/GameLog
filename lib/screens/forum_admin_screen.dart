@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/forum_service.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class ForumAdminScreen extends StatefulWidget {
   const ForumAdminScreen({super.key});
 
@@ -94,7 +95,7 @@ class _ForumAdminScreenState extends State<ForumAdminScreen> {
       body: _isLoading
           ? Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
               ),
             )
           : Padding(
@@ -124,8 +125,8 @@ class _ForumAdminScreenState extends State<ForumAdminScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isConnected 
-              ? Colors.green.withValues(alpha: 0.3)
-              : Colors.red.withValues(alpha: 0.3),
+              ? context.colors.finished.withValues(alpha: 0.3)
+              : context.colors.error.withValues(alpha: 0.3),
         ),
       ),
       child: Column(
@@ -135,7 +136,7 @@ class _ForumAdminScreenState extends State<ForumAdminScreen> {
             children: [
               Icon(
                 isConnected ? Icons.cloud_done : Icons.cloud_off,
-                color: isConnected ? Colors.green : Colors.red,
+                color: isConnected ? context.colors.finished : context.colors.error,
                 size: 32,
               ),
               const SizedBox(width: 12),
@@ -148,7 +149,7 @@ class _ForumAdminScreenState extends State<ForumAdminScreen> {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: isConnected ? Colors.green : Colors.red,
+                        color: isConnected ? context.colors.finished : context.colors.error,
                       ),
                     ),
                     Text(
@@ -192,14 +193,14 @@ class _ForumAdminScreenState extends State<ForumAdminScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.red.withValues(alpha: 0.1),
+                color: context.colors.error.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 'Error: ${_cloudStatus!['error']}',
                 style: TextStyle(
                   fontSize: 12,
-                  color: Colors.red,
+                  color: context.colors.error,
                 ),
               ),
             ),
@@ -213,12 +214,12 @@ class _ForumAdminScreenState extends State<ForumAdminScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: theme.colorScheme.primary.withValues(alpha: 0.1),
+        color: context.colors.board,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
         children: [
-          Icon(icon, color: theme.colorScheme.primary, size: 24),
+          Icon(icon, color: context.colors.label, size: 24),
           const SizedBox(height: 4),
           Text(
             value,
@@ -270,7 +271,7 @@ class _ForumAdminScreenState extends State<ForumAdminScreen> {
                   label: const Text('Refresh Status'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: theme.colorScheme.primary,
-                    foregroundColor: Colors.white,
+                    foregroundColor: context.colors.onSave,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                 ),
@@ -282,8 +283,8 @@ class _ForumAdminScreenState extends State<ForumAdminScreen> {
                   icon: const Icon(Icons.backup, size: 18),
                   label: const Text('Create Backup'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: theme.colorScheme.secondary,
-                    foregroundColor: Colors.white,
+                    backgroundColor: context.colors.save,
+                    foregroundColor: context.colors.onSave,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                 ),

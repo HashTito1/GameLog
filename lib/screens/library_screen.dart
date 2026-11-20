@@ -10,6 +10,7 @@ import '../services/igdb_service.dart';
 import '../services/event_bus.dart';
 import 'game_detail_screen.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class LibraryScreen extends StatefulWidget {
   final String? initialPlaylistId;
   
@@ -124,7 +125,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
               child: _isLoading
                   ? Center(
                       child: CircularProgressIndicator(
-                        valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                        valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                       ),
                     )
                   : _buildTabContent(),
@@ -168,7 +169,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
         ),
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
-        labelColor: Colors.white,
+        labelColor: context.colors.onSave,
         unselectedLabelColor: theme.colorScheme.onSurface.withValues(alpha: 0.6),
         labelStyle: const TextStyle(
           fontSize: 14,
@@ -271,8 +272,8 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _showCreatePlaylistDialog,
-        backgroundColor: const Color(0xFF6366F1),
-        child: const Icon(Icons.add, color: Colors.white),
+        backgroundColor: context.colors.save,
+        child: Icon(Icons.add, color: context.colors.onSave),
       ),
     );
   }
@@ -295,47 +296,47 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF1F2937),
-          title: const Text(
+          backgroundColor: context.colors.board,
+          title: Text(
             'Create Playlist',
-            style: TextStyle(color: Colors.white, fontSize: 18),
+            style: TextStyle(color: context.colors.onSave, fontSize: 18),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameController,
-                style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
+                style: TextStyle(color: context.colors.label),
+                decoration: InputDecoration(
                   labelText: 'Playlist Name',
-                  labelStyle: TextStyle(color: Colors.grey),
+                  labelStyle: TextStyle(color: context.colors.muted),
                   hintText: 'Enter playlist name',
-                  hintStyle: TextStyle(color: Colors.grey),
+                  hintStyle: TextStyle(color: context.colors.muted),
                   border: OutlineInputBorder(),
                   enabledBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Colors.grey),
+                    borderSide: BorderSide(color: context.colors.ledge),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Color(0xFF6366F1)),
+                    borderSide: BorderSide(color: context.colors.label),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: descriptionController,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: context.colors.label),
                 maxLines: 2,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Description (Optional)',
-                  labelStyle: TextStyle(color: Colors.grey),
+                  labelStyle: TextStyle(color: context.colors.muted),
                   hintText: 'Enter playlist description',
-                  hintStyle: TextStyle(color: Colors.grey),
+                  hintStyle: TextStyle(color: context.colors.muted),
                   border: OutlineInputBorder(),
                   enabledBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Colors.grey),
+                    borderSide: BorderSide(color: context.colors.ledge),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Color(0xFF6366F1)),
+                    borderSide: BorderSide(color: context.colors.label),
                   ),
                 ),
               ),
@@ -343,15 +344,15 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF374151),
+                  color: context.colors.ledge,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFF4B5563)),
+                  border: Border.all(color: context.colors.ledge),
                 ),
                 child: Row(
                   children: [
                     Icon(
                       isPublic ? Icons.public : Icons.lock,
-                      color: isPublic ? const Color(0xFF10B981) : Colors.grey,
+                      color: isPublic ? context.colors.finished : context.colors.muted,
                       size: 20,
                     ),
                     const SizedBox(width: 12),
@@ -361,8 +362,8 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                         children: [
                           Text(
                             isPublic ? 'Public Playlist' : 'Private Playlist',
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: context.colors.label,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -370,8 +371,8 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                             isPublic 
                                 ? 'Others can see this playlist on your profile'
                                 : 'Only you can see this playlist',
-                            style: const TextStyle(
-                              color: Colors.grey,
+                            style: TextStyle(
+                              color: context.colors.muted,
                               fontSize: 12,
                             ),
                           ),
@@ -385,8 +386,8 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                           isPublic = value;
                         });
                       },
-                      activeThumbColor: const Color(0xFF10B981),
-                      activeTrackColor: const Color(0xFF10B981).withValues(alpha: 0.3),
+                      activeThumbColor: context.colors.finished,
+                      activeTrackColor: context.colors.finished.withValues(alpha: 0.3),
                     ),
                   ],
                 ),
@@ -396,15 +397,15 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
           actions: [
             TextButton(
               onPressed: isCreating ? null : () => Navigator.of(context).pop(),
-              child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+              child: Text('Cancel', style: TextStyle(color: context.colors.muted)),
             ),
             ElevatedButton(
               onPressed: isCreating ? null : () async {
                 if (nameController.text.trim().isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
+                    SnackBar(
                       content: Text('Please enter a playlist name'),
-                      backgroundColor: Colors.red,
+                      backgroundColor: context.colors.error,
                     ),
                   );
                   return;
@@ -424,7 +425,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text('Playlist "${nameController.text.trim()}" created!'),
-                        backgroundColor: Colors.green,
+                        backgroundColor: context.colors.finished,
                       ),
                     );
                     // Refresh the playlists tab
@@ -436,22 +437,22 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text('Failed to create playlist: $e'),
-                        backgroundColor: Colors.red,
+                        backgroundColor: context.colors.error,
                       ),
                     );
                   }
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6366F1),
-                foregroundColor: Colors.white,
+                backgroundColor: context.colors.save,
+                foregroundColor: context.colors.onSave,
               ),
               child: isCreating
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 16,
                       height: 16,
                       child: CircularProgressIndicator(
-                        color: Colors.white,
+                        color: context.colors.onSave,
                         strokeWidth: 2,
                       ),
                     )
@@ -485,9 +486,9 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1F2937),
+        color: context.colors.board,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF374151)),
+        border: Border.all(color: context.colors.ledge),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -507,12 +508,12 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF6366F1).withValues(alpha: 0.2),
+                    color: context.colors.save.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
                     _getPlaylistIcon(playlist),
-                    color: const Color(0xFF6366F1),
+                    color: context.colors.label,
                     size: 20,
                   ),
                 ),
@@ -525,10 +526,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                         children: [
                           Expanded(
                             child: Text(playlist['name'] ?? 'Unnamed Playlist',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.white,
+                                color: context.colors.onSave,
                               ),
                             ),
                           ),
@@ -536,16 +537,16 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                           Icon(
                             playlist['isPublic'] == true ? Icons.public : Icons.lock,
                             size: 14,
-                            color: playlist['isPublic'] == true ? const Color(0xFF10B981) : Colors.grey,
+                            color: playlist['isPublic'] == true ? context.colors.finished : context.colors.muted,
                           ),
                         ],
                       ),
                       if ((playlist['description'] ?? '').isNotEmpty) ...[
                         const SizedBox(height: 4),
                         Text(playlist['description'],
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
-                            color: Colors.grey,
+                            color: context.colors.muted,
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -556,22 +557,22 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 ),
                 Text(
                   '${games.length} games',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF6366F1),
+                    color: context.colors.label,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Icon(
                   isExpanded ? Icons.expand_less : Icons.expand_more,
-                  color: Colors.grey,
+                  color: context.colors.muted,
                   size: 20,
                 ),
                 const SizedBox(width: 8),
                 PopupMenuButton<String>(
-                  icon: const Icon(Icons.more_vert, color: Colors.grey, size: 20),
-                  color: const Color(0xFF374151),
+                  icon: Icon(Icons.more_vert, color: context.colors.muted, size: 20),
+                  color: context.colors.ledge,
                   onSelected: (value) {
                     switch (value) {
                       case 'add_games':
@@ -589,13 +590,13 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                     }
                   },
                   itemBuilder: (context) => [
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'add_games',
                       child: Row(
                         children: [
-                          Icon(Icons.add, color: Color(0xFF10B981), size: 16),
+                          Icon(Icons.add, color: context.colors.finished, size: 16),
                           SizedBox(width: 8),
-                          Text('Add Games', style: TextStyle(color: Colors.white)),
+                          Text('Add Games', style: TextStyle(color: context.colors.label)),
                         ],
                       ),
                     ),
@@ -605,34 +606,34 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                         children: [
                           Icon(
                             playlist['isPublic'] == true ? Icons.lock : Icons.public,
-                            color: Color(0xFF6366F1),
+                            color: context.colors.label,
                             size: 16,
                           ),
                           const SizedBox(width: 8),
                           Text(
                             playlist['isPublic'] == true ? 'Make Private' : 'Make Public',
-                            style: const TextStyle(color: Colors.white),
+                            style: TextStyle(color: context.colors.label),
                           ),
                         ],
                       ),
                     ),
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'edit',
                       child: Row(
                         children: [
-                          Icon(Icons.edit, color: Colors.white, size: 16),
+                          Icon(Icons.edit, color: context.colors.label, size: 16),
                           SizedBox(width: 8),
-                          Text('Edit', style: TextStyle(color: Colors.white)),
+                          Text('Edit', style: TextStyle(color: context.colors.label)),
                         ],
                       ),
                     ),
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'delete',
                       child: Row(
                         children: [
-                          Icon(Icons.delete, color: Colors.red, size: 16),
+                          Icon(Icons.delete, color: context.colors.error, size: 16),
                           SizedBox(width: 8),
-                          Text('Delete', style: TextStyle(color: Colors.red)),
+                          Text('Delete', style: TextStyle(color: context.colors.error)),
                         ],
                       ),
                     ),
@@ -672,24 +673,24 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                                       fit: BoxFit.cover,
                                       width: double.infinity,
                                       placeholder: (context, url) => Container(
-                                        color: Colors.grey[700],
-                                        child: const Icon(Icons.videogame_asset,
-                                          color: Colors.white54,
+                                        color: context.colors.ledge,
+                                        child: Icon(Icons.videogame_asset,
+                                          color: context.colors.muted,
                                           size: 20,
                                         ),
                                       ),
                                       errorWidget: (context, url, error) => Container(
-                                        color: Colors.grey[700],
-                                        child: const Icon(Icons.videogame_asset,
-                                          color: Colors.white54,
+                                        color: context.colors.ledge,
+                                        child: Icon(Icons.videogame_asset,
+                                          color: context.colors.muted,
                                           size: 20,
                                         ),
                                       ),
                                     )
                                   : Container(
-                                      color: Colors.grey[700],
-                                      child: const Icon(Icons.videogame_asset,
-                                        color: Colors.white54,
+                                      color: context.colors.ledge,
+                                      child: Icon(Icons.videogame_asset,
+                                        color: context.colors.muted,
                                         size: 20,
                                       ),
                                     ),
@@ -698,9 +699,9 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                           const SizedBox(height: 4),
                           Text(
                             game['gameTitle'] ?? 'Unknown',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 10,
-                              color: Colors.white,
+                              color: context.colors.label,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -718,18 +719,18 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF374151),
+                color: context.colors.ledge,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(Icons.info_outline, color: Colors.grey, size: 16),
+                  Icon(Icons.info_outline, color: context.colors.muted, size: 16),
                   SizedBox(width: 8),
                   Text(
                     'No games in this playlist yet',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.grey,
+                      color: context.colors.muted,
                     ),
                   ),
                 ],
@@ -750,43 +751,43 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF1F2937),
-          title: const Text(
+          backgroundColor: context.colors.board,
+          title: Text(
             'Edit Playlist',
-            style: TextStyle(color: Colors.white, fontSize: 18),
+            style: TextStyle(color: context.colors.label, fontSize: 18),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameController,
-                style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
+                style: TextStyle(color: context.colors.label),
+                decoration: InputDecoration(
                   labelText: 'Playlist Name',
-                  labelStyle: TextStyle(color: Colors.grey),
+                  labelStyle: TextStyle(color: context.colors.muted),
                   border: OutlineInputBorder(),
                   enabledBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Colors.grey),
+                    borderSide: BorderSide(color: context.colors.ledge),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Color(0xFF6366F1)),
+                    borderSide: BorderSide(color: context.colors.label),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: descriptionController,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: context.colors.label),
                 maxLines: 2,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Description (Optional)',
-                  labelStyle: TextStyle(color: Colors.grey),
+                  labelStyle: TextStyle(color: context.colors.muted),
                   border: OutlineInputBorder(),
                   enabledBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Colors.grey),
+                    borderSide: BorderSide(color: context.colors.ledge),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Color(0xFF6366F1)),
+                    borderSide: BorderSide(color: context.colors.label),
                   ),
                 ),
               ),
@@ -795,15 +796,15 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
           actions: [
             TextButton(
               onPressed: isUpdating ? null : () => Navigator.of(context).pop(),
-              child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+              child: Text('Cancel', style: TextStyle(color: context.colors.muted)),
             ),
             ElevatedButton(
               onPressed: isUpdating ? null : () async {
                 if (nameController.text.trim().isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
+                    SnackBar(
                       content: Text('Please enter a playlist name'),
-                      backgroundColor: Colors.red,
+                      backgroundColor: context.colors.error,
                     ),
                   );
                   return;
@@ -821,9 +822,9 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                   if (mounted) {
                     Navigator.of(context).pop();
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
+                      SnackBar(
                         content: Text('Playlist updated!'),
-                        backgroundColor: Colors.green,
+                        backgroundColor: context.colors.finished,
                       ),
                     );
                     setState(() {});
@@ -834,22 +835,22 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text('Failed to update playlist: $e'),
-                        backgroundColor: Colors.red,
+                        backgroundColor: context.colors.error,
                       ),
                     );
                   }
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6366F1),
-                foregroundColor: Colors.white,
+                backgroundColor: context.colors.save,
+                foregroundColor: context.colors.onSave,
               ),
               child: isUpdating
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 16,
                       height: 16,
                       child: CircularProgressIndicator(
-                        color: Colors.white,
+                        color: context.colors.onSave,
                         strokeWidth: 2,
                       ),
                     )
@@ -865,19 +866,19 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1F2937),
-        title: const Text(
+        backgroundColor: context.colors.board,
+        title: Text(
           'Delete Playlist',
-          style: TextStyle(color: Colors.white, fontSize: 18),
+          style: TextStyle(color: context.colors.label, fontSize: 18),
         ),
         content: Text(
           'Are you sure you want to delete "${playlist['name']}"? This action cannot be undone.',
-          style: const TextStyle(color: Colors.grey),
+          style: TextStyle(color: context.colors.muted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+            child: Text('Cancel', style: TextStyle(color: context.colors.muted)),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -890,7 +891,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text('Playlist "${playlist['name']}" deleted'),
-                      backgroundColor: Colors.orange,
+                      backgroundColor: context.colors.warning,
                     ),
                   );
                   setState(() {});
@@ -900,15 +901,15 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text('Failed to delete playlist: $e'),
-                      backgroundColor: Colors.red,
+                      backgroundColor: context.colors.error,
                     ),
                   );
                 }
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+              backgroundColor: context.colors.error,
+              foregroundColor: context.colors.onSave,
             ),
             child: const Text('Delete'),
           ),
@@ -939,7 +940,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFF374151),
+          color: context.colors.ledge,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
@@ -955,18 +956,18 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                       placeholder: (context, url) => Container(
                         width: 50,
                         height: 70,
-                        color: Colors.grey[800],
-                        child: const Icon(Icons.videogame_asset,
-                          color: Colors.white54,
+                        color: context.colors.board,
+                        child: Icon(Icons.videogame_asset,
+                          color: context.colors.muted,
                           size: 20,
                         ),
                       ),
                       errorWidget: (context, url, error) => Container(
                         width: 50,
                         height: 70,
-                        color: Colors.grey[800],
-                        child: const Icon(Icons.videogame_asset,
-                          color: Colors.white54,
+                        color: context.colors.board,
+                        child: Icon(Icons.videogame_asset,
+                          color: context.colors.muted,
                           size: 20,
                         ),
                       ),
@@ -974,9 +975,9 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                   : Container(
                       width: 50,
                       height: 70,
-                      color: Colors.grey[800],
-                      child: const Icon(Icons.videogame_asset,
-                        color: Colors.white54,
+                      color: context.colors.board,
+                      child: Icon(Icons.videogame_asset,
+                        color: context.colors.muted,
                         size: 20,
                       ),
                     ),
@@ -988,10 +989,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 children: [
                   Text(
                     gameTitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: context.colors.label,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -999,17 +1000,17 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                   const SizedBox(height: 4),
                   Text(
                     gameDeveloper,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: Colors.grey,
+                      color: context.colors.muted,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.arrow_forward_ios,
-              color: Colors.grey,
+              color: context.colors.muted,
               size: 16,
             ),
           ],
@@ -1082,22 +1083,22 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF1F2937),
+          backgroundColor: context.colors.board,
           title: Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.2),
+                  color: context.colors.finished.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.add, color: Color(0xFF10B981), size: 20),
+                child: Icon(Icons.add, color: context.colors.finished, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   'Add Games to "${playlist['name']}"',
-                  style: const TextStyle(color: Colors.white, fontSize: 16),
+                  style: TextStyle(color: context.colors.onSave, fontSize: 16),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1112,23 +1113,23 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 // Search field
                 TextField(
                   controller: searchController,
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: context.colors.label),
                   decoration: InputDecoration(
                     hintText: 'Search for games...',
-                    hintStyle: const TextStyle(color: Colors.grey),
-                    prefixIcon: const Icon(Icons.search, color: Color(0xFF6366F1)),
+                    hintStyle: TextStyle(color: context.colors.muted),
+                    prefixIcon: Icon(Icons.search, color: context.colors.label),
                     suffixIcon: isSearching
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF6366F1)),
+                              valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
                             ),
                           )
                         : null,
                     filled: true,
-                    fillColor: const Color(0xFF374151),
+                    fillColor: context.colors.ledge,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide.none,
@@ -1169,7 +1170,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                               Icon(
                                 Icons.search,
                                 size: 48,
-                                color: Colors.grey[600],
+                                color: context.colors.muted,
                               ),
                               const SizedBox(height: 16),
                               Text(
@@ -1177,7 +1178,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                                     ? 'Search for games to add to your playlist'
                                     : 'No games found',
                                 style: TextStyle(
-                                  color: Colors.grey[400],
+                                  color: context.colors.muted,
                                   fontSize: 14,
                                 ),
                                 textAlign: TextAlign.center,
@@ -1207,27 +1208,27 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                                               Container(
                                             width: 50,
                                             height: 70,
-                                            color: Colors.grey[700],
-                                            child: const Icon(
+                                            color: context.colors.ledge,
+                                            child: Icon(
                                               Icons.videogame_asset,
-                                              color: Colors.white54,
+                                              color: context.colors.muted,
                                             ),
                                           ),
                                         )
                                       : Container(
                                           width: 50,
                                           height: 70,
-                                          color: Colors.grey[700],
-                                          child: const Icon(
+                                          color: context.colors.ledge,
+                                          child: Icon(
                                             Icons.videogame_asset,
-                                            color: Colors.white54,
+                                            color: context.colors.muted,
                                           ),
                                         ),
                                 ),
                                 title: Text(
                                   game.title,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: context.colors.label,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -1236,20 +1237,20 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                                 ),
                                 subtitle: Text(
                                   game.releaseDate.isNotEmpty ? game.releaseDate : 'Unknown release date',
-                                  style: const TextStyle(
-                                    color: Colors.grey,
+                                  style: TextStyle(
+                                    color: context.colors.muted,
                                     fontSize: 12,
                                   ),
                                 ),
                                 trailing: isAlreadyInPlaylist
-                                    ? const Icon(
+                                    ? Icon(
                                         Icons.check_circle,
-                                        color: Color(0xFF10B981),
+                                        color: context.colors.finished,
                                       )
                                     : IconButton(
-                                        icon: const Icon(
+                                        icon: Icon(
                                           Icons.add_circle_outline,
-                                          color: Color(0xFF6366F1),
+                                          color: context.colors.onSave,
                                         ),
                                         onPressed: () async {
                                           try {
@@ -1282,7 +1283,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                                               ScaffoldMessenger.of(context).showSnackBar(
                                                 SnackBar(
                                                   content: Text('${game.title} added to playlist'),
-                                                  backgroundColor: const Color(0xFF10B981),
+                                                  backgroundColor: context.colors.finished,
                                                 ),
                                               );
                                             }
@@ -1290,13 +1291,13 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                                             ScaffoldMessenger.of(context).showSnackBar(
                                               SnackBar(
                                                 content: Text('Failed to add game: $e'),
-                                                backgroundColor: Colors.red,
+                                                backgroundColor: context.colors.error,
                                               ),
                                             );
                                           }
                                         },
                                       ),
-                                tileColor: const Color(0xFF374151),
+                                tileColor: context.colors.ledge,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(8),
                                 ),
@@ -1315,7 +1316,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 // Refresh the playlists to show updated game count
                 setState(() {});
               },
-              child: const Text('Done', style: TextStyle(color: Color(0xFF6366F1))),
+              child: Text('Done', style: TextStyle(color: context.colors.label)),
             ),
           ],
         ),
@@ -1363,7 +1364,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                   ? 'Playlist is now public' 
                   : 'Playlist is now private',
             ),
-            backgroundColor: const Color(0xFF10B981),
+            backgroundColor: context.colors.finished,
           ),
         );
       }
@@ -1371,7 +1372,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Failed to update playlist privacy: $e'),
-          backgroundColor: Colors.red,
+          backgroundColor: context.colors.error,
         ),
       );
     }
@@ -1385,7 +1386,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
           Icon(
             Icons.playlist_play_outlined,
             size: 64,
-            color: Colors.grey.shade600,
+            color: context.colors.muted,
           ),
           const SizedBox(height: 16),
           Text(
@@ -1393,7 +1394,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w600,
-              color: Colors.grey.shade300,
+              color: context.colors.muted,
             ),
           ),
           const SizedBox(height: 8),
@@ -1401,7 +1402,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
             'Create playlists to organize your games\ninto custom collections',
             style: TextStyle(
               fontSize: 14,
-              color: Colors.grey[500],
+              color: context.colors.muted,
             ),
             textAlign: TextAlign.center,
           ),
@@ -1411,8 +1412,8 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
             icon: const Icon(Icons.add, size: 18),
             label: const Text('Create Playlist'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
-              foregroundColor: Colors.white,
+              backgroundColor: context.colors.save,
+              foregroundColor: context.colors.onSave,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -1478,15 +1479,15 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            theme.colorScheme.primary.withValues(alpha: 0.1),
-            theme.colorScheme.secondary.withValues(alpha: 0.05),
+            context.colors.board,
+            context.colors.board,
           ],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: theme.colorScheme.primary.withValues(alpha: 0.2),
+          color: context.colors.label.withValues(alpha: 0.2),
           width: 1,
         ),
       ),
@@ -1497,28 +1498,28 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
             (_libraryStats['totalGames'] ?? 0).toString(),
             'Games',
             Icons.videogame_asset,
-            theme.colorScheme.primary,
+            context.colors.label,
           ),
           _buildStatDivider(theme),
           _buildTopStatItem(
             (_libraryStats['ratedGames'] ?? 0).toString(),
             'Rated',
             Icons.star,
-            const Color(0xFFFBBF24),
+            context.colors.save,
           ),
           _buildStatDivider(theme),
           _buildTopStatItem(
             (_libraryStats['backlogGames'] ?? 0).toString(),
             'Backlog',
             Icons.bookmark_border,
-            const Color(0xFF8B5CF6),
+            context.colors.label,
           ),
           _buildStatDivider(theme),
           _buildTopStatItem(
             (_libraryStats['averageRating'] ?? 0.0).toStringAsFixed(1),
             'Avg Rating',
             Icons.trending_up,
-            const Color(0xFF10B981),
+            context.colors.finished,
           ),
         ],
       ),
@@ -1602,7 +1603,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                  color: context.colors.ledge,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -1610,7 +1611,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.primary,
+                    color: context.colors.label,
                   ),
                 ),
               ),
@@ -1624,7 +1625,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                   'See all',
                   style: TextStyle(
                     fontSize: 14,
-                    color: theme.colorScheme.primary,
+                    color: context.colors.label,
                   ),
                 ),
               ),
@@ -1736,7 +1737,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 children: [
                   Icon(
                     Icons.star,
-                    color: const Color(0xFFFBBF24),
+                    color: context.colors.save,
                     size: 12,
                   ),
                   const SizedBox(width: 2),
@@ -1906,7 +1907,7 @@ class _CategoryGamesScreen extends StatelessWidget {
                         ...List.generate(5, (index) {
                           return Icon(
                             index < userRating ? Icons.star : Icons.star_border,
-                            color: const Color(0xFFFBBF24),
+                            color: context.colors.save,
                             size: 16,
                           );
                         }),

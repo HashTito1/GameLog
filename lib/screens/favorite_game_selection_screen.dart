@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/game.dart';
 import '../services/igdb_service.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class FavoriteGameSelectionScreen extends StatefulWidget {
   const FavoriteGameSelectionScreen({super.key});
 
@@ -66,20 +67,20 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF111827),
+      backgroundColor: context.colors.shelf,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1F2937),
+        backgroundColor: context.colors.board,
         elevation: 0,
-        title: const Text(
+        title: Text(
           'Select Favorite Game',
           style: TextStyle(
-            color: Colors.white,
+            color: context.colors.label,
             fontSize: 20,
             fontWeight: FontWeight.w600,
           ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+          icon: Icon(Icons.arrow_back_ios, color: context.colors.label),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -98,18 +99,18 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
     return Container(
       margin: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1F2937),
+        color: context.colors.board,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF374151)),
+        border: Border.all(color: context.colors.ledge),
       ),
       child: TextField(
         controller: _searchController,
         onChanged: _onSearchChanged,
-        style: const TextStyle(color: Colors.white),
-        decoration: const InputDecoration(
+        style: TextStyle(color: context.colors.label),
+        decoration: InputDecoration(
           hintText: 'Search for your favorite game...',
-          hintStyle: TextStyle(color: Colors.grey),
-          prefixIcon: Icon(Icons.search, color: Colors.grey),
+          hintStyle: TextStyle(color: context.colors.muted),
+          prefixIcon: Icon(Icons.search, color: context.colors.muted),
           border: InputBorder.none,
           contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),
@@ -123,9 +124,9 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
     }
 
     if (_isLoading) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF6366F1)),
+          valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
         ),
       );
     }
@@ -138,7 +139,7 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
   }
 
   Widget _buildEmptyState() {
-    return const Center(
+    return Center(
       child: Padding(
         padding: EdgeInsets.all(32),
         child: Column(
@@ -147,7 +148,7 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
             Icon(
               Icons.favorite_outline,
               size: 64,
-              color: Color(0xFF9CA3AF),
+              color: context.colors.muted,
             ),
             SizedBox(height: 16),
             Text(
@@ -155,7 +156,7 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFFE5E7EB),
+                color: context.colors.muted,
               ),
             ),
             SizedBox(height: 8),
@@ -163,7 +164,7 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
               'Search for the game you want to set as your favorite',
               style: TextStyle(
                 fontSize: 14,
-                color: Color(0xFF9CA3AF),
+                color: context.colors.muted,
               ),
               textAlign: TextAlign.center,
             ),
@@ -174,7 +175,7 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
   }
 
   Widget _buildNoResultsState() {
-    return const Center(
+    return Center(
       child: Padding(
         padding: EdgeInsets.all(32),
         child: Column(
@@ -183,7 +184,7 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
             Icon(
               Icons.search_off,
               size: 64,
-              color: Color(0xFF9CA3AF),
+              color: context.colors.muted,
             ),
             SizedBox(height: 16),
             Text(
@@ -191,7 +192,7 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFFE5E7EB),
+                color: context.colors.muted,
               ),
             ),
             SizedBox(height: 8),
@@ -199,7 +200,7 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
               'Try a different search term',
               style: TextStyle(
                 fontSize: 14,
-                color: Color(0xFF9CA3AF),
+                color: context.colors.muted,
               ),
               textAlign: TextAlign.center,
             ),
@@ -229,9 +230,9 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFF1F2937),
+          color: context.colors.board,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFF374151)),
+          border: Border.all(color: context.colors.ledge),
         ),
         child: Row(
           children: [
@@ -248,10 +249,10 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
                           width: 60,
                           height: 60,
                           decoration: BoxDecoration(
-                            color: Colors.grey[700],
+                            color: context.colors.ledge,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Icon(Icons.games, color: Colors.white, size: 24),
+                          child: Icon(Icons.games, color: context.colors.label, size: 24),
                         );
                       },
                     )
@@ -259,10 +260,10 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
                       width: 60,
                       height: 60,
                       decoration: BoxDecoration(
-                        color: Colors.grey[700],
+                        color: context.colors.ledge,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.games, color: Colors.white, size: 24),
+                      child: Icon(Icons.games, color: context.colors.label, size: 24),
                     ),
             ),
             const SizedBox(width: 12),
@@ -272,10 +273,10 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
                 children: [
                   Text(
                     game.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: context.colors.label,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -283,9 +284,9 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
                   const SizedBox(height: 4),
                   Text(
                     game.developer,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
-                      color: Colors.grey,
+                      color: context.colors.muted,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -294,33 +295,33 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
                   Row(
                     children: [
                       if (game.averageRating > 0) ...[
-                        const Icon(
+                        Icon(
                           Icons.star,
                           size: 16,
-                          color: Color(0xFFFBBF24),
+                          color: context.colors.save,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           game.averageRating.toStringAsFixed(1),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: Colors.grey,
+                            color: context.colors.muted,
                           ),
                         ),
                         const SizedBox(width: 12),
                       ],
                       if (game.releaseDate.isNotEmpty) ...[
-                        const Icon(
+                        Icon(
                           Icons.calendar_today,
                           size: 14,
-                          color: Colors.grey,
+                          color: context.colors.muted,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           game.releaseDate.split('-')[0], // Show year only
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: Colors.grey,
+                            color: context.colors.muted,
                           ),
                         ),
                       ],
@@ -329,9 +330,9 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.favorite_outline,
-              color: Color(0xFFEC4899),
+              color: context.colors.save,
               size: 20,
             ),
           ],

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
+import 'package:gamelog/services/theme_service.dart';
 class HelpSupportScreen extends StatelessWidget {
   const HelpSupportScreen({super.key});
 
@@ -171,7 +173,7 @@ class HelpSupportScreen extends StatelessWidget {
           ),
         ),
       ],
-      iconColor: theme.colorScheme.primary,
+      iconColor: ThemeService().tokens.label,
       collapsedIconColor: theme.colorScheme.onSurface.withValues(alpha: 0.6),
     );
   }
@@ -187,10 +189,10 @@ class HelpSupportScreen extends StatelessWidget {
       leading: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: theme.colorScheme.primary.withValues(alpha: 0.1),
+          color: ThemeService().tokens.board,
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Icon(icon, color: theme.colorScheme.primary, size: 20),
+        child: Icon(icon, color: ThemeService().tokens.label, size: 20),
       ),
       title: Text(
         title,
@@ -232,7 +234,7 @@ class HelpSupportScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text('OK', style: TextStyle(color: theme.colorScheme.primary)),
+            child: Text('OK', style: TextStyle(color: context.colors.label)),
           ),
         ],
       ),

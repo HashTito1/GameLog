@@ -4,6 +4,7 @@ import '../models/forum_post.dart';
 import '../screens/forum_post_detail_screen.dart';
 import '../screens/user_profile_screen.dart';
 
+import 'package:gamelog/theme/gamelog_colors.dart';
 class ForumPostCard extends StatelessWidget {
   final ForumPost post;
   final VoidCallback? onTap;
@@ -43,7 +44,7 @@ class ForumPostCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                  color: context.colors.board,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Row(
@@ -52,14 +53,14 @@ class ForumPostCard extends StatelessWidget {
                     Icon(
                       Icons.games,
                       size: 14,
-                      color: theme.colorScheme.primary,
+                      color: context.colors.label,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       post.gameTitle!,
                       style: TextStyle(
                         fontSize: 12,
-                        color: theme.colorScheme.primary,
+                        color: context.colors.label,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -75,7 +76,7 @@ class ForumPostCard extends StatelessWidget {
                     margin: const EdgeInsets.only(right: 8),
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                      color: context.colors.ledge,
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
@@ -83,7 +84,7 @@ class ForumPostCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.primary,
+                        color: context.colors.label,
                       ),
                     ),
                   ),
@@ -137,14 +138,14 @@ class ForumPostCard extends StatelessWidget {
                 children: post.tags.take(3).map((tag) => Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                    color: context.colors.board,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     '#$tag',
                     style: TextStyle(
                       fontSize: 12,
-                      color: theme.colorScheme.primary,
+                      color: context.colors.label,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -245,10 +246,10 @@ class ForumPostCard extends StatelessWidget {
               color: theme.colorScheme.primary,
               child: Text(
                 displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: context.colors.onSave,
                 ),
               ),
             ),
@@ -258,10 +259,10 @@ class ForumPostCard extends StatelessWidget {
               color: theme.colorScheme.primary,
               child: Text(
                 displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: context.colors.onSave,
                 ),
               ),
             ),
@@ -274,10 +275,10 @@ class ForumPostCard extends StatelessWidget {
         backgroundColor: theme.colorScheme.primary,
         child: Text(
           displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: theme.colorScheme.onPrimary,
           ),
         ),
       );
