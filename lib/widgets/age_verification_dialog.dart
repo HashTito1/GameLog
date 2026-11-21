@@ -30,7 +30,7 @@ class _AgeVerificationDialogState extends State<AgeVerificationDialog> {
     return AlertDialog(
       backgroundColor: context.colors.board,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
       ),
       title: Row(
         children: [
@@ -85,7 +85,7 @@ class _AgeVerificationDialogState extends State<AgeVerificationDialog> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: context.colors.ledge,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(color: context.colors.warning, width: 1),
             ),
             child: Row(
@@ -137,7 +137,7 @@ class _AgeVerificationDialogState extends State<AgeVerificationDialog> {
             backgroundColor: context.colors.warning,
             foregroundColor: context.colors.onSave,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(6),
             ),
           ),
           child: _isVerifying

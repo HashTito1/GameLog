@@ -12,6 +12,9 @@ class Game {
   final String description;
   final double averageRating;
   final int totalReviews;
+  /// Exact first release date when known (from IGDB). `releaseDate` holds
+  /// only the year, for display in older screens.
+  final DateTime? releasedAt;
 
   Game({
     required this.id,
@@ -25,6 +28,7 @@ class Game {
     required this.description,
     required this.averageRating,
     required this.totalReviews,
+    this.releasedAt,
   });
 
   // JSON serialization
@@ -41,6 +45,7 @@ class Game {
       'description': description,
       'averageRating': averageRating,
       'totalReviews': totalReviews,
+      if (releasedAt != null) 'releasedAt': releasedAt!.millisecondsSinceEpoch,
     };
   }
 
@@ -57,6 +62,9 @@ class Game {
       description: json['description'] ?? '',
       averageRating: (json['averageRating'] ?? 0.0).toDouble(),
       totalReviews: json['totalReviews'] ?? 0,
+      releasedAt: json['releasedAt'] is int
+          ? DateTime.fromMillisecondsSinceEpoch(json['releasedAt'] as int)
+          : null,
     );
   }
 }

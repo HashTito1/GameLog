@@ -72,14 +72,14 @@ class _AboutScreenState extends State<AboutScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: context.colors.board,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: context.colors.finished,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
               ),
               child: Icon(
                 Icons.system_update,
@@ -151,7 +151,7 @@ class _AboutScreenState extends State<AboutScreen> {
               backgroundColor: context.colors.finished,
               foregroundColor: context.colors.onSave,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
               ),
             ),
             child: const Text('Update Now'),
@@ -166,14 +166,14 @@ class _AboutScreenState extends State<AboutScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: context.colors.board,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: context.colors.save,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
               ),
               child: Icon(
                 Icons.check_circle,
@@ -210,14 +210,14 @@ class _AboutScreenState extends State<AboutScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: context.colors.board,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: context.colors.warning,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
               ),
               child: Icon(
                 Icons.settings,
@@ -268,14 +268,14 @@ class _AboutScreenState extends State<AboutScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: context.colors.board,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: context.colors.error,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
               ),
               child: Icon(
                 Icons.error,
@@ -352,7 +352,7 @@ class _AboutScreenState extends State<AboutScreen> {
         elevation: 0,
         toolbarHeight: 50,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: theme.colorScheme.onSurface),
+          icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -441,7 +441,7 @@ class _AboutScreenState extends State<AboutScreen> {
             height: 80,
             decoration: BoxDecoration(
               color: theme.colorScheme.primary,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(Icons.videogame_asset,
               color: context.colors.onSave,
@@ -541,7 +541,7 @@ class _AboutScreenState extends State<AboutScreen> {
     // Make entire row tappable for better UX
     return InkWell(
       onTap: _isCheckingForUpdates ? null : _checkForUpdates,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
@@ -677,7 +677,7 @@ class _AboutScreenState extends State<AboutScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: context.colors.board,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Text('Coming Soon', style: TextStyle(color: context.colors.label)),
         content: Text(
           'This feature is currently under development and will be available in a future update.',

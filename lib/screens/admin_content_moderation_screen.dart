@@ -106,7 +106,7 @@ class _AdminContentModerationScreenState extends State<AdminContentModerationScr
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
             color: isSelected ? context.colors.label : theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(6),
             border: Border.all(
               color: isSelected ? context.colors.label : theme.colorScheme.outline.withValues(alpha: 0.3),
             ),
@@ -115,7 +115,7 @@ class _AdminContentModerationScreenState extends State<AdminContentModerationScr
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: isSelected ? context.colors.label : theme.colorScheme.onSurface,
+              color: isSelected ? context.colors.shelf : theme.colorScheme.onSurface,
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
               fontSize: 14,
             ),

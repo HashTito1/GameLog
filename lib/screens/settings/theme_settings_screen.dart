@@ -143,7 +143,7 @@ class _MiniShelf extends StatelessWidget {
                   height: s.$2,
                   decoration: BoxDecoration(
                     color: s.$1,
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
                   ),
                 ),
                 const SizedBox(width: 3),

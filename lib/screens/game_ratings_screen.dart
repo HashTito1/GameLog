@@ -208,7 +208,7 @@ class _GameRatingsScreenState extends State<GameRatingsScreen> {
           ],
         ),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: theme.colorScheme.onSurface),
+          icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [
@@ -409,7 +409,7 @@ class _GameRatingsScreenState extends State<GameRatingsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: context.colors.board,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: context.colors.label.withValues(alpha: 0.3),
                   ),
@@ -480,7 +480,7 @@ class _GameRatingsScreenState extends State<GameRatingsScreen> {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
                 rating.review!,
@@ -539,7 +539,7 @@ class _GameRatingsScreenState extends State<GameRatingsScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -584,7 +584,7 @@ class _GameRatingsScreenState extends State<GameRatingsScreen> {
               height: 4,
               decoration: BoxDecoration(
                 color: theme.colorScheme.outline.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(6),
               ),
             ),
             const SizedBox(height: 20),
@@ -1058,7 +1058,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: context.colors.board,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: context.colors.label.withValues(alpha: 0.3),
                   ),
@@ -1129,7 +1129,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
                 widget.rating.review!,
@@ -1180,7 +1180,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -1299,7 +1299,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: context.colors.ledge,
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(6),
                               border: Border.all(
                                 color: context.colors.label.withValues(alpha: 0.5),
                                 width: 1,
@@ -1308,7 +1308,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                             child: Text(
                               'REVIEWER',
                               style: TextStyle(
-                                fontSize: 10,
+                                fontSize: 11,
                                 fontWeight: FontWeight.bold,
                                 color: context.colors.label,
                                 letterSpacing: 0.5,
@@ -1344,7 +1344,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
               comment.content,

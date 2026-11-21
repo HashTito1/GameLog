@@ -271,7 +271,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ),
         ),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: theme.colorScheme.onSurface),
+          icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [
@@ -457,7 +457,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             backgroundColor: context.colors.finished,
                             foregroundColor: context.colors.onSave,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(6),
                             ),
                           ),
                           child: const Text('Accept'),
@@ -471,7 +471,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             backgroundColor: context.colors.ledge,
                             foregroundColor: context.colors.onSave,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(6),
                             ),
                           ),
                           child: const Text('Decline'),

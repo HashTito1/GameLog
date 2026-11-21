@@ -104,6 +104,12 @@ class FirebaseAuthService extends ChangeNotifier {
       List<Map<String, dynamic>> playlists = [];
 
       if (firestoreData != null) {
+        // Profiles used to store the email address, which other users could
+        // read. Remove it; Firebase Auth already holds the email.
+        if (firestoreData.containsKey('email')) {
+          await UserDataService.removeStoredEmail(_currentUser!.id);
+        }
+
         // Load favorite game from Firestore
         final favoriteGame = firestoreData['favoriteGame'] as Map<String, dynamic>?;
         if (favoriteGame != null) {
@@ -120,7 +126,6 @@ class FirebaseAuthService extends ChangeNotifier {
           'id': _currentUser!.id,
           'username': _currentUser!.username,
           'displayName': _currentUser!.displayName,
-          'email': _currentUser!.email,
           'bio': '',
           'profileImage': profileImagePath ?? '',
           'gamesPlayed': 0,
@@ -581,25 +586,25 @@ class FirebaseAuthService extends ChangeNotifier {
   String _getFirebaseErrorMessage(FirebaseAuthException e) {
     switch (e.code) {
       case 'weak-password':
-        return 'The password provided is too weak.';
+        return 'That password is too easy to guess. Use at least 6 characters, mixing letters and numbers.';
       case 'email-already-in-use':
-        return 'An account already exists for this email.';
+        return "There's already an account with this email. Log in instead, or reset your password.";
+      case 'invalid-credential':
       case 'user-not-found':
-        return 'No user found for this email.';
       case 'wrong-password':
-        return 'Wrong password provided.';
+        return "That email and password don't match an account. Check them and try again.";
       case 'invalid-email':
-        return 'The email address is not valid.';
+        return "That email address isn't valid. Check it for typos.";
       case 'user-disabled':
-        return 'This user account has been disabled.';
+        return 'This account has been turned off. Contact support to get it back.';
       case 'too-many-requests':
-        return 'Too many requests. Try again later.';
+        return 'Too many attempts. Wait a few minutes, or reset your password.';
+      case 'network-request-failed':
+        return "Couldn't reach GameLog. Check your connection and try again.";
       case 'operation-not-allowed':
-        return 'Email/password accounts are not enabled.';
+        return 'Email sign-in is turned off for this app right now.';
       default:
-        return e.message ?? 'An error occurred during authentication.';
+        return e.message ?? 'Something went wrong. Try again.';
     }
   }
 }
-
-

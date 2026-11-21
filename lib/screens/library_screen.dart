@@ -11,6 +11,10 @@ import '../services/event_bus.dart';
 import 'game_detail_screen.dart';
 
 import 'package:gamelog/theme/gamelog_colors.dart';
+import '../widgets/tab_title_bar.dart';
+import 'main_screen.dart';
+import '../widgets/cover_card.dart';
+import '../theme/gamelog_type.dart';
 class LibraryScreen extends StatefulWidget {
   final String? initialPlaylistId;
   
@@ -137,21 +141,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
   }
 
   Widget _buildHeader(ThemeData theme) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          Text(
-            'My Library',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.onSurface,
-            ),
-          ),
-        ],
-      ),
-    );
+    return const TabTitleBar(title: 'Library');
   }
 
   Widget _buildTabBar(ThemeData theme) {
@@ -159,17 +149,17 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
       margin: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: TabBar(
         controller: _tabController,
         indicator: BoxDecoration(
-          color: theme.colorScheme.primary,
+          color: context.colors.ledge,
           borderRadius: BorderRadius.circular(6),
         ),
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
-        labelColor: context.colors.onSave,
+        labelColor: context.colors.label,
         unselectedLabelColor: theme.colorScheme.onSurface.withValues(alpha: 0.6),
         labelStyle: const TextStyle(
           fontSize: 14,
@@ -212,35 +202,30 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
   }
 
   Widget _buildEmptyState() {
-    final theme = Theme.of(context);
+    final c = context.colors;
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.videogame_asset_outlined,
-            size: 64,
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'No Games Yet',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+      child: Padding(
+        padding: const EdgeInsets.all(GameLogSpace.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.bookmarks_outlined, size: 40, color: c.muted),
+            const SizedBox(height: GameLogSpace.m),
+            Text('Your shelf is empty', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: GameLogSpace.xs),
+            Text(
+              'Add the games you are playing, have finished, or want to play next.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: GameLogType.body, color: c.muted),
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Start building your game library\nby rating and reviewing games',
-            style: TextStyle(
-              fontSize: 14,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+            const SizedBox(height: GameLogSpace.l),
+            ElevatedButton.icon(
+              onPressed: () => context.findAncestorStateOfType<MainScreenState>()?.switchToTab(2),
+              icon: const Icon(Icons.search),
+              label: const Text('Find a game'),
             ),
-            textAlign: TextAlign.center,
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -345,7 +330,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: context.colors.ledge,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: context.colors.ledge),
                 ),
                 child: Row(
@@ -509,7 +494,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: context.colors.save.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(6),
                   ),
                   child: Icon(
                     _getPlaylistIcon(playlist),
@@ -669,7 +654,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                               borderRadius: BorderRadius.circular(6),
                               child: game['gameCoverImage']?.isNotEmpty == true
                                   ? CachedNetworkImage(
-                                      imageUrl: game['gameCoverImage'],
+                                      imageUrl: sizedCoverUrl(game['gameCoverImage'] ?? '', 120, 2),
                                       fit: BoxFit.cover,
                                       width: double.infinity,
                                       placeholder: (context, url) => Container(
@@ -700,7 +685,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                           Text(
                             game['gameTitle'] ?? 'Unknown',
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: 11,
                               color: context.colors.label,
                             ),
                             maxLines: 1,
@@ -720,7 +705,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: context.colors.ledge,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
               ),
               child: Row(
                 children: [
@@ -941,7 +926,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: context.colors.ledge,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(6),
         ),
         child: Row(
           children: [
@@ -949,7 +934,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
               borderRadius: BorderRadius.circular(6),
               child: gameCoverImage.isNotEmpty
                   ? CachedNetworkImage(
-                      imageUrl: gameCoverImage,
+                      imageUrl: sizedCoverUrl(gameCoverImage ?? '', 120, 2),
                       width: 50,
                       height: 70,
                       fit: BoxFit.cover,
@@ -1090,7 +1075,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: context.colors.finished.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(6),
                 ),
                 child: Icon(Icons.add, color: context.colors.finished, size: 20),
               ),
@@ -1197,7 +1182,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                               margin: const EdgeInsets.only(bottom: 8),
                               child: ListTile(
                                 leading: ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(6),
                                   child: game.coverImage.isNotEmpty
                                       ? Image.network(
                                           game.coverImage,
@@ -1299,7 +1284,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                                       ),
                                 tileColor: context.colors.ledge,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(6),
                                 ),
                               ),
                             );
@@ -1427,331 +1412,171 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
 
   Widget _buildHorizontalSectionsView() {
     final theme = Theme.of(context);
-    
-    // Group games by status
+    final c = context.colors;
+
+    // Group games by status. A rated game counts as completed.
     final backlogGames = _libraryGames.where((game) {
       final status = game['status'] as String?;
       final userRating = (game['userRating'] ?? 0.0).toDouble();
       return (status == 'want_to_play' || status == 'planToPlay' || status == 'backlog') && userRating == 0;
     }).toList();
-    
-    final playingGames = _libraryGames.where((game) {
-      final status = game['status'] as String?;
-      return status == 'playing';
-    }).toList();
-    
-    final beatenGames = _libraryGames.where((game) {
+    final playingGames = _libraryGames.where((game) => game['status'] == 'playing').toList();
+    final completedGames = _libraryGames.where((game) {
       final status = game['status'] as String?;
       final userRating = (game['userRating'] ?? 0.0).toDouble();
-      return status == 'completed' || userRating > 0;
+      return status == 'completed' || (userRating > 0 && status != 'dropped' && status != 'playing');
     }).toList();
-    
-    final droppedGames = _libraryGames.where((game) {
-      final status = game['status'] as String?;
-      return status == 'dropped';
-    }).toList();
+    final droppedGames = _libraryGames.where((game) => game['status'] == 'dropped').toList();
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      padding: const EdgeInsets.only(top: GameLogSpace.s, bottom: GameLogSpace.xxl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (backlogGames.isNotEmpty)
-            _buildGameSection('Backlog', backlogGames, Icons.bookmark_border, theme),
-          if (playingGames.isNotEmpty)
-            _buildGameSection('Playing', playingGames, Icons.play_circle_outline, theme),
-          if (beatenGames.isNotEmpty)
-            _buildGameSection('Beaten', beatenGames, Icons.check_circle_outline, theme),
-          if (droppedGames.isNotEmpty)
-            _buildGameSection('Dropped', droppedGames, Icons.cancel_outlined, theme),
-          
+          if (playingGames.isNotEmpty) _buildGameSection('Playing', playingGames, c.playing, theme),
+          if (backlogGames.isNotEmpty) _buildGameSection('Backlog', backlogGames, c.backlog, theme),
+          if (completedGames.isNotEmpty) _buildGameSection('Completed', completedGames, c.finished, theme),
+          if (droppedGames.isNotEmpty) _buildGameSection('Dropped', droppedGames, c.dropped, theme),
         ],
       ),
     );
   }
 
+  /// Your numbers in one plain strip, the same as on a game page.
   Widget _buildTopStatsBar() {
-    final theme = Theme.of(context);
-    
+    final c = context.colors;
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            context.colors.board,
-            context.colors.board,
+      margin: const EdgeInsets.fromLTRB(GameLogSpace.gutter, GameLogSpace.m, GameLogSpace.gutter, GameLogSpace.s),
+      padding: const EdgeInsets.symmetric(vertical: GameLogSpace.m),
+      decoration: BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: c.ledge))),
+      child: IntrinsicHeight(
+        child: Row(
+          children: [
+            _buildTopStatItem((_libraryStats['totalGames'] ?? 0).toString(), 'Games', Icons.videogame_asset, c.label),
+            VerticalDivider(color: c.ledge, width: 1),
+            _buildTopStatItem((_libraryStats['ratedGames'] ?? 0).toString(), 'Rated', Icons.star, c.label),
+            VerticalDivider(color: c.ledge, width: 1),
+            _buildTopStatItem((_libraryStats['backlogGames'] ?? 0).toString(), 'Backlog', Icons.bookmark_border, c.label),
+            VerticalDivider(color: c.ledge, width: 1),
+            _buildTopStatItem(
+              (_libraryStats['averageRating'] ?? 0.0) > 0 ? (_libraryStats['averageRating'] ?? 0.0).toStringAsFixed(1) : '–',
+              'Your average',
+              Icons.star,
+              c.save,
+            ),
           ],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
         ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: context.colors.label.withValues(alpha: 0.2),
-          width: 1,
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _buildTopStatItem(
-            (_libraryStats['totalGames'] ?? 0).toString(),
-            'Games',
-            Icons.videogame_asset,
-            context.colors.label,
-          ),
-          _buildStatDivider(theme),
-          _buildTopStatItem(
-            (_libraryStats['ratedGames'] ?? 0).toString(),
-            'Rated',
-            Icons.star,
-            context.colors.save,
-          ),
-          _buildStatDivider(theme),
-          _buildTopStatItem(
-            (_libraryStats['backlogGames'] ?? 0).toString(),
-            'Backlog',
-            Icons.bookmark_border,
-            context.colors.label,
-          ),
-          _buildStatDivider(theme),
-          _buildTopStatItem(
-            (_libraryStats['averageRating'] ?? 0.0).toStringAsFixed(1),
-            'Avg Rating',
-            Icons.trending_up,
-            context.colors.finished,
-          ),
-        ],
       ),
     );
   }
 
   Widget _buildTopStatItem(String value, String label, IconData icon, Color color) {
-    final theme = Theme.of(context);
-    
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(
-            icon,
-            color: color,
-            size: 16,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: theme.colorScheme.onSurface,
-          ),
-        ),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 10,
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStatDivider(ThemeData theme) {
-    return Container(
-      height: 40,
-      width: 1,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.transparent,
-            theme.colorScheme.outline.withValues(alpha: 0.3),
-            Colors.transparent,
+    final c = context.colors;
+    final showStar = color == c.save && value != '–';
+    return Expanded(
+      child: Semantics(
+        label: '$label: $value',
+        excludeSemantics: true,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (showStar) ...[Icon(Icons.star_rounded, size: 18, color: c.save), const SizedBox(width: 2)],
+                Text(value, style: GameLogType.displayStyle(c.label).copyWith(fontSize: 24)),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: GameLogType.label, color: c.muted)),
           ],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
         ),
       ),
     );
   }
 
-  Widget _buildGameSection(String title, List<Map<String, dynamic>> games, IconData icon, ThemeData theme) {
+  Widget _buildGameSection(String title, List<Map<String, dynamic>> games, Color statusColor, ThemeData theme) {
+    final c = context.colors;
+    const cardWidth = 112.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.fromLTRB(GameLogSpace.gutter, GameLogSpace.l, GameLogSpace.s, GameLogSpace.m),
           child: Row(
             children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: context.colors.ledge,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  '${games.length}',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: context.colors.label,
-                  ),
-                ),
-              ),
+              Container(width: 9, height: 9, decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle)),
+              const SizedBox(width: GameLogSpace.s),
+              Semantics(header: true, child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
+              const SizedBox(width: GameLogSpace.s),
+              Text('${games.length}', style: TextStyle(fontSize: GameLogType.body, color: c.muted)),
               const Spacer(),
-              TextButton(
-                onPressed: () {
-                  // Show all games in this category
-                  _showCategoryGames(title, games);
-                },
-                child: Text(
-                  'See all',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: context.colors.label,
-                  ),
+              if (games.length > 3)
+                TextButton(
+                  onPressed: () => _showCategoryGames(title, games),
+                  child: Text('See all', semanticsLabel: 'See all $title games'),
                 ),
-              ),
             ],
           ),
         ),
         SizedBox(
-          height: 200,
-          child: ListView.builder(
+          height: cardWidth * 4 / 3 + 62,
+          child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: GameLogSpace.gutter),
             itemCount: games.length,
-            itemBuilder: (context, index) {
-              final game = games[index];
-              return _buildHorizontalGameCard(game, theme);
-            },
+            separatorBuilder: (_, __) => const SizedBox(width: GameLogSpace.m),
+            itemBuilder: (context, index) => _buildHorizontalGameCard(games[index], theme),
           ),
         ),
-        const SizedBox(height: 16),
       ],
     );
   }
 
   Widget _buildHorizontalGameCard(Map<String, dynamic> gameData, ThemeData theme) {
-    final gameTitle = gameData['gameTitle'] ?? 'Unknown Game';
-    final gameCoverImage = gameData['gameCoverImage'] ?? '';
+    final c = context.colors;
+    const width = 112.0;
+    final gameTitle = (gameData['gameTitle'] ?? 'Unknown game') as String;
+    final gameCoverImage = (gameData['gameCoverImage'] ?? '') as String;
     final userRating = (gameData['userRating'] ?? 0.0).toDouble();
-    final gameId = gameData['gameId'] ?? '';
+    final gameId = (gameData['gameId'] ?? '') as String;
 
-    return GestureDetector(
-      onTap: () {
-        if (gameId.isNotEmpty) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => GameDetailScreen(
-                gameId: gameId,
+    return Semantics(
+      button: true,
+      label: userRating > 0 ? '$gameTitle, you rated it $userRating' : gameTitle,
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(GameLogRadius.small),
+        onTap: gameId.isEmpty
+            ? null
+            : () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context) => GameDetailScreen(gameId: gameId)),
+                ),
+        child: SizedBox(
+          width: width,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              GameCover(url: gameCoverImage, width: width, height: width * 4 / 3),
+              const SizedBox(height: GameLogSpace.s),
+              Text(
+                gameTitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: GameLogType.meta, fontWeight: FontWeight.w600, color: c.label, height: 1.25),
               ),
-            ),
-          );
-        }
-      },
-      child: Container(
-        width: 120,
-        margin: const EdgeInsets.only(right: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.3),
-                      blurRadius: 8,
-                      offset: const Offset(0, 4),
-                    ),
+              if (userRating > 0) ...[
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    Icon(Icons.star_rounded, color: c.save, size: 13),
+                    const SizedBox(width: 2),
+                    Text('You: ${userRating.toStringAsFixed(1)}', style: TextStyle(fontSize: GameLogType.label + 1, color: c.muted)),
                   ],
                 ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: gameCoverImage.isNotEmpty
-                      ? CachedNetworkImage(
-                          imageUrl: gameCoverImage,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                          placeholder: (context, url) => Container(
-                            color: theme.colorScheme.surface,
-                            child: Icon(
-                              Icons.videogame_asset,
-                              color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                              size: 32,
-                            ),
-                          ),
-                          errorWidget: (context, url, error) => Container(
-                            color: theme.colorScheme.surface,
-                            child: Icon(
-                              Icons.videogame_asset,
-                              color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                              size: 32,
-                            ),
-                          ),
-                        )
-                      : Container(
-                          color: theme.colorScheme.surface,
-                          child: Icon(
-                            Icons.videogame_asset,
-                            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                            size: 32,
-                          ),
-                        ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              gameTitle,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: theme.colorScheme.onSurface,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            if (userRating > 0) ...[
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  Icon(
-                    Icons.star,
-                    color: context.colors.save,
-                    size: 12,
-                  ),
-                  const SizedBox(width: 2),
-                  Text(
-                    userRating.toStringAsFixed(1),
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                    ),
-                  ),
-                ],
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -1795,7 +1620,7 @@ class _CategoryGamesScreen extends StatelessWidget {
         backgroundColor: theme.colorScheme.surface,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: theme.colorScheme.onSurface),
+          icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -1835,7 +1660,7 @@ class _CategoryGamesScreen extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
         ),
         child: Row(
@@ -1844,7 +1669,7 @@ class _CategoryGamesScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(6),
               child: gameCoverImage.isNotEmpty
                   ? CachedNetworkImage(
-                      imageUrl: gameCoverImage,
+                      imageUrl: sizedCoverUrl(gameCoverImage ?? '', 120, 2),
                       width: 60,
                       height: 80,
                       fit: BoxFit.cover,

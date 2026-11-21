@@ -1,13 +1,15 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../models/game.dart';
 import '../services/igdb_service.dart';
 import '../services/content_filter_service.dart';
-import '../services/theme_service.dart';
-import 'game_detail_screen.dart';
 
 import 'package:gamelog/theme/gamelog_colors.dart';
+import '../widgets/tab_title_bar.dart';
+import '../widgets/cover_card.dart';
+import '../models/game_category.dart';
+import '../theme/gamelog_type.dart';
+import 'category_games_screen.dart';
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
 
@@ -161,33 +163,15 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildHeader(ThemeData theme) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        children: [
-          Text(
-            'Search Games',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.onSurface,
-            ),
-          ),
-          const Spacer(),
-          IconButton(
-            icon: Icon(
-              Icons.filter_list,
-              color: theme.colorScheme.onSurface,
-              size: 22,
-            ),
-            onPressed: () {
-              _openAdvancedSearch(context);
-            },
-            padding: const EdgeInsets.all(8),
-            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-          ),
-        ],
-      ),
+    return TabTitleBar(
+      title: 'Search',
+      actions: [
+        TitleBarAction(
+          icon: Icons.tune_rounded,
+          tooltip: 'Advanced search',
+          onPressed: () => _openAdvancedSearch(context),
+        ),
+      ],
     );
   }
 
@@ -217,130 +201,156 @@ class _SearchScreenState extends State<SearchScreen> {
 
 
   Widget _buildSearchBar(ThemeData theme) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
-      ),
-      child: TextField(
-        controller: _searchController,
-        onChanged: _onSearchChanged,
-        style: TextStyle(color: theme.colorScheme.onSurface),
-        decoration: InputDecoration(
-          hintText: 'Search for games...',
-          hintStyle: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
-          prefixIcon: Icon(Icons.search, color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(GameLogSpace.gutter, 0, GameLogSpace.gutter, GameLogSpace.m),
+      child: ValueListenableBuilder<TextEditingValue>(
+        valueListenable: _searchController,
+        builder: (context, value, _) => TextField(
+          controller: _searchController,
+          onChanged: _onSearchChanged,
+          onSubmitted: (q) {
+            _debounceTimer?.cancel();
+            if (q.trim().isNotEmpty) _searchGames(q.trim());
+          },
+          textInputAction: TextInputAction.search,
+          autocorrect: false,
+          decoration: InputDecoration(
+            hintText: 'Games, studios, series',
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: value.text.isEmpty
+                ? null
+                : IconButton(
+                    icon: Icon(Icons.close, color: c.muted),
+                    tooltip: 'Clear search',
+                    onPressed: () {
+                      _searchController.clear();
+                      _onSearchChanged('');
+                      setState(() => _searchResults = []);
+                    },
+                  ),
+          ),
         ),
       ),
     );
   }
 
-
+  bool get _filtersOn => _selectedGenre != 'all' || _selectedPlatform != 'all';
 
   Widget _buildSearchContent(ThemeData theme) {
-    if (_searchController.text.isEmpty) {
+    if (_searchController.text.trim().isEmpty) {
       return _buildEmptyState(theme);
     }
-
     if (_isLoading) {
-      return Center(
-        child: CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
+      return ListView.separated(
+        padding: const EdgeInsets.symmetric(horizontal: GameLogSpace.gutter),
+        itemCount: 6,
+        separatorBuilder: (_, __) => const SizedBox(height: GameLogSpace.m),
+        itemBuilder: (_, __) => Row(
+          children: [
+            Container(width: 54, height: 72, decoration: BoxDecoration(color: context.colors.board, borderRadius: BorderRadius.circular(GameLogRadius.small))),
+            const SizedBox(width: GameLogSpace.m),
+            Expanded(child: Container(height: 14, color: context.colors.board)),
+            const SizedBox(width: 80),
+          ],
         ),
       );
     }
-
     if (_searchResults.isEmpty) {
       return _buildNoResultsState(theme);
     }
-
     return _buildSearchResults(theme);
   }
 
+  /// Before you type: browse by genre instead of a blank screen.
   Widget _buildEmptyState(ThemeData theme) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.search,
-              size: 64,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Discover Amazing Games',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: theme.colorScheme.onSurface,
+    final c = context.colors;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final columns = box.maxWidth >= 600 ? 4 : 2;
+        return CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(GameLogSpace.gutter, GameLogSpace.s, GameLogSpace.gutter, GameLogSpace.m),
+              sliver: SliverToBoxAdapter(
+                child: Semantics(header: true, child: Text('Browse by genre', style: Theme.of(context).textTheme.titleLarge)),
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Search for your favorite games using the search bar above',
-              style: TextStyle(
-                fontSize: 14,
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(GameLogSpace.gutter, 0, GameLogSpace.gutter, GameLogSpace.xxl),
+              sliver: SliverGrid(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  mainAxisSpacing: GameLogSpace.s,
+                  crossAxisSpacing: GameLogSpace.s,
+                  mainAxisExtent: 56,
+                ),
+                delegate: SliverChildBuilderDelegate(
+                  (context, i) {
+                    final g = GameCategory.genres[i];
+                    return Material(
+                      color: c.board,
+                      borderRadius: BorderRadius.circular(GameLogRadius.medium),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => CategoryGamesScreen(category: g)),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: GameLogSpace.m),
+                          child: Row(
+                            children: [
+                              Icon(g.icon, color: c.muted, size: 20),
+                              const SizedBox(width: GameLogSpace.s),
+                              Expanded(
+                                child: Text(
+                                  g.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontWeight: FontWeight.w600, color: c.label, fontSize: GameLogType.meta + 1),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                  childCount: GameCategory.genres.length,
+                ),
               ),
-              textAlign: TextAlign.center,
             ),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 
   Widget _buildNoResultsState(ThemeData theme) {
+    final c = context.colors;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(GameLogSpace.xl),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.search_off,
-              size: 64,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-            ),
-            const SizedBox(height: 16),
+            Icon(Icons.search_off, size: 40, color: c.muted),
+            const SizedBox(height: GameLogSpace.m),
             Text(
-              'No Games Found',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: theme.colorScheme.onSurface,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Try adjusting your search terms or filters',
-              style: TextStyle(
-                fontSize: 14,
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-              ),
+              'No games match "${_searchController.text.trim()}".',
               textAlign: TextAlign.center,
+              style: TextStyle(fontSize: GameLogType.body, fontWeight: FontWeight.w600, color: c.label),
             ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: _clearFilters,
-              icon: const Icon(Icons.clear_all, size: 18),
-              label: const Text('Clear Filters'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: theme.colorScheme.primary,
-                foregroundColor: context.colors.onSave,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
+            const SizedBox(height: GameLogSpace.xs),
+            Text(
+              _filtersOn ? 'Your filters may be hiding results.' : 'Check the spelling, or try a shorter name.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: GameLogType.meta, color: c.muted),
             ),
+            if (_filtersOn) ...[
+              const SizedBox(height: GameLogSpace.l),
+              OutlinedButton(onPressed: _clearFilters, child: const Text('Clear filters')),
+            ],
           ],
         ),
       ),
@@ -348,145 +358,65 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildSearchResults(ThemeData theme) {
-    return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 20), // Added bottom padding
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(GameLogSpace.gutter, 0, GameLogSpace.gutter, GameLogSpace.xxl),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       itemCount: _searchResults.length,
-      itemBuilder: (context, index) {
-        final game = _searchResults[index];
-        return _buildGameItem(game, theme);
-      },
+      separatorBuilder: (_, __) => Divider(height: GameLogSpace.l, color: context.colors.ledge),
+      itemBuilder: (context, index) => _buildGameItem(_searchResults[index], theme),
     );
   }
 
   Widget _buildGameItem(Game game, ThemeData theme) {
-    return GestureDetector(
-      onTap: () {
-        // Navigate to game detail screen
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => GameDetailScreen(
-              gameId: game.id,
-              initialGame: game,
-            ),
-          ),
-        );
-      },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
-        ),
+    final c = context.colors;
+    final facts = [
+      if (game.releaseDate.isNotEmpty && game.releaseDate != 'TBA') game.releaseDate.split('-')[0],
+      if (game.genres.isNotEmpty) shortGenre(game.genres.first),
+    ].join(', ');
+    return Semantics(
+      button: true,
+      label: '${game.title}${facts.isNotEmpty ? ', $facts' : ''}',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () => openGame(context, game),
+        borderRadius: BorderRadius.circular(GameLogRadius.small),
         child: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: game.coverImage.isNotEmpty
-                  ? CachedNetworkImage(
-                      imageUrl: game.coverImage,
-                      width: 60,
-                      height: 60,
-                      fit: BoxFit.cover,
-                      placeholder: (context, url) => Container(
-                        width: 60,
-                        height: 60,
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surface,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(Icons.games, color: theme.colorScheme.onSurface, size: 24),
-                      ),
-                      errorWidget: (context, url, error) => Container(
-                        width: 60,
-                        height: 60,
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surface,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(Icons.games, color: theme.colorScheme.onSurface, size: 24),
-                      ),
-                    )
-                  : Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surface,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(Icons.games, color: theme.colorScheme.onSurface, size: 24),
-                    ),
-            ),
-            const SizedBox(width: 12),
+            GameCover(url: game.coverImage, width: 54, height: 72),
+            const SizedBox(width: GameLogSpace.m),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     game.title,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: theme.colorScheme.onSurface,
-                    ),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: GameLogType.body, fontWeight: FontWeight.w700, color: c.label),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    game.developer,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      if (game.averageRating > 0) ...[
-                        Icon(
-                          Icons.star,
-                          size: 16,
-                          color: ThemeService().starColor,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          game.averageRating.toStringAsFixed(1),
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                      ],
-                      if (game.releaseDate.isNotEmpty) ...[
-                        Icon(
-                          Icons.calendar_today,
-                          size: 14,
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          game.releaseDate.split('-')[0], // Show year only
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+                  if (facts.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(facts, style: TextStyle(fontSize: GameLogType.meta, color: c.muted)),
+                  ],
+                  if (game.developer.isNotEmpty && game.developer != 'Unknown Developer') ...[
+                    const SizedBox(height: 2),
+                    Text(game.developer, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: GameLogType.meta, color: c.muted)),
+                  ],
                 ],
               ),
             ),
+            if (game.averageRating > 0) ...[
+              const SizedBox(width: GameLogSpace.s),
+              Icon(Icons.star_rounded, size: 16, color: c.save),
+              const SizedBox(width: 2),
+              Text(game.averageRating.toStringAsFixed(1), style: TextStyle(fontWeight: FontWeight.w700, color: c.label, fontSize: GameLogType.meta)),
+            ],
           ],
         ),
       ),
     );
   }
+
 }
 
 class AdvancedSearchScreen extends StatefulWidget {
@@ -700,7 +630,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
                 color: isSelected ? context.colors.label.withValues(alpha: 0.1) : Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
                 border: Border.all(
                   color: isSelected ? context.colors.label : Colors.transparent,
                 ),
@@ -751,7 +681,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
                 color: isSelected ? context.colors.label.withValues(alpha: 0.1) : Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
                 border: Border.all(
                   color: isSelected ? context.colors.label : Colors.transparent,
                 ),
@@ -802,7 +732,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
                 color: isSelected ? context.colors.label.withValues(alpha: 0.1) : Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
                 border: Border.all(
                   color: isSelected ? context.colors.label : Colors.transparent,
                 ),
@@ -951,7 +881,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
                 side: BorderSide(color: theme.colorScheme.outline),
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(6),
                 ),
               ),
               child: Text(
@@ -972,7 +902,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
                 foregroundColor: context.colors.onSave,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(6),
                 ),
               ),
               child: const Text(

@@ -194,7 +194,7 @@ class _ForumAdminScreenState extends State<ForumAdminScreen> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: context.colors.error.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
                 'Error: ${_cloudStatus!['error']}',
@@ -215,7 +215,7 @@ class _ForumAdminScreenState extends State<ForumAdminScreen> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: context.colors.board,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Column(
         children: [

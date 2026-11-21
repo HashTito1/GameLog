@@ -308,15 +308,15 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
                     hintText: 'Enter username to add as admin',
                     hintStyle: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(6),
                       borderSide: BorderSide(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(6),
                       borderSide: BorderSide(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(6),
                       borderSide: BorderSide(color: context.colors.label),
                     ),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -429,12 +429,12 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
                           color: context.colors.ledge,
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           'SUPER ADMIN',
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 11,
                             fontWeight: FontWeight.bold,
                             color: context.colors.label,
                           ),

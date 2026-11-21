@@ -8,6 +8,7 @@ import 'search_screen.dart';
 // Forum functionality disabled - keeping import commented
 // import 'forum_screen.dart';
 import '../services/update_service.dart';
+import '../widgets/shelf_nav_bar.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -23,14 +24,14 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   String? _libraryPlaylistId;
 
   List<Widget> get _screens => [
-    const HomeScreen(),
-    const DiscoverScreen(),
-    const SearchScreen(),
-    // Forum disabled - keeping code but removing from navigation
-    // const ForumScreen(),
-    LibraryScreen(initialPlaylistId: _libraryPlaylistId),
-    ProfileScreen(userId: FirebaseAuth.instance.currentUser?.uid ?? ''),
-  ];
+        const HomeScreen(),
+        const DiscoverScreen(),
+        const SearchScreen(),
+        // Forum disabled - keeping code but removing from navigation
+        // const ForumScreen(),
+        LibraryScreen(initialPlaylistId: _libraryPlaylistId),
+        ProfileScreen(userId: FirebaseAuth.instance.currentUser?.uid ?? ''),
+      ];
 
   @override
   void initState() {
@@ -40,7 +41,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       duration: const Duration(milliseconds: 150),
       vsync: this,
     );
-    
+
     // Check for updates after a short delay to let the UI settle
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future.delayed(const Duration(seconds: 2), () {
@@ -73,12 +74,13 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     if (_currentIndex == index) {
       return;
     }
-    
+
     // Clear library playlist ID when switching away from library
-    if (_currentIndex == 3 && index != 3) { // Library is now index 3
+    if (_currentIndex == 3 && index != 3) {
+      // Library is now index 3
       _libraryPlaylistId = null;
     }
-    
+
     setState(() => _currentIndex = index);
     _pageController.animateToPage(
       index,
@@ -104,16 +106,31 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
           physics: const NeverScrollableScrollPhysics(),
           children: _screens,
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _currentIndex,
-          onDestinationSelected: _onTabTapped,
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_filled), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'Discover'),
-            NavigationDestination(icon: Icon(Icons.search), label: 'Search'),
+        bottomNavigationBar: ShelfNavBar(
+          currentIndex: _currentIndex,
+          onSelect: _onTabTapped,
+          items: const [
+            ShelfNavItem(
+                icon: Icons.home_outlined,
+                activeIcon: Icons.home_rounded,
+                label: 'Home'),
+            ShelfNavItem(
+                icon: Icons.explore_outlined,
+                activeIcon: Icons.explore,
+                label: 'Discover'),
+            ShelfNavItem(
+                icon: Icons.search,
+                activeIcon: Icons.manage_search,
+                label: 'Search'),
             // Forum removed from navigation
-            NavigationDestination(icon: Icon(Icons.bookmark_border), selectedIcon: Icon(Icons.bookmark), label: 'Library'),
-            NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profile'),
+            ShelfNavItem(
+                icon: Icons.bookmarks_outlined,
+                activeIcon: Icons.bookmarks,
+                label: 'Library'),
+            ShelfNavItem(
+                icon: Icons.person_outline,
+                activeIcon: Icons.person,
+                label: 'Profile'),
           ],
         ),
       ),

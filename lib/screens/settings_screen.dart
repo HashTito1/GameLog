@@ -177,22 +177,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _buildHeader(ThemeData theme) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    final canPop = Navigator.of(context).canPop();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 8, 16, 8),
       child: Row(
         children: [
-          Text(
-            'Settings',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.onSurface,
-            ),
+          if (canPop)
+            IconButton(
+              icon: const Icon(Icons.arrow_back),
+              tooltip: 'Back',
+              onPressed: () => Navigator.of(context).maybePop(),
+            )
+          else
+            const SizedBox(width: 12),
+          Semantics(
+            header: true,
+            child: Text('Settings', style: Theme.of(context).textTheme.headlineMedium),
           ),
         ],
       ),
     );
   }
+
   Widget _buildSettingsSection({
     required String title,
     required List<Widget> children,
@@ -232,7 +238,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: ThemeService().warningColor.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(6),
             ),
             child: Icon(
               Icons.warning_amber_rounded,
@@ -373,7 +379,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             context: context,
             builder: (context) => AlertDialog(
               backgroundColor: theme.colorScheme.surface,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               title: Text('Logout', style: TextStyle(color: theme.colorScheme.onSurface)),
               content: Text(
                 'Are you sure you want to logout?',

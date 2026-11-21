@@ -1,3 +1,5 @@
+import '../widgets/cover_card.dart';
+import '../theme/gamelog_type.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -188,7 +190,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     height: 4,
                     decoration: BoxDecoration(
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(6),
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -406,7 +408,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     height: 4,
                     decoration: BoxDecoration(
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(6),
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -620,7 +622,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   height: 4,
                   decoration: BoxDecoration(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(6),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -744,7 +746,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.surface,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
                   ),
                   child: Row(
@@ -1021,7 +1023,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       onTap: onTap,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
       ),
       tileColor: Colors.transparent,
       hoverColor: theme.colorScheme.surface,
@@ -1223,7 +1225,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           height: 100,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(color: context.colors.label, width: 3),
+                            border: Border.all(color: context.colors.shelf, width: 4),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.black.withValues(alpha: 0.3),
@@ -1255,14 +1257,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             width: 28,
                             height: 28,
                             decoration: BoxDecoration(
-                              color: context.colors.save,
+                              color: context.colors.ledge,
                               shape: BoxShape.circle,
-                              border: Border.all(color: context.colors.onSave, width: 2),
+                              border: Border.all(color: context.colors.shelf, width: 2),
                             ),
                             child: Icon(
                               Icons.camera_alt,
-                              color: context.colors.onSave,
+                              color: context.colors.label,
                               size: 14,
+                              semanticLabel: 'Change profile picture',
                             ),
                           ),
                         ),
@@ -1273,53 +1276,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   // Name and username
                   Text(
                     displayName,
-                    style: TextStyle(
-                      fontSize: 22, // Reduced from 24
-                      fontWeight: FontWeight.bold,
-                      color: context.colors.label,
-                      shadows: [
-                        Shadow(
-                          color: context.colors.ledge,
-                          offset: Offset(0, 2),
-                          blurRadius: 4,
-                        ),
-                      ],
-                    ),
+                    style: GameLogType.displayStyle(context.colors.label).copyWith(fontSize: 30),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '@$username',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: context.colors.muted,
-                      shadows: [
-                        Shadow(
-                          color: context.colors.ledge,
-                          offset: Offset(0, 1),
-                          blurRadius: 2,
-                        ),
-                      ],
-                    ),
+                    style: TextStyle(fontSize: GameLogType.meta, color: context.colors.label.withValues(alpha: 0.75)),
                   ),
                 ],
               ),
             ),
             // Edit Profile Button
             Positioned(
-              top: 50,
-              right: 16,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: IconButton(
-                  onPressed: _showProfileMenu,
-                  icon: Icon(
-                    Icons.more_vert,
-                    color: context.colors.label,
-                  ),
-                ),
+              top: MediaQuery.of(context).padding.top + 8,
+              right: 8,
+              child: IconButton(
+                onPressed: _showProfileMenu,
+                tooltip: 'Profile options',
+                style: IconButton.styleFrom(backgroundColor: context.colors.shelf.withValues(alpha: 0.6)),
+                icon: Icon(Icons.more_horiz, color: context.colors.onImage),
               ),
             ),
           ],
@@ -1354,78 +1329,52 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildStatsSection(int gamesPlayed, int reviewsWritten, int backlogCount, double averageRating) {
-    final theme = Theme.of(context);
-    
+    final c = context.colors;
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _buildStatItem('$gamesPlayed', 'Games', Icons.sports_esports),
-          _buildStatDivider(),
-          _buildStatItem('$reviewsWritten', 'Rated', Icons.star),
-          _buildStatDivider(),
-          _buildStatItem('$backlogCount', 'Backlog', Icons.bookmark_outline),
-          _buildStatDivider(),
-          _buildStatItem(averageRating.toStringAsFixed(1), 'Avg Rating', Icons.trending_up),
-        ],
+      margin: const EdgeInsets.symmetric(horizontal: GameLogSpace.gutter),
+      padding: const EdgeInsets.symmetric(vertical: GameLogSpace.m),
+      decoration: BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: c.ledge))),
+      child: IntrinsicHeight(
+        child: Row(
+          children: [
+            _buildStatItem('$gamesPlayed', 'Games', Icons.sports_esports),
+            _buildStatDivider(),
+            _buildStatItem('$reviewsWritten', 'Rated', Icons.star),
+            _buildStatDivider(),
+            _buildStatItem('$backlogCount', 'Backlog', Icons.bookmark_outline),
+            _buildStatDivider(),
+            _buildStatItem(averageRating > 0 ? averageRating.toStringAsFixed(1) : '–', 'Your average', Icons.star_rounded),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildStatItem(String value, String label, IconData icon) {
-    final theme = Theme.of(context);
-    
-    return Column(
-      children: [
-        Icon(
-          icon,
-          color: context.colors.label,
-          size: 20,
+    final c = context.colors;
+    final star = icon == Icons.star_rounded && value != '–';
+    return Expanded(
+      child: Semantics(
+        label: '$label: $value',
+        excludeSemantics: true,
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (star) ...[Icon(Icons.star_rounded, size: 18, color: c.save), const SizedBox(width: 2)],
+                Text(value, style: GameLogType.displayStyle(c.label).copyWith(fontSize: 24)),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: GameLogType.label, color: c.muted)),
+          ],
         ),
-        const SizedBox(height: 6),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 18, // Reduced from 20
-            fontWeight: FontWeight.bold,
-            color: theme.colorScheme.onSurface,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-          ),
-        ),
-      ],
+      ),
     );
   }
 
-  Widget _buildStatDivider() {
-    final theme = Theme.of(context);
-    
-    return Container(
-      height: 32,
-      width: 1,
-      color: theme.colorScheme.outline.withValues(alpha: 0.3),
-    );
-  }
+  Widget _buildStatDivider() => VerticalDivider(color: context.colors.ledge, width: 1);
 
   Widget _buildFavoriteGameSection() {
     final theme = Theme.of(context);
@@ -1484,7 +1433,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: theme.colorScheme.surface.withValues(alpha: 0.8),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
               ),
               child: Row(
@@ -1563,7 +1512,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: theme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
               ),
               child: Column(
@@ -1583,7 +1532,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Tap "Set Favorite" to choose your favorite game',
+                    'Tap Favorite below to choose your favorite game',
                     style: TextStyle(
                       fontSize: 12,
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
@@ -1668,7 +1617,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface.withValues(alpha: 0.8),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
       ),
       child: Column(
@@ -1796,10 +1745,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         children: [
                           Expanded(
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: BorderRadius.circular(6),
                               child: game['gameCoverImage']?.isNotEmpty == true
                                   ? CachedNetworkImage(
-                                      imageUrl: game['gameCoverImage'],
+                                      imageUrl: sizedCoverUrl(game['gameCoverImage'] ?? '', 120, 2),
                                       fit: BoxFit.cover,
                                       width: double.infinity,
                                       placeholder: (context, url) => Container(
@@ -1830,7 +1779,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Text(
                             game['gameTitle'] ?? 'Unknown',
                             style: TextStyle(
-                              fontSize: 8,
+                              fontSize: 11,
                               color: theme.colorScheme.onSurface,
                             ),
                             maxLines: 1,
@@ -1850,7 +1799,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Text(
                     '+${games.length - 5} more games',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 11,
                       color: context.colors.label,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1915,10 +1864,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Row(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(6),
               child: gameCoverImage.isNotEmpty
                   ? CachedNetworkImage(
-                      imageUrl: gameCoverImage,
+                      imageUrl: sizedCoverUrl(gameCoverImage ?? '', 120, 2),
                       width: 35,
                       height: 50,
                       fit: BoxFit.cover,
@@ -1970,7 +1919,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Text(
                     gameDeveloper,
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 11,
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                     ),
                   ),
@@ -1989,46 +1938,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
   Widget _buildActionButtons() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
+      padding: const EdgeInsets.symmetric(horizontal: GameLogSpace.gutter),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: _buildActionButton(
-                  'Set Favorite',
-                  Icons.star,
-                  context.colors.save,
-                  _selectFavoriteGame,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _buildActionButton(
-                  'Create Playlist',
-                  Icons.playlist_add,
-                  context.colors.finished,
-                  _createPlaylist,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            child: _buildActionButton(
-              'Friends',
-              Icons.people,
-              context.colors.label,
-              () {
-                // Navigate to friends screen
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const FriendsScreen(),
-                  ),
-                );
-              },
-            ),
+          Expanded(child: _buildActionButton('Favorite', Icons.favorite_border, context.colors.label, _selectFavoriteGame)),
+          const SizedBox(width: GameLogSpace.s),
+          Expanded(child: _buildActionButton('Playlist', Icons.playlist_add, context.colors.label, _createPlaylist)),
+          const SizedBox(width: GameLogSpace.s),
+          Expanded(
+            child: _buildActionButton('Friends', Icons.people_outline, context.colors.label, () {
+              Navigator.of(context).push(MaterialPageRoute(builder: (context) => const FriendsScreen()));
+            }),
           ),
         ],
       ),
@@ -2036,104 +1956,56 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildActionButton(String label, IconData icon, Color color, VoidCallback onPressed) {
-    return ElevatedButton.icon(
+    return OutlinedButton(
       onPressed: onPressed,
-      icon: Icon(icon, size: 18),
-      label: Text(label),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: color.withValues(alpha: 0.1),
-        foregroundColor: color,
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-          side: BorderSide(color: color.withValues(alpha: 0.3)),
-        ),
-        elevation: 0,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 56),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: GameLogSpace.s),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 20, color: color),
+          const SizedBox(height: 2),
+          Text(label, style: const TextStyle(fontSize: GameLogType.label + 1, fontWeight: FontWeight.w600)),
+        ],
       ),
     );
   }
 
+  /// Followers and following as one slim row that opens Friends.
   Widget _buildFriendsSection(int followers, int following) {
-    final theme = Theme.of(context);
-    
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: GameLogSpace.gutter),
+      child: Material(
+        color: c.board,
+        borderRadius: BorderRadius.circular(GameLogRadius.medium),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => const FriendsScreen())),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: GameLogSpace.l, vertical: GameLogSpace.m),
+            child: Row(
+              children: [
+                Expanded(child: _buildSocialStat('Followers', followers)),
+                SizedBox(height: 32, child: VerticalDivider(color: c.ledge, width: 1)),
+                Expanded(child: _buildSocialStat('Following', following)),
+                Icon(Icons.chevron_right, color: c.muted),
+              ],
+            ),
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.people,
-                color: context.colors.label,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Social',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.onSurface,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _buildSocialStat('Followers', followers),
-              ),
-              Container(
-                height: 32,
-                width: 1,
-                color: theme.colorScheme.outline.withValues(alpha: 0.3),
-              ),
-              Expanded(
-                child: _buildSocialStat('Following', following),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildSocialStat(String label, int count) {
-    final theme = Theme.of(context);
-    
+    final c = context.colors;
     return Column(
       children: [
-        Text(
-          count.toString(),
-          style: TextStyle(
-            fontSize: 18, // Reduced from 20
-            fontWeight: FontWeight.bold,
-            color: theme.colorScheme.onSurface,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-          ),
-        ),
+        Text('$count', style: GameLogType.displayStyle(c.label).copyWith(fontSize: 22)),
+        Text(label, style: TextStyle(fontSize: GameLogType.label + 1, color: c.muted)),
       ],
     );
   }

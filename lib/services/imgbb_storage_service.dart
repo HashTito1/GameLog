@@ -1,12 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:convert';
 
 class ImgBBStorageService {
   // ImgBB API configuration
   // Get your free API key from: https://api.imgbb.com/
-  static const String _apiKey = 'aa0abfd2154201a3e8cd5ed7a11adbf8';
-  static const String _uploadEndpoint = 'https://api.imgbb.com/1/upload';
+  // Uploads go through GameLog's Cloudflare Worker (igdb-proxy/), which holds
+  // the ImgBB key. The app only sends the signed-in user's Firebase token.
+  static const String _uploadEndpoint = 'https://gamelog-igdb.gamelogigdb.workers.dev/upload-image';
   
   /// Upload profile picture to ImgBB
   static Future<String?> uploadProfilePicture({
@@ -90,8 +92,9 @@ class ImgBBStorageService {
       // Create form data
       final request = http.MultipartRequest('POST', Uri.parse(_uploadEndpoint));
       
-      // Add API key and image data
-      request.fields['key'] = _apiKey;
+      final token = await FirebaseAuth.instance.currentUser?.getIdToken();
+      if (token == null) throw Exception('Sign in to upload images.');
+      request.headers['Authorization'] = 'Bearer $token';
       request.fields['image'] = base64Image;
       request.fields['name'] = fileName;
       

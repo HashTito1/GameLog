@@ -1,35 +1,36 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:firebase_auth/firebase_auth.dart';
 import '../models/game.dart';
 import 'cache_service.dart';
 import 'content_filter_service.dart';
 
 class IGDBService {
-  static const String _baseUrl = 'https://api.igdb.com/v4';
-  
-  // IGDB API credentials - you'll need to get these from Twitch Developer Console
-  // Instructions: https://api-docs.igdb.com/#getting-started
-  static const String _clientId = 'g02kfdnlja8rywkbbf28o9ckdkta08';
-  static const String _accessToken = 'zj6yugrrn92j3ftza3h4z2xx7xsx88';
-  
-  // Check if API credentials are configured
-  static bool get isConfigured => _clientId.isNotEmpty && _accessToken.isNotEmpty && 
-                                  _clientId != 'YOUR_TWITCH_CLIENT_ID' && 
-                                  _accessToken != 'YOUR_TWITCH_ACCESS_TOKEN';
-  
+  // IGDB is reached through GameLog's own Cloudflare Worker (igdb-proxy/),
+  // which holds the Twitch client secret and renews the IGDB token itself.
+  // Nothing secret ships in the app. `npx wrangler deploy` prints this URL.
+  static const String _baseUrl = 'https://gamelog-igdb.gamelogigdb.workers.dev';
+
+  // The proxy only needs a signed-in user.
+  static bool get isConfigured => true;
+
   // Singleton pattern
   static final IGDBService _instance = IGDBService._internal();
   factory IGDBService() => _instance;
   IGDBService._internal();
   static IGDBService get instance => _instance;
   
-  static Map<String, String> get _headers => {
-    'Client-ID': _clientId,
-    'Authorization': 'Bearer $_accessToken',
-    'Accept': 'application/json',
-    'Content-Type': 'text/plain',
-  };
+  /// Headers for the proxy: the signed-in user's Firebase ID token.
+  /// The token is cached by Firebase and refreshed automatically.
+  static Future<Map<String, String>> _authHeaders() async {
+    final token = await FirebaseAuth.instance.currentUser?.getIdToken();
+    return {
+      if (token != null) 'Authorization': 'Bearer $token',
+      'Accept': 'application/json',
+      'Content-Type': 'text/plain',
+    };
+  }
 
   // Search games with filters and caching
   Future<List<Game>> searchGames(
@@ -122,7 +123,7 @@ class IGDBService {
 
       final response = await http.post(
         Uri.parse('$_baseUrl/games'),
-        headers: _headers,
+        headers: await _authHeaders(),
         body: igdbQuery,
       );
 
@@ -179,7 +180,158 @@ class IGDBService {
   }
 
   // Get popular games with caching and pagination
+
+  // ---------------------------------------------------------------------------
+  // Shared query builder for the home rows and category screens.
+  // ---------------------------------------------------------------------------
+
+  static const String _listFields =
+      'fields name, summary, cover.url, first_release_date, rating, rating_count, '
+      'total_rating, total_rating_count, hypes, '
+      'involved_companies.company.name, involved_companies.developer, involved_companies.publisher, '
+      'genres.name, platforms.name;';
+
+  static int _unix(DateTime d) => d.millisecondsSinceEpoch ~/ 1000;
+
+  /// Runs one IGDB games query. `where` is combined with the standard filters
+  /// (has a cover, not an edition of another game, adult themes off unless
+  /// enabled) into a single where clause, which IGDB requires.
+  Future<List<Game>> _queryGames({
+    required String where,
+    required String sort,
+    required int limit,
+    int page = 1,
+    required bool includeAdultContent,
+    String? cacheKey,
+  }) async {
+    final key = cacheKey == null ? null : '${cacheKey}_${includeAdultContent ? 'adult' : 'safe'}';
+    if (page == 1 && key != null) {
+      final cached = await CacheService.getCachedGameList(key);
+      if (cached != null && cached.length >= limit ~/ 2) {
+        return cached.take(limit).toList();
+      }
+    }
+
+    final filters = [
+      '($where)',
+      'cover != null',
+      'version_parent = null',
+      // Skip editions, ports and expansions of another game.
+      'parent_game = null',
+      if (!includeAdultContent) 'themes != (42)',
+    ].join(' & ');
+    final query = '$_listFields where $filters; sort $sort; limit $limit; offset ${(page - 1) * limit};';
+
+    final response = await http.post(
+      Uri.parse('$_baseUrl/games'),
+      headers: await _authHeaders(),
+      body: query,
+    );
+    if (response.statusCode != 200) {
+      throw Exception('IGDB request failed with status ${response.statusCode}');
+    }
+    final results = json.decode(response.body) as List<dynamic>;
+    final games = _filterAndDeduplicateGames(
+      results.map((g) => _parseGameFromIGDB(g as Map<String, dynamic>)).toList(),
+    );
+    final filtered = await _filterAdultContent(games, includeAdultContent);
+    if (page == 1 && key != null && filtered.isNotEmpty) {
+      await CacheService.cacheGameList(key, filtered);
+    }
+    return filtered;
+  }
+
+  /// Notable games released in the last 45 days, newest first.
+  Future<List<Game>> getNewReleases({int limit = 20, int page = 1, bool includeAdultContent = false}) {
+    final now = DateTime.now();
+    final from = _unix(now.subtract(const Duration(days: 45)));
+    return _queryGames(
+      where: 'first_release_date >= $from & first_release_date <= ${_unix(now)} & (hypes >= 2 | total_rating_count >= 1)',
+      sort: 'first_release_date desc',
+      limit: limit,
+      page: page,
+      includeAdultContent: includeAdultContent,
+      cacheKey: 'igdb_new_releases_v3',
+    );
+  }
+
+  /// Anticipated games coming out in the next year, soonest first.
+  Future<List<Game>> getUpcomingGames({int limit = 20, int page = 1, bool includeAdultContent = false}) {
+    final now = DateTime.now();
+    final until = _unix(now.add(const Duration(days: 365)));
+    return _queryGames(
+      where: 'first_release_date > ${_unix(now)} & first_release_date <= $until & hypes >= 8',
+      sort: 'first_release_date asc',
+      limit: limit,
+      page: page,
+      includeAdultContent: includeAdultContent,
+      cacheKey: 'igdb_upcoming_v3',
+    );
+  }
+
+  /// Best-known games in an IGDB genre (exact IGDB name, e.g. "Role-playing (RPG)"),
+  /// most-rated first, so classics lead instead of obscure one-review games.
+  Future<List<Game>> browseGenre(String igdbGenre, {int limit = 20, int page = 1, bool includeAdultContent = false}) {
+    final safe = igdbGenre.replaceAll('"', '');
+    return _queryGames(
+      where: 'genres.name = "$safe" & total_rating_count >= 10',
+      sort: 'total_rating_count desc',
+      limit: limit,
+      page: page,
+      includeAdultContent: includeAdultContent,
+      cacheKey: 'igdb_genre_v3_${safe.replaceAll(RegExp(r'[^A-Za-z]'), '')}',
+    );
+  }
+
+  /// The best-received games first released in `year`.
+  Future<List<Game>> getBestOfYear(int year, {int limit = 20, int page = 1, bool includeAdultContent = false}) {
+    final from = _unix(DateTime(year));
+    final to = _unix(DateTime(year + 1));
+    return _queryGames(
+      where: 'first_release_date >= $from & first_release_date < $to & total_rating >= 80 & total_rating_count >= 10',
+      sort: 'total_rating_count desc',
+      limit: limit,
+      page: page,
+      includeAdultContent: includeAdultContent,
+      cacheKey: 'igdb_best_of_${year}_v1',
+    );
+  }
+
+  /// Games from the last four months that people are following and rating most.
+  Future<List<Game>> _getTrendingNow({int limit = 20, int page = 1, bool includeAdultContent = false}) {
+    final now = DateTime.now();
+    final from = _unix(now.subtract(const Duration(days: 120)));
+    return _queryGames(
+      where: 'first_release_date >= $from & first_release_date <= ${_unix(now)} & (hypes >= 5 | total_rating_count >= 5)',
+      sort: 'hypes desc',
+      limit: limit,
+      page: page,
+      includeAdultContent: includeAdultContent,
+      cacheKey: 'igdb_trending_v3',
+    );
+  }
+
+  /// Well-rated games from the last three years, most-rated first.
+  Future<List<Game>> _getPopularRecent({int limit = 20, int page = 1, bool includeAdultContent = false}) {
+    final now = DateTime.now();
+    final from = _unix(now.subtract(const Duration(days: 1095)));
+    return _queryGames(
+      where: 'first_release_date >= $from & first_release_date <= ${_unix(now)} & total_rating >= 75 & total_rating_count >= 5',
+      sort: 'total_rating_count desc',
+      limit: limit,
+      page: page,
+      includeAdultContent: includeAdultContent,
+      cacheKey: 'igdb_popular_v3',
+    );
+  }
+
   Future<List<Game>> getPopularGames({int limit = 20, int page = 1, bool includeAdultContent = false}) async {
+    try {
+      final games = await _getPopularRecent(limit: limit, page: page, includeAdultContent: includeAdultContent);
+      if (games.isNotEmpty) return games;
+    } catch (e) {
+      if (kDebugMode) print('Popular query failed, using the older query: $e');
+    }
     if (!isConfigured) {
       throw Exception('IGDB API credentials not configured. Please set your Twitch Client ID and Access Token.');
     }
@@ -209,18 +361,13 @@ class IGDBService {
                genres.name, platforms.name, screenshots.url;
         limit $limit;
         offset $offset;
-        where rating >= 75 & rating_count >= 5 & first_release_date >= $timestampThreeYearsAgo & first_release_date <= $timestampNow;
+        where rating >= 75 & rating_count >= 5 & first_release_date >= $timestampThreeYearsAgo & first_release_date <= $timestampNow${includeAdultContent ? '' : ' & themes != (42)'};
         sort rating desc;
       ''';
 
-      // Apply content filter
-      if (!includeAdultContent) {
-        igdbQuery += 'where themes != (42); '; // Exclude adult themes
-      }
-
       final response = await http.post(
         Uri.parse('$_baseUrl/games'),
-        headers: _headers,
+        headers: await _authHeaders(),
         body: igdbQuery,
       );
 
@@ -253,6 +400,12 @@ class IGDBService {
 
   // Get trending games with caching and pagination
   Future<List<Game>> getTrendingGames({int limit = 20, int page = 1, bool includeAdultContent = false}) async {
+    try {
+      final games = await _getTrendingNow(limit: limit, page: page, includeAdultContent: includeAdultContent);
+      if (games.isNotEmpty) return games;
+    } catch (e) {
+      if (kDebugMode) print('Trending query failed, using the older query: $e');
+    }
     if (!isConfigured) {
       throw Exception('IGDB API credentials not configured. Please set your Twitch Client ID and Access Token.');
     }
@@ -293,7 +446,7 @@ class IGDBService {
 
       final response = await http.post(
         Uri.parse('$_baseUrl/games'),
-        headers: _headers,
+        headers: await _authHeaders(),
         body: igdbQuery,
       );
 
@@ -314,7 +467,7 @@ class IGDBService {
           
           final fallbackResponse = await http.post(
             Uri.parse('$_baseUrl/games'),
-            headers: _headers,
+            headers: await _authHeaders(),
             body: fallbackQuery,
           );
           
@@ -382,7 +535,9 @@ class IGDBService {
     try {
       // Try to get from cache first
       final cachedGame = await CacheService.getCachedGame(gameId);
-      if (cachedGame != null) {
+      // A cached copy without a cover, or with an old full-HD cover link, is
+      // fetched again so the cover shows and loads quickly.
+      if (cachedGame != null && cachedGame.coverImage.isNotEmpty && !cachedGame.coverImage.contains('/t_1080p/')) {
         return cachedGame;
       }
 
@@ -395,7 +550,7 @@ class IGDBService {
 
       final response = await http.post(
         Uri.parse('$_baseUrl/games'),
-        headers: _headers,
+        headers: await _authHeaders(),
         body: igdbQuery,
       );
       
@@ -460,7 +615,7 @@ class IGDBService {
 
       final response = await http.post(
         Uri.parse('$_baseUrl/games'),
-        headers: _headers,
+        headers: await _authHeaders(),
         body: igdbQuery,
       );
 
@@ -496,7 +651,7 @@ class IGDBService {
             
             final alternativeResponse = await http.post(
               Uri.parse('$_baseUrl/games'),
-              headers: _headers,
+              headers: await _authHeaders(),
               body: alternativeQuery,
             );
             
@@ -533,7 +688,7 @@ class IGDBService {
           
           final broadResponse = await http.post(
             Uri.parse('$_baseUrl/games'),
-            headers: _headers,
+            headers: await _authHeaders(),
             body: broadQuery,
           );
           
@@ -655,7 +810,7 @@ class IGDBService {
 
       final response = await http.post(
         Uri.parse('$_baseUrl/games'),
-        headers: _headers,
+        headers: await _authHeaders(),
         body: igdbQuery,
       );
 
@@ -676,7 +831,7 @@ class IGDBService {
           
           final fallbackResponse = await http.post(
             Uri.parse('$_baseUrl/games'),
-            headers: _headers,
+            headers: await _authHeaders(),
             body: fallbackQuery,
           );
           
@@ -754,7 +909,7 @@ class IGDBService {
 
       final response = await http.post(
         Uri.parse('$_baseUrl/genres'),
-        headers: _headers,
+        headers: await _authHeaders(),
         body: igdbQuery,
       );
 
@@ -799,7 +954,7 @@ class IGDBService {
 
       final response = await http.post(
         Uri.parse('$_baseUrl/platforms'),
-        headers: _headers,
+        headers: await _authHeaders(),
         body: igdbQuery,
       );
 
@@ -853,18 +1008,13 @@ class IGDBService {
       imageUrl = imageUrl.replaceFirst('http://', 'https://');
     }
     
-    // Replace image size with higher resolution for better quality
-    // IGDB image sizes: t_thumb (90x128), t_cover_small (264x374), t_cover_big (512x725), t_1080p (1920x1080)
-    if (imageUrl.contains('/t_thumb/')) {
-      imageUrl = imageUrl.replaceAll('/t_thumb/', useHighestQuality ? '/t_1080p/' : '/t_cover_big/');
-    } else if (imageUrl.contains('/t_cover_small/')) {
-      imageUrl = imageUrl.replaceAll('/t_cover_small/', useHighestQuality ? '/t_1080p/' : '/t_cover_big/');
-    } else if (imageUrl.contains('/t_cover_big/') && useHighestQuality) {
-      imageUrl = imageUrl.replaceAll('/t_cover_big/', '/t_1080p/');
-    }
-    
-    // For very large displays or detailed views, we could use t_1080p, but t_cover_big is usually sufficient
-    
+    // Covers: t_cover_big (264x374) for lists, t_cover_big_2x (528x748) for a
+    // game's own page. Never t_1080p: a full-HD file per thumbnail is slow and
+    // fails often on weak connections. GameCover picks a smaller size when
+    // the cover is drawn small.
+    final target = useHighestQuality ? 't_cover_big_2x' : 't_cover_big';
+    imageUrl = imageUrl.replaceFirst(RegExp(r'/t_(thumb|cover_small|cover_big|cover_big_2x|1080p|720p|screenshot_big)/'), '/$target/');
+
     return imageUrl;
   }
 
@@ -921,10 +1071,12 @@ class IGDBService {
 
     // Convert release date
     String releaseDate = 'TBA';
+    DateTime? releasedAt;
     if (data['first_release_date'] != null) {
       try {
         final timestamp = data['first_release_date'] as int;
         final date = DateTime.fromMillisecondsSinceEpoch(timestamp * 1000);
+        releasedAt = date;
         releaseDate = date.year.toString();
       } catch (e) {
         releaseDate = 'TBA';
@@ -952,6 +1104,7 @@ class IGDBService {
       description: data['summary'] ?? '',
       averageRating: averageRating,
       totalReviews: totalReviews,
+      releasedAt: releasedAt,
     );
   }
 
@@ -1138,7 +1291,7 @@ class IGDBService {
 
       final response = await http.post(
         Uri.parse('$_baseUrl/games'),
-        headers: _headers,
+        headers: await _authHeaders(),
         body: igdbQuery,
       );
 
@@ -1279,7 +1432,7 @@ class IGDBService {
 
       final response = await http.post(
         Uri.parse('$_baseUrl/games'),
-        headers: _headers,
+        headers: await _authHeaders(),
         body: igdbQuery,
       );
 
@@ -1337,7 +1490,7 @@ class IGDBService {
 
       final response = await http.post(
         Uri.parse('$_baseUrl/games'),
-        headers: _headers,
+        headers: await _authHeaders(),
         body: igdbQuery,
       );
 

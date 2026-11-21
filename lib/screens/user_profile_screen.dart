@@ -1,3 +1,4 @@
+import '../widgets/cover_card.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -99,7 +100,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 'id': firebaseUser.uid,
                 'username': firebaseUser.email?.split('@')[0] ?? 'user',
                 'displayName': firebaseUser.displayName ?? firebaseUser.email?.split('@')[0] ?? 'User',
-                'email': firebaseUser.email ?? '',
                 'bio': '',
                 'profileImage': '',
                 'bannerImage': '',
@@ -209,7 +209,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       context: context,
       backgroundColor: theme.colorScheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
       ),
       builder: (context) => Container(
         padding: const EdgeInsets.all(16),
@@ -221,7 +221,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               height: 4,
               decoration: BoxDecoration(
                 color: context.colors.ledge,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(6),
               ),
             ),
             const SizedBox(height: 16),
@@ -333,7 +333,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           height: MediaQuery.of(context).size.height * 0.7,
           decoration: BoxDecoration(
             color: theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
           ),
           child: Column(
@@ -344,8 +344,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 decoration: BoxDecoration(
                   color: theme.colorScheme.surface,
                   borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(16),
-                    topRight: Radius.circular(16),
+                    topLeft: Radius.circular(12),
+                    topRight: Radius.circular(12),
                   ),
                 ),
                 child: Row(
@@ -456,10 +456,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               child: Row(
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(6),
                     child: game['coverImage'] != null && game['coverImage'].toString().isNotEmpty
                         ? CachedNetworkImage(
-                            imageUrl: game['coverImage'],
+                            imageUrl: sizedCoverUrl(game['coverImage'] ?? '', 120, 2),
                             width: 50,
                             height: 66,
                             fit: BoxFit.cover,
@@ -560,7 +560,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             style: TextStyle(color: theme.colorScheme.onSurface),
           ),
           leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios, color: theme.colorScheme.onSurface),
+            icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
             onPressed: () => Navigator.of(context).pop(),
           ),
         ),
@@ -579,7 +579,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             style: TextStyle(color: theme.colorScheme.onSurface),
           ),
           leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios, color: theme.colorScheme.onSurface),
+            icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
             onPressed: () => Navigator.of(context).pop(),
           ),
         ),
@@ -766,7 +766,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         ),
       ),
       leading: IconButton(
-        icon: Icon(Icons.arrow_back_ios, color: context.colors.label),
+        icon: Icon(Icons.arrow_back, color: context.colors.label),
         onPressed: () => Navigator.of(context).pop(),
       ),
     );
@@ -925,7 +925,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.surface,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
                 ),
                 child: Row(
@@ -1010,7 +1010,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: theme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
               ),
               child: Column(
@@ -1102,7 +1102,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     padding: const EdgeInsets.all(10), // Reduced padding from 12 to 10
                     decoration: BoxDecoration(
                       color: theme.colorScheme.surface,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
                     ),
                     child: Column(
@@ -1137,7 +1137,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         Text(
                           '${(playlist['games'] as List?)?.length ?? 0} games',
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 11,
                             color: context.colors.muted,
                           ),
                         ),
@@ -1145,7 +1145,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           Text(
                             'Private',
                             style: TextStyle(
-                              fontSize: 9,
+                              fontSize: 11,
                               color: context.colors.muted,
                               fontStyle: FontStyle.italic,
                             ),
@@ -1203,7 +1203,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             foregroundColor: context.colors.label,
             padding: const EdgeInsets.symmetric(vertical: 12),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
               side: BorderSide(color: context.colors.label.withValues(alpha: 0.3)),
             ),
             elevation: 0,
@@ -1219,7 +1219,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             foregroundColor: context.colors.muted,
             padding: const EdgeInsets.symmetric(vertical: 12),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
               side: BorderSide(color: context.colors.ledge.withValues(alpha: 0.3)),
             ),
             elevation: 0,
@@ -1244,7 +1244,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   foregroundColor: context.colors.label,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                     side: BorderSide(color: context.colors.label.withValues(alpha: 0.3)),
                   ),
                   elevation: 0,
@@ -1262,7 +1262,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   foregroundColor: theme.colorScheme.error,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                     side: BorderSide(color: theme.colorScheme.error.withValues(alpha: 0.3)),
                   ),
                   elevation: 0,
@@ -1287,7 +1287,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             foregroundColor: theme.colorScheme.error,
             padding: const EdgeInsets.symmetric(vertical: 12),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
               side: BorderSide(color: theme.colorScheme.error.withValues(alpha: 0.3)),
             ),
             elevation: 0,
@@ -1500,11 +1500,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     : Icon(_isFollowing ? Icons.person_remove : Icons.person_add),
                 label: Text(_isFollowing ? 'Unfollow' : 'Follow'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _isFollowing ? theme.colorScheme.outline.withValues(alpha: 0.3) : context.colors.label,
-                  foregroundColor: context.colors.label,
+                  // Follow is the main action here: yellow with dark text.
+                  // Unfollow is quieter: a neutral fill with light text.
+                  backgroundColor: _isFollowing ? context.colors.ledge : context.colors.save,
+                  foregroundColor: _isFollowing ? context.colors.label : context.colors.onSave,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
               ),

@@ -1,0 +1,13 @@
+{
+  "name": "gamelog-firestore-rules-tests",
+  "private": true,
+  "type": "module",
+  "description": "Tests for firestore.rules. Run from this folder: npm test (needs Java for the emulator).",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-gamelog \"node --test rules.test.js\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.0.0"
+  }
+}

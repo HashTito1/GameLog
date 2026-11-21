@@ -1,0 +1,10 @@
+name = "gamelog-igdb"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "gamelog-app-95a2e"
+
+# Secrets (not stored here):
+#   npx wrangler secret put IGDB_CLIENT_ID
+#   npx wrangler secret put IGDB_CLIENT_SECRET

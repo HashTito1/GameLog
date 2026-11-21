@@ -16,7 +16,7 @@ class HelpSupportScreen extends StatelessWidget {
         backgroundColor: theme.colorScheme.surface,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: theme.colorScheme.onSurface),
+          icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -190,7 +190,7 @@ class HelpSupportScreen extends StatelessWidget {
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: ThemeService().tokens.board,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(6),
         ),
         child: Icon(icon, color: ThemeService().tokens.label, size: 20),
       ),
@@ -225,7 +225,7 @@ class HelpSupportScreen extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: theme.colorScheme.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Text('Coming Soon', style: TextStyle(color: theme.colorScheme.onSurface)),
         content: Text(
           'This feature is currently under development and will be available in a future update.',

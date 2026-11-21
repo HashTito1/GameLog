@@ -80,7 +80,7 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
           ),
         ),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: context.colors.label),
+          icon: Icon(Icons.arrow_back, color: context.colors.label),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -237,7 +237,7 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
         child: Row(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(6),
               child: game.coverImage.isNotEmpty
                   ? Image.network(
                       game.coverImage,
@@ -250,7 +250,7 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
                           height: 60,
                           decoration: BoxDecoration(
                             color: context.colors.ledge,
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(6),
                           ),
                           child: Icon(Icons.games, color: context.colors.label, size: 24),
                         );
@@ -261,7 +261,7 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
                       height: 60,
                       decoration: BoxDecoration(
                         color: context.colors.ledge,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                       child: Icon(Icons.games, color: context.colors.label, size: 24),
                     ),

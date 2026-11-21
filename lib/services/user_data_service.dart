@@ -43,7 +43,7 @@ class UserDataService {
       // Only update fields that are provided
       if (username != null) profileData['username'] = username;
       if (displayName != null) profileData['displayName'] = displayName;
-      if (email != null) profileData['email'] = email;
+      // Email is deliberately not stored: profiles are readable by other users.
       if (bio != null) profileData['bio'] = bio;
       if (profileImageUrl != null) profileData['profileImage'] = profileImageUrl;
       if (bannerImageUrl != null) profileData['bannerImage'] = bannerImageUrl;
@@ -1097,12 +1097,9 @@ class UserDataService {
         
         final username = (data['username'] ?? '').toString().toLowerCase();
         final displayName = (data['displayName'] ?? '').toString().toLowerCase();
-        final email = (data['email'] ?? '').toString().toLowerCase();
         
-        // Check if query matches username, display name, or email
-        if (username.contains(queryLower) || 
-            displayName.contains(queryLower) || 
-            email.contains(queryLower)) {
+        // Match on username or display name only, never on email.
+        if (username.contains(queryLower) || displayName.contains(queryLower)) {
           results.add(data);
         }
       }
@@ -1194,6 +1191,15 @@ class UserDataService {
     } catch (e) {
       debugPrint('Error getting all users: $e');
       return [];
+    }
+  }
+
+  /// Deletes the legacy `email` field from a user's own profile.
+  static Future<void> removeStoredEmail(String userId) async {
+    try {
+      await _firestore.collection(_usersCollection).doc(userId).update({'email': FieldValue.delete()});
+    } catch (e) {
+      debugPrint('Could not remove stored email: $e');
     }
   }
 

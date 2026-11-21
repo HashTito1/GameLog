@@ -162,7 +162,7 @@ class _FirebaseVerificationScreenState extends State<FirebaseVerificationScreen>
                   alignment: Alignment.topLeft,
                   child: IconButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.arrow_back_ios,
+                    icon: Icon(Icons.arrow_back,
                       color: context.colors.label,
                     ),
                   ),
@@ -286,7 +286,7 @@ class _FirebaseVerificationScreenState extends State<FirebaseVerificationScreen>
                                       begin: Alignment.centerLeft,
                                       end: Alignment.centerRight,
                                     ),
-                                    borderRadius: BorderRadius.circular(16),
+                                    borderRadius: BorderRadius.circular(12),
                                     boxShadow: [
                                       BoxShadow(
                                         color: Colors.black.withValues(alpha: 0.3),
@@ -301,7 +301,7 @@ class _FirebaseVerificationScreenState extends State<FirebaseVerificationScreen>
                                       backgroundColor: Colors.transparent,
                                       shadowColor: Colors.transparent,
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
+                                        borderRadius: BorderRadius.circular(12),
                                       ),
                                     ),
                                     child: Text(

@@ -6,62 +6,45 @@ class AdminService {
   static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   static const String _adminsCollection = 'admins';
   static const String _adminListDoc = 'list';
-  static const String _superAdminUsername = 'petrichorvibe69'; // Super admin username
-  
+
   // Singleton pattern
   static final AdminService _instance = AdminService._internal();
   factory AdminService() => _instance;
   AdminService._internal();
   static AdminService get instance => _instance;
 
-  // Check if current user is super admin
+  /// admins/list as stored in Firestore, or null if it is missing or
+  /// can't be read. Its shape is { adminIds: [uid...], superAdminId: uid }.
+  Future<Map<String, dynamic>?> _adminList() async {
+    try {
+      final doc = await _firestore.collection(_adminsCollection).doc(_adminListDoc).get();
+      return doc.exists ? doc.data() : null;
+    } catch (e) {
+      debugPrint('Could not read the admin list: $e');
+      return null;
+    }
+  }
+
+  /// The super admin is whoever admins/list names by user ID. Usernames are
+  /// never trusted for this, because users can change their own.
   Future<bool> isCurrentUserSuperAdmin() async {
     final currentUser = FirebaseAuthService().currentUser;
     if (currentUser == null) return false;
-    
-    debugPrint('Checking super admin: current username = "${currentUser.username}", expected = "$_superAdminUsername"');
-    return currentUser.username.toLowerCase() == _superAdminUsername.toLowerCase();
+    final list = await _adminList();
+    return list != null && list['superAdminId'] == currentUser.uid;
   }
 
-  // Check if current user is admin (including super admin)
   Future<bool> isCurrentUserAdmin() async {
     final currentUser = FirebaseAuthService().currentUser;
     if (currentUser == null) return false;
-    
-    // Super admin is always an admin
-    if (await isCurrentUserSuperAdmin()) return true;
-    
-    try {
-      return await isUserAdmin(currentUser.uid);
-    } catch (e) {
-      // If admin document doesn't exist yet, check if this is the super admin
-      debugPrint('Admin document not found, checking if super admin: $e');
-      return await isCurrentUserSuperAdmin();
-    }
+    return isUserAdmin(currentUser.uid);
   }
 
-  // Check if a specific user is admin
   Future<bool> isUserAdmin(String userId) async {
-    try {
-      final adminDoc = await _firestore
-          .collection(_adminsCollection)
-          .doc(_adminListDoc)
-          .get();
-
-      if (adminDoc.exists && adminDoc.data() != null) {
-        final adminIds = List<String>.from(adminDoc.data()!['adminIds'] ?? []);
-        return adminIds.contains(userId);
-      }
-      return false;
-    } catch (e) {
-      debugPrint('Error checking admin status: $e');
-      // If we can't access the admin document, check if this is the super admin
-      final currentUser = FirebaseAuthService().currentUser;
-      if (currentUser != null && currentUser.uid == userId) {
-        return currentUser.username.toLowerCase() == _superAdminUsername.toLowerCase();
-      }
-      return false;
-    }
+    final list = await _adminList();
+    if (list == null) return false;
+    final adminIds = List<String>.from(list['adminIds'] ?? const []);
+    return adminIds.contains(userId) || list['superAdminId'] == userId;
   }
 
   // Add user as admin (only super admin can do this)
@@ -156,7 +139,6 @@ class AdminService {
               'username': userData['username'] ?? 'Unknown',
               'displayName': userData['displayName'] ?? userData['username'] ?? 'Unknown',
               'profileImage': userData['profileImage'],
-              'email': userData['email'],
               'addedAt': userData['createdAt'],
             });
           }
@@ -365,62 +347,15 @@ class AdminService {
     }
   }
 
-  // Initialize admin system (call this once to set up the super admin)
+  /// The admin list is created once, by hand, in the Firebase console
+  /// (Firestore > admins > list, with `superAdminId` and `adminIds`).
+  /// The app no longer creates or resets it: doing that from the app let
+  /// anyone who took the right username become super admin.
   static Future<void> initializeSuperAdmin() async {
-    try {
-      // Find the super admin user by username
-      final usersQuery = await _firestore
-          .collection('users')
-          .where('username', isEqualTo: _superAdminUsername)
-          .limit(1)
-          .get();
-
-      if (usersQuery.docs.isEmpty) {
-        debugPrint('Super admin user $_superAdminUsername not found');
-        return;
-      }
-
-      final superAdminUserId = usersQuery.docs.first.id;
-
-      await _firestore
-          .collection(_adminsCollection)
-          .doc(_adminListDoc)
-          .set({
-        'adminIds': [superAdminUserId],
-        'superAdminId': superAdminUserId,
-        'superAdminUsername': _superAdminUsername,
-        'createdAt': DateTime.now().millisecondsSinceEpoch,
-        'updatedAt': DateTime.now().millisecondsSinceEpoch,
-      });
-
-      debugPrint('Super admin system initialized for user: $_superAdminUsername ($superAdminUserId)');
-    } catch (e) {
-      debugPrint('Error initializing super admin system: $e');
-    }
+    debugPrint('Admin list setup is done in the Firebase console, not from the app.');
   }
 
-  // Initialize super admin if current user is the super admin
   Future<void> initializeSuperAdminIfNeeded() async {
-    if (await isCurrentUserSuperAdmin()) {
-      try {
-        final currentUser = FirebaseAuthService().currentUser;
-        if (currentUser != null) {
-          // Clear any existing admin data and set this user as the sole super admin
-          await _firestore
-              .collection(_adminsCollection)
-              .doc(_adminListDoc)
-              .set({
-            'adminIds': [currentUser.uid], // Only this user as admin
-            'superAdminId': currentUser.uid,
-            'superAdminUsername': _superAdminUsername,
-            'createdAt': DateTime.now().millisecondsSinceEpoch,
-            'updatedAt': DateTime.now().millisecondsSinceEpoch,
-          });
-          debugPrint('Super admin system initialized for current user: ${currentUser.username} (${currentUser.uid})');
-        }
-      } catch (e) {
-        debugPrint('Error initializing super admin: $e');
-      }
-    }
+    debugPrint('Admin list setup is done in the Firebase console, not from the app.');
   }
 }

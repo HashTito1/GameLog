@@ -27,7 +27,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         backgroundColor: theme.colorScheme.surface,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: theme.colorScheme.onSurface),
+          icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -205,7 +205,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: context.colors.board,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(6),
         ),
         child: Icon(icon, color: context.colors.label, size: 20),
       ),
@@ -240,7 +240,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: theme.colorScheme.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Text('Coming Soon', style: TextStyle(color: theme.colorScheme.onSurface)),
         content: Text(
           'This feature is currently under development and will be available in a future update.',
@@ -262,7 +262,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: theme.colorScheme.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Text('Clear Notifications', style: TextStyle(color: theme.colorScheme.onSurface)),
         content: Text(
           'Are you sure you want to clear all notifications? This action cannot be undone.',

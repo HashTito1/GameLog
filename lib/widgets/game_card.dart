@@ -25,7 +25,7 @@ class GameCard extends StatelessWidget {
             children: [
               if (game.coverImage.isNotEmpty)
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(6),
                   child: CachedNetworkImage(
                     imageUrl: game.coverImage,
                     height: 120,

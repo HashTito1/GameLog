@@ -13,6 +13,11 @@ import 'game_detail_screen.dart';
 import 'user_profile_screen.dart';
 
 import 'package:gamelog/theme/gamelog_colors.dart';
+import '../widgets/tab_title_bar.dart';
+import '../widgets/cover_card.dart';
+import '../widgets/star_rating_widget.dart';
+import '../widgets/user_avatar.dart';
+import '../theme/gamelog_type.dart';
 class DiscoverScreen extends StatefulWidget {
   const DiscoverScreen({super.key});
 
@@ -324,60 +329,22 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
   Widget _buildHeader(ThemeData theme) {
     final hasActiveFilters = _selectedGenre != 'all' || _selectedPlatform != 'all' || _selectedRating != 'all';
-    
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), // Reduced padding
-      child: Row(
-        children: [
-          Text(
-            'Discover',
-            style: TextStyle(
-              fontSize: 18, // Reduced from 20
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.onSurface,
-            ),
-          ),
-          if (hasActiveFilters) ...[
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: context.colors.ledge,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                'Filtered',
-                style: TextStyle(
-                  fontSize: 10,
-                  color: context.colors.label,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-          const Spacer(),
-          IconButton(
-            onPressed: hasActiveFilters ? _clearFilters : null,
-            icon: Icon(
-              Icons.filter_list_off, 
-              color: hasActiveFilters ? context.colors.label : theme.colorScheme.onSurface.withValues(alpha: 0.5), 
-              size: 20
-            ), // Smaller icon
-            tooltip: hasActiveFilters ? 'Clear Filters' : 'No active filters',
-            padding: const EdgeInsets.all(8), // Reduced padding
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 32), // Smaller button
-          ),
-        ],
-      ),
+    return TabTitleBar(
+      title: 'Discover',
+      status: hasActiveFilters ? 'Filtered' : null,
+      actions: [
+        if (hasActiveFilters)
+          TitleBarAction(icon: Icons.filter_alt_off_outlined, tooltip: 'Clear filters', onPressed: _clearFilters),
+      ],
     );
   }
 
   Widget _buildFilterTabs(ThemeData theme) {
-    return Container(
-      height: 40, // Reduced from 50
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6), // Reduced margin
+    return SizedBox(
+      height: 52,
       child: ListView(
         scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(GameLogSpace.gutter, GameLogSpace.xs, GameLogSpace.gutter, GameLogSpace.s),
         children: _filterOptions.map((filter) => 
           _buildFilterChip(filter['label']!, filter['value']!, theme)
         ).toList(),
@@ -386,24 +353,22 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   }
 
   Widget _buildAdvancedFilters(ThemeData theme) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6), // Reduced margin
-      child: Column(
+    return SizedBox(
+      height: 48,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(GameLogSpace.gutter, 0, GameLogSpace.gutter, GameLogSpace.s),
         children: [
-          Row(
-            children: [
-              Expanded(child: _buildDropdownFilter('Genre', _selectedGenre, _genreOptions, (value) {
-                setState(() => _selectedGenre = value!);
-                _loadRecentReviews();
-              }, theme)),
-              const SizedBox(width: 6), // Reduced spacing
-              Expanded(child: _buildDropdownFilter('Platform', _selectedPlatform, _platformOptions, (value) {
-                setState(() => _selectedPlatform = value!);
-                _loadRecentReviews();
-              }, theme)),
-            ],
-          ),
-          const SizedBox(height: 6), // Reduced spacing
+          _buildDropdownFilter('Genre', _selectedGenre, _genreOptions, (value) {
+            setState(() => _selectedGenre = value!);
+            _loadRecentReviews();
+          }, theme),
+          const SizedBox(width: GameLogSpace.s),
+          _buildDropdownFilter('Platform', _selectedPlatform, _platformOptions, (value) {
+            setState(() => _selectedPlatform = value!);
+            _loadRecentReviews();
+          }, theme),
+          const SizedBox(width: GameLogSpace.s),
           _buildDropdownFilter('Rating', _selectedRating, _ratingOptions, (value) {
             setState(() => _selectedRating = value!);
             _loadRecentReviews();
@@ -413,31 +378,50 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     );
   }
 
+  /// A filter button: shows its name, or the chosen value when set, and opens
+  /// a sheet of options.
   Widget _buildDropdownFilter(String label, String selectedValue, List<Map<String, String>> options, ValueChanged<String?> onChanged, ThemeData theme) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3), // Reduced padding
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(6), // Smaller radius
-        border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
+    final c = context.colors;
+    final active = selectedValue != 'all';
+    final current = options.firstWhere((o) => o['value'] == selectedValue, orElse: () => options.first);
+    return OutlinedButton(
+      onPressed: () async {
+        final picked = await showModalBottomSheet<String>(
+          context: context,
+          builder: (context) => SafeArea(
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.only(bottom: GameLogSpace.l),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(GameLogSpace.gutter, 0, GameLogSpace.gutter, GameLogSpace.s),
+                  child: Text(label, style: Theme.of(context).textTheme.titleLarge),
+                ),
+                for (final o in options)
+                  ListTile(
+                    title: Text(o['label']!),
+                    trailing: o['value'] == selectedValue ? Icon(Icons.check, color: c.label) : null,
+                    onTap: () => Navigator.of(context).pop(o['value']),
+                  ),
+              ],
+            ),
+          ),
+        );
+        if (picked != null && picked != selectedValue) onChanged(picked);
+      },
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 40),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        backgroundColor: active ? c.ledge : Colors.transparent,
+        side: BorderSide(color: active ? c.label : c.ledge),
       ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: selectedValue,
-          onChanged: (value) {
-            if (value != null && value != selectedValue) {
-              onChanged(value);
-            }
-          },
-          dropdownColor: theme.colorScheme.surface,
-          style: TextStyle(color: theme.colorScheme.onSurface, fontSize: 12), // Smaller text
-          icon: Icon(Icons.arrow_drop_down, color: theme.colorScheme.onSurface, size: 18), // Smaller icon
-          isExpanded: true,
-          items: options.map((option) => DropdownMenuItem<String>(
-            value: option['value'],
-            child: Text(option['label']!, style: const TextStyle(fontSize: 12)), // Smaller text
-          )).toList(),
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(active ? current['label']! : label, style: const TextStyle(fontSize: GameLogType.meta, fontWeight: FontWeight.w600)),
+          const SizedBox(width: 4),
+          Icon(Icons.expand_more, size: 18, color: c.muted),
+        ],
       ),
     );
   }
@@ -465,8 +449,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           }
         },
         backgroundColor: theme.colorScheme.surface,
-        selectedColor: theme.colorScheme.primary,
-        side: BorderSide.none,
+        selectedColor: context.colors.ledge,
+        checkmarkColor: context.colors.label,
+        side: BorderSide(color: isSelected ? context.colors.label : context.colors.ledge),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       ),
     );
@@ -507,7 +492,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.fromLTRB(GameLogSpace.gutter, GameLogSpace.s, GameLogSpace.gutter, GameLogSpace.xxl),
       itemCount: _recentReviews.length,
       itemBuilder: (context, index) {
         final review = _recentReviews[index];
@@ -517,235 +502,109 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   }
 
   Widget _buildReviewItem(UserRating review) {
-    final theme = Theme.of(context);
-    
-    return GestureDetector(
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => GameDetailScreen(gameId: review.gameId),
-          ),
-        );
-      },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                GestureDetector(
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => UserProfileScreen(
-                          userId: review.userId,
-                        ),
-                      ),
-                    );
-                  },
-                  child: _buildUserAvatar(review),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        review.displayName ?? review.username,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: theme.colorScheme.onSurface,
-                        ),
-                      ),
-                      Text(
-                        _formatDate(review.updatedAt),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Row(
-                  children: List.generate(5, (index) {
-                    final starValue = index + 1;
-                    final isFullStar = review.rating >= starValue;
-                    final isHalfStar = review.rating >= starValue - 0.5 && review.rating < starValue;
-                    
-                    return Icon(
-                      isFullStar ? Icons.star : (isHalfStar ? Icons.star_half : Icons.star_border),
-                      size: 16,
-                      color: (isFullStar || isHalfStar) ? context.colors.label : theme.colorScheme.outline.withValues(alpha: 0.3),
-                    );
-                  }),
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  review.rating.toStringAsFixed(1),
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.onSurface,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            _buildGameInfo(review.gameId),
-            if (review.review != null && review.review!.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Text(
-                review.review!,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                  height: 1.4,
-                ),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-            // Like and comment buttons
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                // Like button
-                GestureDetector(
-                  onTap: () => _toggleRatingLike(review),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        _isRatingLiked(review) ? Icons.favorite : Icons.favorite_border,
-                        size: 16,
-                        color: _isRatingLiked(review) ? context.colors.error : theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        review.likeCount.toString(),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 20),
-                // Comment button
-                GestureDetector(
-                  onTap: () => _openRatingComments(review),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.comment_outlined,
-                        size: 16,
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        review.commentCount.toString(),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+    final c = context.colors;
+    final name = review.displayName?.isNotEmpty == true ? review.displayName! : review.username;
+    final liked = _isRatingLiked(review);
 
-  Widget _buildGameInfo(String gameId) {
-    final theme = Theme.of(context);
-    
     return FutureBuilder<Game?>(
-      future: IGDBService.instance.getGameDetails(gameId),
+      future: IGDBService.instance.getGameDetails(review.gameId),
       builder: (context, snapshot) {
         final game = snapshot.data;
-        
-        return Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: game?.coverImage != null && game!.coverImage.isNotEmpty
-                  ? CachedNetworkImage(
-                      imageUrl: game.coverImage,
-                      width: 40,
-                      height: 40,
-                      fit: BoxFit.cover,
-                      placeholder: (context, url) => Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.outline.withValues(alpha: 0.3),
-                          borderRadius: BorderRadius.circular(6),
+        return Padding(
+          padding: const EdgeInsets.only(bottom: GameLogSpace.m),
+          child: Material(
+            color: c.board,
+            borderRadius: BorderRadius.circular(GameLogRadius.medium),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => GameDetailScreen(gameId: review.gameId, initialGame: game)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(GameLogSpace.m, GameLogSpace.m, GameLogSpace.m, GameLogSpace.xs),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        GameCover(url: game?.coverImage ?? '', width: 60, height: 80),
+                        const SizedBox(width: GameLogSpace.m),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                game?.title ?? ' ',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: GameLogType.titleStyle(c.label).copyWith(fontSize: 19),
+                              ),
+                              const SizedBox(height: GameLogSpace.xs),
+                              Row(
+                                children: [
+                                  StarRatingWidget(rating: review.rating, size: 15),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    review.rating.toStringAsFixed(1),
+                                    style: TextStyle(fontWeight: FontWeight.w700, color: c.label, fontSize: GameLogType.meta),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: GameLogSpace.s),
+                              InkWell(
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute(builder: (_) => UserProfileScreen(userId: review.userId)),
+                                ),
+                                child: Row(
+                                  children: [
+                                    UserAvatar(name: name, imageUrl: review.profileImage, size: 22),
+                                    const SizedBox(width: 6),
+                                    Flexible(
+                                      child: Text(
+                                        name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(fontSize: GameLogType.meta, fontWeight: FontWeight.w600, color: c.label),
+                                      ),
+                                    ),
+                                    Text('  ${_formatDate(review.updatedAt)}', style: TextStyle(fontSize: GameLogType.label + 1, color: c.muted)),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        child: Icon(Icons.games, color: theme.colorScheme.onSurface.withValues(alpha: 0.6), size: 20),
+                      ],
+                    ),
+                    if (review.review?.trim().isNotEmpty == true) ...[
+                      const SizedBox(height: GameLogSpace.m),
+                      Text(
+                        review.review!.trim(),
+                        maxLines: 4,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: GameLogType.body, color: c.label.withValues(alpha: 0.88), height: 1.45),
                       ),
-                      errorWidget: (context, url, error) => Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.outline.withValues(alpha: 0.3),
-                          borderRadius: BorderRadius.circular(6),
+                    ],
+                    Row(
+                      children: [
+                        TextButton.icon(
+                          onPressed: () => _toggleRatingLike(review),
+                          icon: Icon(liked ? Icons.favorite : Icons.favorite_border, size: 18, color: liked ? c.dropped : c.muted),
+                          label: Text('${review.likeCount}', style: TextStyle(color: c.muted)),
                         ),
-                        child: Icon(Icons.games, color: theme.colorScheme.onSurface.withValues(alpha: 0.6), size: 20),
-                      ),
-                    )
-                  : Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.outline.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Icon(Icons.games, color: theme.colorScheme.onSurface.withValues(alpha: 0.6), size: 20),
+                        TextButton.icon(
+                          onPressed: () => _openRatingComments(review),
+                          icon: Icon(Icons.chat_bubble_outline, size: 18, color: c.muted),
+                          label: Text('${review.commentCount}', style: TextStyle(color: c.muted)),
+                        ),
+                      ],
                     ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    game?.title ?? 'Loading...',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: theme.colorScheme.onSurface,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    game?.developer ?? 'Loading...',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ],
+          ),
         );
       },
     );
@@ -798,7 +657,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                     foregroundColor: context.colors.onSave,
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(6),
                     ),
                   ),
                 ),
@@ -821,7 +680,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                     side: BorderSide(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(6),
                     ),
                   ),
                 ),
@@ -847,66 +706,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       return '${difference.inMinutes} minutes ago';
     } else {
       return 'Just now';
-    }
-  }
-
-  Widget _buildUserAvatar(UserRating review) {
-    final theme = Theme.of(context);
-    final displayName = review.displayName ?? review.username;
-    
-    if (review.profileImage != null && review.profileImage!.isNotEmpty) {
-      return CircleAvatar(
-        radius: 16,
-        backgroundColor: theme.colorScheme.primary,
-        child: ClipOval(
-          child: CachedNetworkImage(
-            imageUrl: review.profileImage!,
-            width: 32,
-            height: 32,
-            fit: BoxFit.cover,
-            placeholder: (context, url) => Container(
-              width: 32,
-              height: 32,
-              color: theme.colorScheme.primary,
-              child: Text(
-                displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: context.colors.onSave,
-                ),
-              ),
-            ),
-            errorWidget: (context, url, error) => Container(
-              width: 32,
-              height: 32,
-              color: theme.colorScheme.primary,
-              child: Text(
-                displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: context.colors.onSave,
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    } else {
-      // Fallback to initial avatar
-      return CircleAvatar(
-        radius: 16,
-        backgroundColor: theme.colorScheme.primary,
-        child: Text(
-          displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            color: context.colors.onSave,
-          ),
-        ),
-      );
     }
   }
 
@@ -1119,7 +918,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         foregroundColor: Theme.of(context).colorScheme.onPrimary,
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(6),
                         ),
                       ),
                     ),
@@ -1583,7 +1382,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                       ? (comment.authorDisplayName ?? comment.authorUsername)[0].toUpperCase() 
                       : '?',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: FontWeight.bold,
                     color: context.colors.onSave,
                   ),
@@ -1610,7 +1409,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: context.colors.ledge,
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(6),
                               border: Border.all(
                                 color: context.colors.label.withValues(alpha: 0.5),
                                 width: 1,
@@ -1619,7 +1418,7 @@ class _CommentsScreenStatefulState extends State<_CommentsScreenStateful> {
                             child: Text(
                               'REVIEWER',
                               style: TextStyle(
-                                fontSize: 10,
+                                fontSize: 11,
                                 fontWeight: FontWeight.bold,
                                 color: context.colors.label,
                                 letterSpacing: 0.5,
