@@ -268,7 +268,12 @@ class UserDataService {
           .collection('library')
           .doc(gameId);
       
+      // userId/gameId are required: the security rules check them, and a new
+      // entry without them was refused, failing the whole rating save.
       batch.set(libraryRef, {
+        'id': '${userId}_$gameId',
+        'userId': userId,
+        'gameId': gameId,
         'userRating': rating,
         'userReview': review,
         'dateUpdated': FieldValue.serverTimestamp(),
@@ -282,6 +287,9 @@ class UserDataService {
           .doc('${userId}_$gameId');
       
       batch.set(globalLibraryRef, {
+        'id': '${userId}_$gameId',
+        'userId': userId,
+        'gameId': gameId,
         'userRating': rating,
         'userReview': review,
         'dateUpdated': FieldValue.serverTimestamp(),

@@ -177,3 +177,20 @@ test("query: legacy library entries are only yours", async () => {
   await assertSucceeds(getDocs(query(collection(as(alice), "user_library"), where("userId", "==", alice))));
   await assertFails(getDocs(collection(as(alice), "user_library")));
 });
+
+// --------------------------------------------- the rating save, as the app does it
+test("saving a rating on a game not yet on your shelf succeeds", async () => {
+  const db = as(bob);
+  const { writeBatch, serverTimestamp } = await import("firebase/firestore");
+  const batch = writeBatch(db);
+  const rating = { id: `${bob}_99`, userId: bob, gameId: "99", rating: 3.5, createdAt: serverTimestamp() };
+  batch.set(doc(db, "users", bob, "ratings", "99"), rating, { merge: true });
+  batch.set(doc(db, "user_ratings", `${bob}_99`), rating, { merge: true });
+  batch.set(doc(db, "users", bob, "library", "99"), { id: `${bob}_99`, userId: bob, gameId: "99", userRating: 3.5 }, { merge: true });
+  batch.set(doc(db, "user_library", `${bob}_99`), { id: `${bob}_99`, userId: bob, gameId: "99", userRating: 3.5 }, { merge: true });
+  await assertSucceeds(batch.commit());
+  await assertSucceeds(setDoc(doc(db, "game_ratings", `${bob}_99`), rating, { merge: true }));
+});
+test("the old library write without userId was refused (the bug)", async () => {
+  await assertFails(setDoc(doc(as(bob), "user_library", `${bob}_98`), { userRating: 3.5 }, { merge: true }));
+});
