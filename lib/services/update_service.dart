@@ -68,6 +68,8 @@ class UpdateService {
 
   /// Automatically check for updates and show dialog if needed
   Future<void> checkForUpdatesAndShowDialog(BuildContext context, {bool forceCheck = false}) async {
+    // Updates are Android APKs; the web version is always current.
+    if (kIsWeb) return;
     try {
       // Check if we should skip this check
       if (!forceCheck && !await _shouldCheckForUpdates()) {
@@ -130,101 +132,97 @@ class UpdateService {
     }
   }
 
-  /// Show the update dialog
+  /// Show the update dialog. The content scrolls, so on short screens the
+  /// buttons never overlap the text.
   Future<void> showUpdateDialogIfAvailable(BuildContext context, UpdateInfo updateInfo) async {
     return showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
         final theme = Theme.of(context);
-        
-        return AlertDialog(
-          backgroundColor: theme.colorScheme.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: theme.colorScheme.primary,
-                ),
-                child: const Icon(Icons.system_update, color: Colors.white, size: 24),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(child: Text('Update Available!')),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  color: theme.colorScheme.primary,
-                ),
-                child: Text(
-                  'Version ${updateInfo.version}',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text('Build: ${updateInfo.buildNumber}'),
-              Text('Released: ${_formatDate(updateInfo.releaseDate)}'),
-              if (updateInfo.releaseNotes.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                const Text('What\'s New:', style: TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    color: theme.colorScheme.surface,
-                    border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
+        final cs = theme.colorScheme;
+        final notes = _formatReleaseNotes(updateInfo.releaseNotes);
+
+        return Dialog(
+          insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.system_update, color: cs.onSurface, size: 26),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text('Update available', style: theme.textTheme.titleLarge)),
+                    ],
                   ),
-                  child: Text(
-                    _formatReleaseNotes(updateInfo.releaseNotes),
-                    maxLines: 6,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Version ${updateInfo.version}, released ${_formatDate(updateInfo.releaseDate)}',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  if (notes.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    Text("What's new", style: theme.textTheme.titleSmall),
+                    const SizedBox(height: 8),
+                    // Long release notes scroll inside this box.
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: cs.surfaceContainerLowest,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: SingleChildScrollView(
+                          child: Text(notes, style: TextStyle(fontSize: 14, height: 1.45, color: cs.onSurface)),
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    height: 52,
+                    child: ElevatedButton.icon(
+                      onPressed: () async {
+                        Navigator.of(context).pop();
+                        if (updateInfo.downloadUrl.isNotEmpty) {
+                          await _showDownloadDialog(context, updateInfo);
+                        } else {
+                          await openReleasesPage();
+                        }
+                      },
+                      icon: const Icon(Icons.download, size: 20),
+                      label: Text(updateInfo.downloadUrl.isEmpty ? 'View on GitHub' : 'Download update'),
                     ),
                   ),
-                ),
-              ],
-            ],
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextButton(
+                          onPressed: () async {
+                            await skipVersion(updateInfo.version);
+                            if (context.mounted) Navigator.of(context).pop();
+                          },
+                          child: const Text('Skip this version'),
+                        ),
+                      ),
+                      Expanded(
+                        child: TextButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: const Text('Later'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () async {
-                await skipVersion(updateInfo.version);
-                if (context.mounted) Navigator.of(context).pop();
-              },
-              child: const Text('Skip This Version'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Later'),
-            ),
-            ElevatedButton.icon(
-              onPressed: () async {
-                Navigator.of(context).pop();
-                
-                if (updateInfo.downloadUrl.isNotEmpty) {
-                  // Show instant download dialog with progress
-                  await _showDownloadDialog(context, updateInfo);
-                } else {
-                  await openReleasesPage();
-                }
-              },
-              icon: const Icon(Icons.download, size: 18),
-              label: Text(updateInfo.downloadUrl.isEmpty ? 'View on GitHub' : 'Download Now'),
-            ),
-          ],
         );
       },
     );

@@ -11,6 +11,12 @@ import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Release builds stay quiet: debug logs can include user IDs and are of
+  // no use to players.
+  if (kReleaseMode) {
+    debugPrint = (String? message, {int? wrapWidth}) {};
+  }
   
   // Initialize Firebase first (with error handling for duplicate initialization)
   try {
@@ -62,6 +68,19 @@ class AuthWrapper extends StatefulWidget {
 class _AuthWrapperState extends State<AuthWrapper> {
   bool _isFirstTime = true;
   bool _isCheckingFirstTime = true;
+  bool? _wasLoggedIn;
+
+  /// When someone logs in or out, screens pushed on top (a login or sign-up
+  /// screen, Settings) would otherwise stay over the new home, which looked
+  /// like being stuck. Clear them so the right screen shows.
+  void _onLoginChanged(bool loggedIn) {
+    final changed = _wasLoggedIn != null && _wasLoggedIn != loggedIn;
+    _wasLoggedIn = loggedIn;
+    if (!changed) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+    });
+  }
 
   @override
   void initState() {
@@ -118,6 +137,8 @@ class _AuthWrapperState extends State<AuthWrapper> {
           );
         }
         
+        _onLoginChanged(authService.isLoggedIn);
+
         if (authService.isLoggedIn) {
           return const MainScreen();
         }

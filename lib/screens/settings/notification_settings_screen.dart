@@ -27,6 +27,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         backgroundColor: theme.colorScheme.surface,
         elevation: 0,
         leading: IconButton(
+          tooltip: 'Back',
           icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -279,7 +280,6 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: const Text('All notifications cleared'),
-                  backgroundColor: theme.colorScheme.primary,
                 ),
               );
             },

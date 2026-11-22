@@ -175,7 +175,6 @@ class _AgeVerificationDialogState extends State<AgeVerificationDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Adult content enabled. You can disable this in Settings.'),
-            backgroundColor: context.colors.warning,
           ),
         );
       }
@@ -184,8 +183,7 @@ class _AgeVerificationDialogState extends State<AgeVerificationDialog> {
         setState(() => _isVerifying = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: $e'),
-            backgroundColor: context.colors.error,
+            content: Text("Something went wrong. Try again."),
           ),
         );
       }

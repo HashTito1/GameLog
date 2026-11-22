@@ -108,7 +108,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
       if (mounted) {
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading library: $e')),
+          SnackBar(content: Text("Couldn't load library. Try again.")),
         );
       }
     }
@@ -390,7 +390,6 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text('Please enter a playlist name'),
-                      backgroundColor: context.colors.error,
                     ),
                   );
                   return;
@@ -410,7 +409,6 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text('Playlist "${nameController.text.trim()}" created!'),
-                        backgroundColor: context.colors.finished,
                       ),
                     );
                     // Refresh the playlists tab
@@ -421,8 +419,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                     setDialogState(() => isCreating = false);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('Failed to create playlist: $e'),
-                        backgroundColor: context.colors.error,
+                        content: Text("Couldn't create playlist. Try again."),
                       ),
                     );
                   }
@@ -789,7 +786,6 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text('Please enter a playlist name'),
-                      backgroundColor: context.colors.error,
                     ),
                   );
                   return;
@@ -809,7 +805,6 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text('Playlist updated!'),
-                        backgroundColor: context.colors.finished,
                       ),
                     );
                     setState(() {});
@@ -819,8 +814,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                     setDialogState(() => isUpdating = false);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('Failed to update playlist: $e'),
-                        backgroundColor: context.colors.error,
+                        content: Text("Couldn't update playlist. Try again."),
                       ),
                     );
                   }
@@ -876,7 +870,6 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text('Playlist "${playlist['name']}" deleted'),
-                      backgroundColor: context.colors.warning,
                     ),
                   );
                   setState(() {});
@@ -885,8 +878,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Failed to delete playlist: $e'),
-                      backgroundColor: context.colors.error,
+                      content: Text("Couldn't delete playlist. Try again."),
                     ),
                   );
                 }
@@ -1268,15 +1260,13 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                                               ScaffoldMessenger.of(context).showSnackBar(
                                                 SnackBar(
                                                   content: Text('${game.title} added to playlist'),
-                                                  backgroundColor: context.colors.finished,
                                                 ),
                                               );
                                             }
                                           } catch (e) {
                                             ScaffoldMessenger.of(context).showSnackBar(
                                               SnackBar(
-                                                content: Text('Failed to add game: $e'),
-                                                backgroundColor: context.colors.error,
+                                                content: Text("Couldn't add game. Try again."),
                                               ),
                                             );
                                           }
@@ -1349,15 +1339,13 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                   ? 'Playlist is now public' 
                   : 'Playlist is now private',
             ),
-            backgroundColor: context.colors.finished,
           ),
         );
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to update playlist privacy: $e'),
-          backgroundColor: context.colors.error,
+          content: Text("Couldn't update playlist privacy. Try again."),
         ),
       );
     }
@@ -1620,6 +1608,7 @@ class _CategoryGamesScreen extends StatelessWidget {
         backgroundColor: theme.colorScheme.surface,
         elevation: 0,
         leading: IconButton(
+          tooltip: 'Back',
           icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
           onPressed: () => Navigator.of(context).pop(),
         ),

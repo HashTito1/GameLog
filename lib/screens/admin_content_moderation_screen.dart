@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import '../services/admin_service.dart';
-import '../services/firebase_auth_service.dart';
 
 import 'package:gamelog/theme/gamelog_colors.dart';
 class AdminContentModerationScreen extends StatefulWidget {
@@ -55,6 +53,7 @@ class _AdminContentModerationScreenState extends State<AdminContentModerationScr
         elevation: 0,
         actions: [
           IconButton(
+            tooltip: 'Refresh',
             onPressed: _loadContent,
             icon: Icon(Icons.refresh, color: theme.colorScheme.onSurface),
           ),

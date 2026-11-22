@@ -119,8 +119,7 @@ class _ForumScreenState extends State<ForumScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to toggle like: $e'),
-            backgroundColor: Theme.of(context).colorScheme.error,
+            content: Text("Couldn't update the like. Try again."),
           ),
         );
       }
@@ -160,8 +159,7 @@ class _ForumScreenState extends State<ForumScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed to delete post: $e'),
-              backgroundColor: Theme.of(context).colorScheme.error,
+              content: Text("Couldn't delete post. Try again."),
             ),
           );
         }
@@ -183,7 +181,6 @@ class _ForumScreenState extends State<ForumScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to ${post.isPinned ? 'unpin' : 'pin'} post: $e'),
-            backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
       }
@@ -204,7 +201,6 @@ class _ForumScreenState extends State<ForumScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to ${post.isLocked ? 'unlock' : 'lock'} post: $e'),
-            backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
       }
@@ -234,6 +230,7 @@ class _ForumScreenState extends State<ForumScreen> {
         elevation: 0,
         actions: [
           IconButton(
+            tooltip: 'Refresh',
             onPressed: _loadPosts,
             icon: Icon(Icons.refresh, color: theme.colorScheme.onSurface),
           ),
@@ -288,6 +285,7 @@ class _ForumScreenState extends State<ForumScreen> {
           prefixIcon: Icon(Icons.search, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
           suffixIcon: _searchQuery.isNotEmpty
               ? IconButton(
+                  tooltip: 'Clear',
                   onPressed: () {
                     _searchController.clear();
                     _onSearchChanged('');
@@ -518,6 +516,7 @@ class _ForumScreenState extends State<ForumScreen> {
                 Row(
                   children: [
                     IconButton(
+                      tooltip: 'Like',
                       onPressed: currentUser != null ? () => _toggleLike(post) : null,
                       icon: Icon(
                         isLiked ? Icons.favorite : Icons.favorite_border,

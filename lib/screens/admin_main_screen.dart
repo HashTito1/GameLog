@@ -3,7 +3,6 @@ import 'dart:async';
 import '../services/admin_service.dart';
 import '../services/firebase_auth_service.dart';
 import 'admin_user_management_screen.dart';
-import 'admin_forum_moderation_screen.dart';
 import 'admin_content_moderation_screen.dart';
 
 import 'package:gamelog/theme/gamelog_colors.dart';

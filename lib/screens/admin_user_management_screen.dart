@@ -72,7 +72,6 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('User "$username" not found'),
-              backgroundColor: context.colors.error,
             ),
           );
         }
@@ -86,7 +85,6 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('$username is already an admin'),
-              backgroundColor: context.colors.warning,
             ),
           );
         }
@@ -133,7 +131,6 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('$username added as admin successfully'),
-              backgroundColor: context.colors.finished,
             ),
           );
         }
@@ -142,8 +139,7 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to add admin: $e'),
-            backgroundColor: context.colors.error,
+            content: Text("Couldn't add admin. Try again."),
           ),
         );
       }
@@ -179,7 +175,6 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('${admin['displayName']} removed from admin privileges'),
-              backgroundColor: context.colors.warning,
             ),
           );
         }
@@ -187,8 +182,7 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed to remove admin: $e'),
-              backgroundColor: context.colors.error,
+              content: Text("Couldn't remove admin. Try again."),
             ),
           );
         }
@@ -214,6 +208,7 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
         elevation: 0,
         actions: [
           IconButton(
+            tooltip: 'Refresh',
             onPressed: _checkAccessAndLoadData,
             icon: Icon(Icons.refresh, color: theme.colorScheme.onSurface),
           ),

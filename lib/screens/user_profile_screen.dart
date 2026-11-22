@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../theme/gamelog_type.dart';
 import '../widgets/cover_card.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -29,6 +31,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   List<Map<String, dynamic>> _userPlaylists = [];
   int _userRatingsCount = 0;
   double _userAverageRating = 0.0;
+  int _userReviewsCount = 0;
   bool _isCurrentUser = false;
   FriendshipStatus _friendshipStatus = FriendshipStatus.none;
   bool _isLoadingAction = false;
@@ -182,23 +185,35 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   Future<void> _loadUserRatingStats(String userId) async {
     try {
-      // Use the same stats loading logic as library screen
-      final stats = await LibraryService.instance.getUserLibraryStats(userId);
-      
+      if (_isCurrentUser) {
+        // Your own library is readable to you.
+        final stats = await LibraryService.instance.getUserLibraryStats(userId);
+        if (!mounted) return;
+        setState(() {
+          if (_userData != null) _userData!['gamesPlayed'] = stats['totalGames'] ?? 0;
+          _userRatingsCount = stats['ratedGames'] ?? 0;
+          _userAverageRating = (stats['averageRating'] ?? 0.0).toDouble();
+        });
+        return;
+      }
+      // Other people's libraries are private; their ratings are public.
+      final snap = await FirebaseFirestore.instance.collection('users').doc(userId).collection('ratings').get();
+      final values = snap.docs.map((d) => (d.data()['rating'] ?? 0).toDouble()).where((r) => r > 0).toList();
+      final reviews = snap.docs.where((d) => (d.data()['review'] ?? '').toString().trim().isNotEmpty).length;
+      if (!mounted) return;
       setState(() {
-        // Update the user data with stats from library service
-        if (_userData != null) {
-          _userData!['gamesPlayed'] = stats['totalGames'] ?? 0;
-        }
-        _userRatingsCount = stats['ratedGames'] ?? 0;
-        _userAverageRating = (stats['averageRating'] ?? 0.0).toDouble();
+        _userRatingsCount = values.length;
+        _userReviewsCount = reviews;
+        _userAverageRating = values.isEmpty ? 0 : values.reduce((x, y) => x + y) / values.length;
       });
     } catch (e) {
       debugPrint('Error loading user rating stats: $e');
-      setState(() {
-        _userRatingsCount = 0;
-        _userAverageRating = 0.0;
-      });
+      if (mounted) {
+        setState(() {
+          _userRatingsCount = 0;
+          _userAverageRating = 0.0;
+        });
+      }
     }
   }
 
@@ -308,14 +323,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 ? 'Playlist is now public' 
                 : 'Playlist is now private',
           ),
-          backgroundColor: context.colors.save,
         ),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to update playlist privacy: $e'),
-          backgroundColor: context.colors.error,
+          content: Text("Couldn't update playlist privacy. Try again."),
         ),
       );
     }
@@ -382,6 +395,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       ),
                     ),
                     IconButton(
+                      tooltip: 'Close',
                       onPressed: () => Navigator.of(context).pop(),
                       icon: Icon(Icons.close, color: context.colors.muted),
                     ),
@@ -560,6 +574,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             style: TextStyle(color: theme.colorScheme.onSurface),
           ),
           leading: IconButton(
+            tooltip: 'Back',
             icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
             onPressed: () => Navigator.of(context).pop(),
           ),
@@ -579,6 +594,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             style: TextStyle(color: theme.colorScheme.onSurface),
           ),
           leading: IconButton(
+            tooltip: 'Back',
             icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
             onPressed: () => Navigator.of(context).pop(),
           ),
@@ -731,33 +747,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   // Name and username
                   Text(
                     displayName,
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: context.colors.label,
-                      shadows: [
-                        Shadow(
-                          color: context.colors.ledge,
-                          offset: Offset(0, 2),
-                          blurRadius: 4,
-                        ),
-                      ],
-                    ),
+                    style: GameLogType.displayStyle(context.colors.label).copyWith(fontSize: 30),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '@$username',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: context.colors.muted,
-                      shadows: [
-                        Shadow(
-                          color: context.colors.ledge,
-                          offset: Offset(0, 1),
-                          blurRadius: 2,
-                        ),
-                      ],
-                    ),
+                    style: TextStyle(fontSize: GameLogType.meta, color: context.colors.label.withValues(alpha: 0.75)),
                   ),
                 ],
               ),
@@ -766,6 +761,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         ),
       ),
       leading: IconButton(
+        tooltip: 'Back',
         icon: Icon(Icons.arrow_back, color: context.colors.label),
         onPressed: () => Navigator.of(context).pop(),
       ),
@@ -798,75 +794,57 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   Widget _buildStatsSection(int gamesPlayed, int reviewsWritten, double averageRating) {
-    final theme = Theme.of(context);
-    
+    final c = context.colors;
+    final avg = averageRating > 0 ? averageRating.toStringAsFixed(1) : '–';
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _buildStatItem('$gamesPlayed', 'Games', Icons.sports_esports),
-          _buildStatDivider(),
-          _buildStatItem('$reviewsWritten', 'Rated', Icons.star),
-          _buildStatDivider(),
-          _buildStatItem(averageRating.toStringAsFixed(1), 'Avg Rating', Icons.trending_up),
-        ],
+      margin: const EdgeInsets.symmetric(horizontal: GameLogSpace.gutter),
+      padding: const EdgeInsets.symmetric(vertical: GameLogSpace.m),
+      decoration: BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: c.ledge))),
+      child: IntrinsicHeight(
+        child: Row(
+          children: [
+            if (_isCurrentUser) ...[
+              _buildStatItem('$gamesPlayed', 'Games', Icons.sports_esports),
+              _buildStatDivider(),
+            ],
+            _buildStatItem('$reviewsWritten', 'Rated', Icons.star),
+            _buildStatDivider(),
+            if (!_isCurrentUser) ...[
+              _buildStatItem('$_userReviewsCount', 'Reviews', Icons.rate_review_outlined),
+              _buildStatDivider(),
+            ],
+            _buildStatItem(avg, 'Average', Icons.star_rounded),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildStatItem(String value, String label, IconData icon) {
-    
-    return Column(
-      children: [
-        Icon(
-          icon,
-          color: context.colors.label,
-          size: 20,
+    final c = context.colors;
+    final star = icon == Icons.star_rounded && value != '–';
+    return Expanded(
+      child: Semantics(
+        label: '$label: $value',
+        excludeSemantics: true,
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (star) ...[Icon(Icons.star_rounded, size: 18, color: c.save), const SizedBox(width: 2)],
+                Text(value, style: GameLogType.displayStyle(c.label).copyWith(fontSize: 24)),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: GameLogType.label, color: c.muted)),
+          ],
         ),
-        const SizedBox(height: 6),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: context.colors.label,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            color: context.colors.muted,
-          ),
-        ),
-      ],
+      ),
     );
   }
 
-  Widget _buildStatDivider() {
-    final theme = Theme.of(context);
-    
-    return Container(
-      height: 32,
-      width: 1,
-      color: theme.colorScheme.outline.withValues(alpha: 0.3),
-    );
-  }
+  Widget _buildStatDivider() => VerticalDivider(color: context.colors.ledge, width: 1);
 
   Widget _buildFavoriteGameSection() {
     final theme = Theme.of(context);
@@ -1312,7 +1290,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Friend request sent!'),
-              backgroundColor: context.colors.finished,
             ),
           );
         }
@@ -1321,8 +1298,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to send friend request: $e'),
-            backgroundColor: context.colors.error,
+            content: Text("Couldn't send friend request. Try again."),
           ),
         );
       }
@@ -1345,7 +1321,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Friend request accepted!'),
-              backgroundColor: context.colors.finished,
             ),
           );
         }
@@ -1354,8 +1329,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to accept friend request: $e'),
-            backgroundColor: context.colors.error,
+            content: Text("Couldn't accept friend request. Try again."),
           ),
         );
       }
@@ -1378,7 +1352,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Friend request declined'),
-              backgroundColor: context.colors.warning,
             ),
           );
         }
@@ -1387,8 +1360,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to decline friend request: $e'),
-            backgroundColor: context.colors.error,
+            content: Text("Couldn't decline friend request. Try again."),
           ),
         );
       }
@@ -1411,7 +1383,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Friend removed'),
-              backgroundColor: context.colors.error,
             ),
           );
         }
@@ -1420,8 +1391,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to remove friend: $e'),
-            backgroundColor: context.colors.error,
+            content: Text("Couldn't remove friend. Try again."),
           ),
         );
       }
@@ -1432,44 +1402,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   Widget _buildFriendsSection(int followers, int following) {
     final theme = Theme.of(context);
-    
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.symmetric(horizontal: GameLogSpace.gutter),
+      padding: const EdgeInsets.all(GameLogSpace.l),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.3)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: context.colors.board,
+        borderRadius: BorderRadius.circular(GameLogRadius.medium),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(
-                Icons.people,
-                color: context.colors.label,
-                size: 20,
-              ),
-              SizedBox(width: 8),
-              Text(
-                'Social',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: context.colors.label,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
@@ -1518,24 +1460,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   Widget _buildSocialStat(String label, int count) {
+    final c = context.colors;
     return Column(
       children: [
-        Text(
-          count.toString(),
-          style: TextStyle(
-            fontSize: 18, // Reduced from 20
-            fontWeight: FontWeight.bold,
-            color: context.colors.label,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            color: context.colors.muted,
-          ),
-        ),
+        Text('$count', style: GameLogType.displayStyle(c.label).copyWith(fontSize: 22)),
+        Text(label, style: TextStyle(fontSize: GameLogType.label + 1, color: c.muted)),
       ],
     );
   }
@@ -1553,7 +1482,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Unfollowed successfully'),
-              backgroundColor: context.colors.warning,
             ),
           );
         }
@@ -1566,7 +1494,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Following successfully'),
-              backgroundColor: context.colors.finished,
             ),
           );
         }
@@ -1583,7 +1510,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to ${_isFollowing ? 'unfollow' : 'follow'}: $e'),
-            backgroundColor: context.colors.error,
           ),
         );
       }

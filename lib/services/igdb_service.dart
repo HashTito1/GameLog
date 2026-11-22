@@ -173,7 +173,7 @@ class IGDBService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error searching games: $e');
+        debugPrint('Error searching games: $e');
       }
       rethrow;
     }
@@ -330,7 +330,7 @@ class IGDBService {
       final games = await _getPopularRecent(limit: limit, page: page, includeAdultContent: includeAdultContent);
       if (games.isNotEmpty) return games;
     } catch (e) {
-      if (kDebugMode) print('Popular query failed, using the older query: $e');
+      if (kDebugMode) debugPrint('Popular query failed, using the older query: $e');
     }
     if (!isConfigured) {
       throw Exception('IGDB API credentials not configured. Please set your Twitch Client ID and Access Token.');
@@ -392,7 +392,7 @@ class IGDBService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error fetching popular games: $e');
+        debugPrint('Error fetching popular games: $e');
       }
       rethrow;
     }
@@ -404,7 +404,7 @@ class IGDBService {
       final games = await _getTrendingNow(limit: limit, page: page, includeAdultContent: includeAdultContent);
       if (games.isNotEmpty) return games;
     } catch (e) {
-      if (kDebugMode) print('Trending query failed, using the older query: $e');
+      if (kDebugMode) debugPrint('Trending query failed, using the older query: $e');
     }
     if (!isConfigured) {
       throw Exception('IGDB API credentials not configured. Please set your Twitch Client ID and Access Token.');
@@ -440,8 +440,8 @@ class IGDBService {
       ''';
 
       if (kDebugMode) {
-        print('🔍 IGDB Trending Query: $igdbQuery');
-        print('📅 Date range: ${DateTime.fromMillisecondsSinceEpoch(timestampTwoYearsAgo * 1000)} to ${DateTime.fromMillisecondsSinceEpoch(timestampNow * 1000)}');
+        debugPrint('🔍 IGDB Trending Query: $igdbQuery');
+        debugPrint('📅 Date range: ${DateTime.fromMillisecondsSinceEpoch(timestampTwoYearsAgo * 1000)} to ${DateTime.fromMillisecondsSinceEpoch(timestampNow * 1000)}');
       }
 
       final response = await http.post(
@@ -572,7 +572,7 @@ class IGDBService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error fetching game details: $e');
+        debugPrint('Error fetching game details: $e');
       }
       rethrow;
     }
@@ -610,7 +610,7 @@ class IGDBService {
       ''';
 
       if (kDebugMode) {
-        print('🔍 IGDB Genre Query for "$genre": $igdbQuery');
+        debugPrint('🔍 IGDB Genre Query for "$genre": $igdbQuery');
       }
 
       final response = await http.post(
@@ -927,7 +927,7 @@ class IGDBService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error getting genres: $e');
+        debugPrint('Error getting genres: $e');
       }
       rethrow;
     }
@@ -975,7 +975,7 @@ class IGDBService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error getting platforms: $e');
+        debugPrint('Error getting platforms: $e');
       }
       rethrow;
     }
@@ -1197,7 +1197,7 @@ class IGDBService {
       return games.isNotEmpty;
     } catch (e) {
       if (kDebugMode) {
-        print('Error checking API availability: $e');
+        debugPrint('Error checking API availability: $e');
       }
       return false;
     }
@@ -1352,7 +1352,7 @@ class IGDBService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error in advanced search: $e');
+        debugPrint('Error in advanced search: $e');
       }
       rethrow;
     }
@@ -1458,7 +1458,7 @@ class IGDBService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error fetching GOTY candidates: $e');
+        debugPrint('Error fetching GOTY candidates: $e');
       }
       // Fallback to highly rated games
       return await getHighlyRatedGames(limit: limit, includeAdultContent: includeAdultContent);
@@ -1525,7 +1525,7 @@ class IGDBService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error fetching GOTY editions: $e');
+        debugPrint('Error fetching GOTY editions: $e');
       }
       return [];
     }

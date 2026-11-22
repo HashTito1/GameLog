@@ -1,437 +1,137 @@
-import 'package:flutter/material.dart';
 import 'dart:async';
+import 'package:flutter/material.dart';
 import '../../services/firebase_auth_service.dart';
-import '../main_screen.dart';
+import '../../theme/gamelog_colors.dart';
+import '../../theme/gamelog_type.dart';
+import 'auth_widgets.dart';
 
-import 'package:gamelog/theme/gamelog_colors.dart';
+/// After sign-up: asks people to confirm their email. Checks every few
+/// seconds; once confirmed, the app's login handling takes them to Home.
 class FirebaseVerificationScreen extends StatefulWidget {
   final String email;
-  
-  const FirebaseVerificationScreen({
-    super.key,
-    required this.email,
-  });
+
+  const FirebaseVerificationScreen({super.key, required this.email});
 
   @override
   State<FirebaseVerificationScreen> createState() => _FirebaseVerificationScreenState();
 }
 
-class _FirebaseVerificationScreenState extends State<FirebaseVerificationScreen> 
-    with TickerProviderStateMixin {
-  late AnimationController _animationController;
-  late Animation<double> _fadeAnimation;
-  late Animation<Offset> _slideAnimation;
-  bool _isCheckingVerification = false;
-  Timer? _verificationTimer;
-  int _resendCooldown = 0;
+class _FirebaseVerificationScreenState extends State<FirebaseVerificationScreen> {
+  Timer? _poll;
   Timer? _cooldownTimer;
+  bool _checking = false;
+  int _cooldown = 0;
+  String? _note;
 
   @override
   void initState() {
     super.initState();
-    _animationController = AnimationController(
-      duration: const Duration(milliseconds: 1000),
-      vsync: this,
-    );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
-    );
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.3),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic));
-    
-    _animationController.forward();
-    _startVerificationCheck();
+    _poll = Timer.periodic(const Duration(seconds: 4), (_) => _check(quiet: true));
   }
 
   @override
   void dispose() {
-    _animationController.dispose();
-    _verificationTimer?.cancel();
+    _poll?.cancel();
     _cooldownTimer?.cancel();
     super.dispose();
   }
 
-  void _startVerificationCheck() {
-    // Check for email verification every 3 seconds
-    _verificationTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
-      if (!_isCheckingVerification) {
-        _checkEmailVerification();
+  Future<void> _check({bool quiet = false}) async {
+    if (_checking) return;
+    if (!quiet) setState(() => _checking = true);
+    final verified = await FirebaseAuthService().checkEmailVerification();
+    if (!mounted) return;
+    setState(() {
+      _checking = false;
+      if (!verified && !quiet) {
+        _note = "Not confirmed yet. Open the link in the email, then try again.";
       }
     });
-  }
-
-  Future<void> _checkEmailVerification() async {
-    if (!mounted) {
-      return;
-    }
-    
-    setState(() => _isCheckingVerification = true);
-    
-    final isVerified = await FirebaseAuthService().checkEmailVerification();
-    
-    if (mounted) {
-      setState(() => _isCheckingVerification = false);
-      
-      if (isVerified) {
-        _verificationTimer?.cancel();
-        
-        // Show success message
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Email verified successfully!'),
-            backgroundColor: context.colors.finished,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-        
-        // Navigate to main screen
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) => const MainScreen()),
-        );
-      }
+    if (verified) {
+      _poll?.cancel();
+      // Logged in now: the app replaces the login screens with Home.
+      Navigator.of(context).popUntil((route) => route.isFirst);
     }
   }
 
-  Future<void> _resendVerification() async {
-    if (_resendCooldown > 0) {
-      return;
+  Future<void> _resend() async {
+    if (_cooldown > 0) return;
+    final ok = await FirebaseAuthService().sendEmailVerification();
+    if (!mounted) return;
+    if (ok) {
+      setState(() {
+        _cooldown = 60;
+        _note = 'Sent a new link to ${widget.email}.';
+      });
+      _cooldownTimer?.cancel();
+      _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+        if (!mounted) return t.cancel();
+        setState(() => _cooldown--);
+        if (_cooldown <= 0) t.cancel();
+      });
+    } else {
+      setState(() => _note = "Couldn't send the email. Wait a minute and try again.");
     }
-    
-    final success = await FirebaseAuthService().sendEmailVerification();
-    
-    if (mounted) {
-      if (success) {
-        // Start cooldown
-        setState(() => _resendCooldown = 60);
-        _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-          if (mounted) {
-            setState(() {
-              _resendCooldown--;
-              if (_resendCooldown <= 0) {
-                timer.cancel();
-              }
-            });
-          } else {
-            timer.cancel();
-          }
-        });
-        
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Verification email sent!'),
-            backgroundColor: context.colors.save,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(FirebaseAuthService().error ?? 'Failed to send verification email'),
-            backgroundColor: context.colors.error,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    }
+  }
+
+  Future<void> _useDifferentEmail() async {
+    _poll?.cancel();
+    await FirebaseAuthService().logout();
+    if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment.topRight,
-            radius: 1.5,
-            colors: [
-              context.colors.board,
-              context.colors.shelf,
-              context.colors.shelf,
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    return AuthScaffold(
+      children: [
+        const SizedBox(height: GameLogSpace.xl),
+        Icon(Icons.mark_email_unread_outlined, size: 48, color: c.label),
+        const SizedBox(height: GameLogSpace.l),
+        Text('Confirm your email', style: text.displaySmall),
+        const SizedBox(height: GameLogSpace.s),
+        Text.rich(
+          TextSpan(
+            style: text.bodyMedium?.copyWith(color: c.muted),
+            children: [
+              const TextSpan(text: 'We sent a link to '),
+              TextSpan(text: widget.email, style: TextStyle(color: c.label, fontWeight: FontWeight.w700)),
+              const TextSpan(text: '. Open it to finish setting up your account. This page moves on by itself once you have.'),
             ],
           ),
         ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                // Back button
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.arrow_back,
-                      color: context.colors.label,
-                    ),
-                  ),
-                ),
-                
-                Expanded(
-                  child: Stack(
-                    children: [
-                      // Floating elements
-                      _buildFloatingElement(
-                        top: 50,
-                        right: 30,
-                        color: context.colors.save,
-                        size: 60,
-                      ),
-                      _buildFloatingElement(
-                        top: 120,
-                        left: 40,
-                        color: context.colors.finished,
-                        size: 40,
-                      ),
-                      _buildFloatingElement(
-                        top: 200,
-                        right: 80,
-                        color: context.colors.warning,
-                        size: 30,
-                      ),
-                      
-                      // Main content
-                      Center(
-                        child: SlideTransition(
-                          position: _slideAnimation,
-                          child: FadeTransition(
-                            opacity: _fadeAnimation,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                // Email icon
-                                Container(
-                                  width: 120,
-                                  height: 120,
-                                  decoration: BoxDecoration(
-                                    color: context.colors.save.withValues(alpha: 0.2),
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: context.colors.label.withValues(alpha: 0.3),
-                                      width: 2,
-                                    ),
-                                  ),
-                                  child: Icon(Icons.email_outlined,
-                                    size: 60,
-                                    color: context.colors.onSave,
-                                  ),
-                                ),
-                                const SizedBox(height: 32),
-                                
-                                // Title
-                                Text(
-                                  'Check Your Email',
-                                  style: TextStyle(
-                                    fontSize: 32,
-                                    fontWeight: FontWeight.bold,
-                                    color: context.colors.onSave,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                                const SizedBox(height: 16),
-                                
-                                // Subtitle
-                                Text(
-                                  'We sent a verification link to\n${widget.email}',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: context.colors.muted,
-                                    height: 1.5,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                                const SizedBox(height: 8),
-                                
-                                // Instructions
-                                Text(
-                                  'Click the link in your email to verify your account.\nWe\'ll automatically detect when you\'ve verified.',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: context.colors.muted,
-                                    height: 1.5,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                                const SizedBox(height: 40),
-                                
-                                // Checking status
-                                if (_isCheckingVerification) ...[
-                                  Column(
-                                    children: [
-                                      CircularProgressIndicator(
-                                        valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
-                                      ),
-                                      const SizedBox(height: 16),
-                                      Text(
-                                        'Checking verification status...',
-                                        style: TextStyle(
-                                          color: context.colors.muted,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                                
-                                const SizedBox(height: 40),
-                                
-                                // Manual check button
-                                Container(
-                                  width: double.infinity,
-                                  height: 56,
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      colors: [context.colors.board, context.colors.board],
-                                      begin: Alignment.centerLeft,
-                                      end: Alignment.centerRight,
-                                    ),
-                                    borderRadius: BorderRadius.circular(12),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withValues(alpha: 0.3),
-                                        blurRadius: 20,
-                                        offset: const Offset(0, 10),
-                                      ),
-                                    ],
-                                  ),
-                                  child: ElevatedButton(
-                                    onPressed: _isCheckingVerification ? null : _checkEmailVerification,
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.transparent,
-                                      shadowColor: Colors.transparent,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                    ),
-                                    child: Text(
-                                      'I\'ve Verified My Email',
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w600,
-                                        color: context.colors.label,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 24),
-                                
-                                // Resend email
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      'Didn\'t receive the email? ',
-                                      style: TextStyle(
-                                        color: context.colors.muted,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                    GestureDetector(
-                                      onTap: _resendCooldown > 0 ? null : _resendVerification,
-                                      child: Text(
-                                        _resendCooldown > 0 
-                                          ? 'Resend in $_resendCooldown'
-                                          : 'Resend Email',
-                                        style: TextStyle(
-                                          color: _resendCooldown > 0 
-                                            ? context.colors.muted 
-                                            : context.colors.label,
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 24),
-                                
-                                // Tips
-                                Container(
-                                  padding: EdgeInsets.all(16),
-                                  decoration: BoxDecoration(
-                                    color: context.colors.board.withValues(alpha: 0.5),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: context.colors.ledge.withValues(alpha: 0.2),
-                                    ),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '💡 Tips:',
-                                        style: TextStyle(
-                                          color: context.colors.label,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 16,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        '• Check your spam/junk folder\n• Make sure you clicked the link in the email\n• The verification happens automatically',
-                                        style: TextStyle(
-                                          color: context.colors.muted,
-                                          fontSize: 14,
-                                          height: 1.5,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+        const SizedBox(height: GameLogSpace.xl),
+        if (_note != null) ...[
+          Semantics(
+            liveRegion: true,
+            child: Text(_note!, style: TextStyle(color: c.label, fontSize: GameLogType.meta)),
+          ),
+          const SizedBox(height: GameLogSpace.l),
+        ],
+        AuthPrimaryButton(
+          label: "I've confirmed it",
+          loadingLabel: 'Checking',
+          loading: _checking,
+          onPressed: () => _check(),
+        ),
+        const SizedBox(height: GameLogSpace.m),
+        SizedBox(
+          height: 52,
+          child: OutlinedButton(
+            onPressed: _cooldown > 0 ? null : _resend,
+            child: Text(_cooldown > 0 ? 'Send again in ${_cooldown}s' : 'Send the email again'),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildFloatingElement({
-    required double top,
-    double? left,
-    double? right,
-    required Color color,
-    required double size,
-  }) {
-    return Positioned(
-      top: top,
-      left: left,
-      right: right,
-      child: TweenAnimationBuilder<double>(
-        duration: Duration(milliseconds: 2000 + (size * 10).round()),
-        tween: Tween(begin: 0.0, end: 1.0),
-        builder: (context, value, child) {
-          return Transform.translate(
-            offset: Offset(0, -10 * value),
-            child: Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.3),
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: color.withValues(alpha: 0.2),
-                    blurRadius: 20,
-                    spreadRadius: 5,
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
+        const SizedBox(height: GameLogSpace.s),
+        TextButton(onPressed: _useDifferentEmail, child: const Text('Use a different email')),
+        const SizedBox(height: GameLogSpace.s),
+        Text(
+          "Can't find it? Check your spam folder.",
+          textAlign: TextAlign.center,
+          style: TextStyle(color: c.muted, fontSize: GameLogType.meta),
+        ),
+      ],
     );
   }
 }
-
-

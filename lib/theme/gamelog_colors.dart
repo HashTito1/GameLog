@@ -68,20 +68,22 @@ class GameLogColors extends ThemeExtension<GameLogColors> {
     onImage: Color(0xFFEEEAE2),
   );
 
+  // Light values are darker than dark-mode ones so that text and icons in
+  // these colours reach 4.5:1 contrast on the light backgrounds.
   static const light = GameLogColors(
     shelf: Color(0xFFEEF0F3),
     board: Color(0xFFFFFFFF),
     ledge: Color(0xFFD5D9E0),
     label: Color(0xFF1D2026),
     muted: Color(0xFF5F6570),
-    save: Color(0xFFF5C842),
-    onSave: Color(0xFF1D2026),
-    playing: Color(0xFF1F6FD1),
-    finished: Color(0xFF1E8A52),
+    save: Color(0xFF8C6200),
+    onSave: Color(0xFFFFFFFF),
+    playing: Color(0xFF1A5FB4),
+    finished: Color(0xFF17703F),
     backlog: Color(0xFF5F6570),
-    dropped: Color(0xFFC24A33),
-    warning: Color(0xFFB7701A),
-    error: Color(0xFFC24A33),
+    dropped: Color(0xFFA93A26),
+    warning: Color(0xFF8A5800),
+    error: Color(0xFFA93A26),
     onImage: Color(0xFFEEEAE2),
   );
 

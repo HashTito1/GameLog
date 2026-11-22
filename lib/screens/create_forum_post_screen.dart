@@ -42,7 +42,6 @@ class _CreateForumPostScreenState extends State<CreateForumPostScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('Please fill in both title and content'),
-          backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
       return;
@@ -75,7 +74,6 @@ class _CreateForumPostScreenState extends State<CreateForumPostScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: const Text('Post saved to cloud successfully!'),
-            backgroundColor: Theme.of(context).colorScheme.primary,
           ),
         );
         Navigator.of(context).pop(true); // Return true to indicate success
@@ -85,8 +83,7 @@ class _CreateForumPostScreenState extends State<CreateForumPostScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to save post to cloud: $e'),
-            backgroundColor: Theme.of(context).colorScheme.error,
+            content: Text("Couldn't save post to cloud. Try again."),
           ),
         );
       }

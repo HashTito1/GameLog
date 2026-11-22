@@ -89,6 +89,50 @@ class LibraryService {
     }
   }
 
+  /// Sets a game's library status without touching the user's rating,
+  /// review or the date they first added it. Creates the entry if needed.
+  Future<void> setLibraryStatus({
+    required String userId,
+    required Game game,
+    required String status,
+  }) async {
+    final entryId = '${userId}_${game.id}';
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final newRef = _firestore.collection('users').doc(userId).collection('library').doc(game.id);
+    final oldRef = _firestore.collection(_libraryCollection).doc(entryId);
+    final existing = await newRef.get();
+
+    final data = <String, dynamic>{
+      'id': entryId,
+      'userId': userId,
+      'gameId': game.id,
+      'gameTitle': game.title,
+      'gameCoverImage': game.coverImage,
+      'gameDeveloper': game.developer,
+      'gameReleaseDate': game.releaseDate,
+      'gameGenres': game.genres,
+      'gamePlatforms': game.platforms,
+      'status': status,
+      'dateUpdated': now,
+      if (!existing.exists) ...{
+        'dateAdded': now,
+        'userRating': 0.0,
+      },
+    };
+    final batch = _firestore.batch();
+    batch.set(newRef, data, SetOptions(merge: true));
+    batch.set(oldRef, data, SetOptions(merge: true));
+    await batch.commit();
+  }
+
+  /// Takes a game off the shelf but keeps the user's rating and review.
+  Future<void> removeLibraryEntry(String userId, String gameId) async {
+    final batch = _firestore.batch();
+    batch.delete(_firestore.collection('users').doc(userId).collection('library').doc(gameId));
+    batch.delete(_firestore.collection(_libraryCollection).doc('${userId}_$gameId'));
+    await batch.commit();
+  }
+
   // Get user's library (updated to use new data structure and fetch missing game data)
   Future<List<Map<String, dynamic>>> getUserLibrary(String userId, {int limit = 50}) async {
     try {

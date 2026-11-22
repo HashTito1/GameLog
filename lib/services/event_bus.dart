@@ -54,3 +54,20 @@ class LibraryUpdatedEvent {
 }
 
 
+
+/// A user removed their rating of a game.
+class RatingDeletedEvent {
+  final String gameId;
+  final String userId;
+
+  RatingDeletedEvent({required this.gameId, required this.userId});
+}
+
+/// A user's library status for one game changed (added, moved or removed).
+class LibraryStatusChangedEvent {
+  final String userId;
+  final String gameId;
+  final String? status; // null when removed
+
+  LibraryStatusChangedEvent({required this.userId, required this.gameId, required this.status});
+}

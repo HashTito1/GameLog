@@ -1,6 +1,7 @@
+import '../theme/gamelog_type.dart';
+import '../widgets/user_avatar.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../services/user_data_service.dart';
 import '../services/friends_service.dart';
 import '../services/firebase_auth_service.dart';
@@ -88,7 +89,7 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
       if (mounted) {
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to load friends: $e')),
+          SnackBar(content: Text("Couldn't load friends. Try again.")),
         );
       }
     }
@@ -124,7 +125,7 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
       if (mounted) {
         setState(() => _isSearching = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Search failed: $e')),
+          SnackBar(content: Text("Couldn't search. Check your connection and try again.")),
         );
       }
     }
@@ -138,14 +139,13 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Friend request accepted!'),
-            backgroundColor: context.colors.finished,
           ),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to accept request: $e')),
+          SnackBar(content: Text("Couldn't accept request. Try again.")),
         );
       }
     }
@@ -159,14 +159,13 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Friend request declined'),
-            backgroundColor: context.colors.warning,
           ),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to decline request: $e')),
+          SnackBar(content: Text("Couldn't decline request. Try again.")),
         );
       }
     }
@@ -180,14 +179,13 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Friend request canceled'),
-            backgroundColor: context.colors.warning,
           ),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to cancel request: $e')),
+          SnackBar(content: Text("Couldn't cancel request. Try again.")),
         );
       }
     }
@@ -203,7 +201,6 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Friend removed'),
-              backgroundColor: context.colors.error,
             ),
           );
         }
@@ -211,81 +208,17 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to remove friend: $e')),
+          SnackBar(content: Text("Couldn't remove friend. Try again.")),
         );
       }
     }
   }
 
   Widget _buildProfileAvatar(Map<String, dynamic> user, {double radius = 24}) {
-    final profileImage = user['profileImage'] ?? '';
-    final displayName = user['displayName'] ?? user['username'] ?? 'U';
-    
-    return CircleAvatar(
-      radius: radius,
-      backgroundColor: Colors.transparent,
-      child: ClipOval(
-        child: profileImage.isNotEmpty
-            ? CachedNetworkImage(
-                imageUrl: profileImage,
-                width: radius * 2,
-                height: radius * 2,
-                fit: BoxFit.cover,
-                placeholder: (context, url) => Container(
-                  width: radius * 2,
-                  height: radius * 2,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        context.colors.board,
-                        context.colors.board,
-                      ],
-                    ),
-                  ),
-                  child: Center(
-                    child: SizedBox(
-                      width: radius * 0.6,
-                      height: radius * 0.6,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(context.colors.label),
-                      ),
-                    ),
-                  ),
-                ),
-                errorWidget: (context, url, error) => _buildDefaultAvatar(displayName, radius),
-              )
-            : _buildDefaultAvatar(displayName, radius),
-      ),
-    );
-  }
-
-  Widget _buildDefaultAvatar(String displayName, double radius) {
-    return Container(
-      width: radius * 2,
-      height: radius * 2,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            context.colors.board,
-            context.colors.board,
-          ],
-        ),
-      ),
-      child: Center(
-        child: Text(
-          displayName.isNotEmpty ? displayName[0].toUpperCase() : 'U',
-          style: TextStyle(
-            fontSize: radius * 0.8,
-            fontWeight: FontWeight.bold,
-            color: context.colors.label,
-          ),
-        ),
-      ),
+    return UserAvatar(
+      name: (user['displayName'] ?? user['username'] ?? '?').toString(),
+      imageUrl: user['profileImage'] as String?,
+      size: radius * 2,
     );
   }
 
@@ -322,6 +255,7 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
       child: Row(
         children: [
           IconButton(
+            tooltip: 'Back',
             onPressed: () => Navigator.of(context).pop(),
             icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
           ),
@@ -336,6 +270,7 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
           ),
           const Spacer(),
           IconButton(
+            tooltip: 'Refresh',
             onPressed: _loadData,
             icon: Icon(Icons.refresh, color: theme.colorScheme.onSurface),
           ),
@@ -345,22 +280,20 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
   }
 
   Widget _buildTabBar(ThemeData theme) {
+    final c = context.colors;
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: context.colors.shelf,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      margin: const EdgeInsets.symmetric(horizontal: GameLogSpace.gutter),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(color: c.board, borderRadius: BorderRadius.circular(GameLogRadius.medium)),
       child: TabBar(
         controller: _tabController,
-        indicator: BoxDecoration(
-          color: context.colors.save,
-          borderRadius: BorderRadius.circular(12),
-        ),
+        indicator: BoxDecoration(color: c.ledge, borderRadius: BorderRadius.circular(GameLogRadius.medium - 4)),
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
-        labelColor: context.colors.onSave,
-        unselectedLabelColor: context.colors.muted,
+        labelColor: c.label,
+        unselectedLabelColor: c.muted,
+        labelStyle: const TextStyle(fontSize: GameLogType.meta, fontWeight: FontWeight.w700),
+        unselectedLabelStyle: const TextStyle(fontSize: GameLogType.meta, fontWeight: FontWeight.w500),
         tabs: const [
           Tab(text: 'Friends'),
           Tab(text: 'Requests'),
@@ -720,20 +653,14 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
             children: [
               ElevatedButton(
                 onPressed: () => _acceptFriendRequest(request),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: context.colors.finished,
-                  minimumSize: const Size(60, 32),
-                ),
-                child: const Text('Accept', style: TextStyle(fontSize: 12)),
+                style: ElevatedButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 14)),
+                child: const Text('Accept'),
               ),
               const SizedBox(width: 8),
-              ElevatedButton(
+              OutlinedButton(
                 onPressed: () => _declineFriendRequest(request),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: context.colors.error,
-                  minimumSize: const Size(60, 32),
-                ),
-                child: const Text('Decline', style: TextStyle(fontSize: 12)),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 14)),
+                child: const Text('Decline'),
               ),
             ],
           ),
@@ -779,13 +706,10 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
               ],
             ),
           ),
-          ElevatedButton(
+          OutlinedButton(
             onPressed: () => _cancelFriendRequest(request),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: context.colors.error,
-              minimumSize: const Size(60, 32),
-            ),
-            child: const Text('Cancel', style: TextStyle(fontSize: 12)),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 14)),
+            child: const Text('Cancel request'),
           ),
         ],
       ),
@@ -896,52 +820,24 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
   }
 
   Widget _buildFriendshipButton(Map<String, dynamic> user, FriendshipStatus status) {
+    // One clear action where there is one; plain labels otherwise.
     switch (status) {
       case FriendshipStatus.none:
         return ElevatedButton(
           onPressed: () => _sendFriendRequestFromSearch(user['id']),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: context.colors.save,
-            minimumSize: const Size(80, 32),
-          ),
-          child: const Text('Add Friend', style: TextStyle(fontSize: 12)),
-        );
-      case FriendshipStatus.friends:
-        return ElevatedButton(
-          onPressed: null,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: context.colors.finished,
-            minimumSize: const Size(80, 32),
-          ),
-          child: const Text('Friends', style: TextStyle(fontSize: 12)),
-        );
-      case FriendshipStatus.requestSent:
-        return ElevatedButton(
-          onPressed: null,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: context.colors.ledge,
-            minimumSize: const Size(80, 32),
-          ),
-          child: const Text('Pending', style: TextStyle(fontSize: 12)),
+          child: const Text('Add friend'),
         );
       case FriendshipStatus.requestReceived:
         return ElevatedButton(
           onPressed: () => _acceptFriendRequestFromSearch(user['id']),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: context.colors.finished,
-            minimumSize: const Size(80, 32),
-          ),
-          child: const Text('Accept', style: TextStyle(fontSize: 12)),
+          child: const Text('Accept'),
         );
+      case FriendshipStatus.friends:
+        return const OutlinedButton(onPressed: null, child: Text('Friends'));
+      case FriendshipStatus.requestSent:
+        return const OutlinedButton(onPressed: null, child: Text('Requested'));
       case FriendshipStatus.self:
-        return ElevatedButton(
-          onPressed: null,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: context.colors.ledge,
-            minimumSize: const Size(80, 32),
-          ),
-          child: const Text('You', style: TextStyle(fontSize: 12)),
-        );
+        return const SizedBox.shrink();
     }
   }
 
@@ -955,7 +851,6 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Friend request sent!'),
-              backgroundColor: context.colors.finished,
             ),
           );
         }
@@ -964,8 +859,7 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to send friend request: $e'),
-            backgroundColor: context.colors.error,
+            content: Text("Couldn't send friend request. Try again."),
           ),
         );
       }
@@ -983,7 +877,6 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Friend request accepted!'),
-              backgroundColor: context.colors.finished,
             ),
           );
         }
@@ -992,8 +885,7 @@ class _FriendsScreenState extends State<FriendsScreen> with TickerProviderStateM
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to accept friend request: $e'),
-            backgroundColor: context.colors.error,
+            content: Text("Couldn't accept friend request. Try again."),
           ),
         );
       }

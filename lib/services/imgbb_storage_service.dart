@@ -17,8 +17,8 @@ class ImgBBStorageService {
   }) async {
     try {
       if (kDebugMode) {
-        print('Starting ImgBB profile picture upload for user: $userId');
-        print('Image size: ${imageBytes.length} bytes');
+        debugPrint('Starting ImgBB profile picture upload for user: $userId');
+        debugPrint('Image size: ${imageBytes.length} bytes');
       }
       
       // Generate unique filename
@@ -31,14 +31,14 @@ class ImgBBStorageService {
       );
       
       if (kDebugMode) {
-        print('ImgBB profile picture uploaded successfully: $downloadUrl');
+        debugPrint('ImgBB profile picture uploaded successfully: $downloadUrl');
       }
       
       return downloadUrl;
     } catch (e, stackTrace) {
       if (kDebugMode) {
-        print('Error uploading profile picture to ImgBB: $e');
-        print('Stack trace: $stackTrace');
+        debugPrint('Error uploading profile picture to ImgBB: $e');
+        debugPrint('Stack trace: $stackTrace');
       }
       
       throw Exception('Failed to upload profile picture to ImgBB: ${e.toString()}');
@@ -52,8 +52,8 @@ class ImgBBStorageService {
   }) async {
     try {
       if (kDebugMode) {
-        print('Starting ImgBB banner image upload for user: $userId');
-        print('Image size: ${imageBytes.length} bytes');
+        debugPrint('Starting ImgBB banner image upload for user: $userId');
+        debugPrint('Image size: ${imageBytes.length} bytes');
       }
       
       // Generate unique filename
@@ -66,14 +66,14 @@ class ImgBBStorageService {
       );
       
       if (kDebugMode) {
-        print('ImgBB banner image uploaded successfully: $downloadUrl');
+        debugPrint('ImgBB banner image uploaded successfully: $downloadUrl');
       }
       
       return downloadUrl;
     } catch (e, stackTrace) {
       if (kDebugMode) {
-        print('Error uploading banner image to ImgBB: $e');
-        print('Stack trace: $stackTrace');
+        debugPrint('Error uploading banner image to ImgBB: $e');
+        debugPrint('Stack trace: $stackTrace');
       }
       
       throw Exception('Failed to upload banner image to ImgBB: ${e.toString()}');
@@ -99,7 +99,7 @@ class ImgBBStorageService {
       request.fields['name'] = fileName;
       
       if (kDebugMode) {
-        print('Uploading to ImgBB...');
+        debugPrint('Uploading to ImgBB...');
       }
       
       // Send request
@@ -107,7 +107,7 @@ class ImgBBStorageService {
       final response = await http.Response.fromStream(streamedResponse);
       
       if (kDebugMode) {
-        print('ImgBB response status: ${response.statusCode}');
+        debugPrint('ImgBB response status: ${response.statusCode}');
       }
       
       if (response.statusCode == 200) {
@@ -117,7 +117,7 @@ class ImgBBStorageService {
           final url = responseData['data']['url'] as String?;
           
           if (kDebugMode) {
-            print('ImgBB upload successful: $url');
+            debugPrint('ImgBB upload successful: $url');
           }
           
           return url;
@@ -126,15 +126,15 @@ class ImgBBStorageService {
         }
       } else {
         if (kDebugMode) {
-          print('ImgBB upload failed with status: ${response.statusCode}');
-          print('Response body: ${response.body}');
+          debugPrint('ImgBB upload failed with status: ${response.statusCode}');
+          debugPrint('Response body: ${response.body}');
         }
         
         throw Exception('Upload failed with status ${response.statusCode}: ${response.body}');
       }
     } catch (e) {
       if (kDebugMode) {
-        print('ImgBB upload error: $e');
+        debugPrint('ImgBB upload error: $e');
       }
       rethrow;
     }

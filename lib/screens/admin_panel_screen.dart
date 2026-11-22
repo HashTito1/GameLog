@@ -67,7 +67,6 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Admin system initialized! You are now an admin.'),
-            backgroundColor: context.colors.finished,
           ),
         );
       }
@@ -75,8 +74,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to initialize admin system: $e'),
-            backgroundColor: context.colors.error,
+            content: Text("Couldn't initialize admin system. Try again."),
           ),
         );
       }
@@ -102,6 +100,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
         iconTheme: IconThemeData(color: theme.colorScheme.onSurface),
         actions: [
           IconButton(
+            tooltip: 'Refresh',
             onPressed: _checkAdminAndLoadStats,
             icon: Icon(Icons.refresh, color: theme.colorScheme.onSurface),
           ),

@@ -58,7 +58,7 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
           _isLoading = false;
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Search failed: $e')),
+          SnackBar(content: Text("Couldn't search. Check your connection and try again.")),
         );
       }
     }
@@ -80,6 +80,7 @@ class _FavoriteGameSelectionScreenState extends State<FavoriteGameSelectionScree
           ),
         ),
         leading: IconButton(
+          tooltip: 'Back',
           icon: Icon(Icons.arrow_back, color: context.colors.label),
           onPressed: () => Navigator.of(context).pop(),
         ),

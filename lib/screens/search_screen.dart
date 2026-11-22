@@ -118,7 +118,7 @@ class _SearchScreenState extends State<SearchScreen> {
           _isLoading = false;
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Search failed: $e')),
+          SnackBar(content: Text("Couldn't search. Check your connection and try again.")),
         );
       }
     }
@@ -522,6 +522,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
         backgroundColor: theme.scaffoldBackgroundColor,
         elevation: 0,
         leading: IconButton(
+          tooltip: 'Close',
           icon: Icon(Icons.close, color: theme.colorScheme.onSurface),
           onPressed: () => Navigator.of(context).pop(),
         ),

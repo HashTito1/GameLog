@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../theme/gamelog_colors.dart';
 import '../../theme/gamelog_type.dart';
 import 'auth_widgets.dart';
-import 'login_screen.dart';
 import 'register_screen.dart';
 
 /// First screen on a fresh install. Says what GameLog is, then hands off to
@@ -71,7 +70,9 @@ class WelcomeScreen extends StatelessWidget {
                         SizedBox(
                           height: 52,
                           child: OutlinedButton(
-                            onPressed: () => _go(context, const LoginScreen()),
+                            // The app shows the login screen itself once the
+                            // welcome is done, so don't push a second one.
+                            onPressed: () => onWelcomeComplete?.call(),
                             child: const Text(
                               'Log in',
                               style: TextStyle(

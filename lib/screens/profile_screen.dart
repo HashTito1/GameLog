@@ -300,7 +300,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const Text('Uploading profile picture...'),
                 ],
               ),
-              backgroundColor: theme.colorScheme.primary,
               duration: const Duration(seconds: 3),
             ),
           );
@@ -345,7 +344,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ? 'Profile picture uploaded to cloud successfully!'
                         : 'Profile picture saved successfully!',
                     ),
-                    backgroundColor: context.colors.save,
                   ),
                 );
               }
@@ -354,7 +352,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: const Text('Failed to upload profile picture. Please try again.'),
-                    backgroundColor: theme.colorScheme.error,
                   ),
                 );
               }
@@ -364,7 +361,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text('Upload failed: ${e.toString().replaceAll('Exception: ', '')}'),
-                  backgroundColor: context.colors.error,
                 ),
               );
             }
@@ -376,8 +372,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         final theme = Theme.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to update profile picture: $e'),
-            backgroundColor: theme.colorScheme.error,
+            content: Text("Couldn't update profile picture. Try again."),
           ),
         );
       }
@@ -518,7 +513,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Text('Uploading banner image...'),
                 ],
               ),
-              backgroundColor: context.colors.save,
               duration: Duration(seconds: 3),
             ),
           );
@@ -563,7 +557,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ? 'Banner image uploaded to cloud successfully!'
                         : 'Banner image saved successfully!',
                     ),
-                    backgroundColor: context.colors.finished,
                   ),
                 );
               }
@@ -572,7 +565,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text('Failed to upload banner image. Please try again.'),
-                    backgroundColor: context.colors.error,
                   ),
                 );
               }
@@ -582,7 +574,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text('Upload failed: ${e.toString().replaceAll('Exception: ', '')}'),
-                  backgroundColor: context.colors.error,
                 ),
               );
             }
@@ -593,8 +584,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to update banner image: $e'),
-            backgroundColor: context.colors.error,
+            content: Text("Couldn't update banner image. Try again."),
           ),
         );
       }
@@ -610,7 +600,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (BuildContext context) {
+      builder: (BuildContext sheetContext) {
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -639,7 +629,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   'Change Username',
                   Icons.edit,
                   () {
-                    Navigator.pop(context);
+                    Navigator.pop(sheetContext);
                     _showChangeUsernameDialog();
                   },
                 ),
@@ -647,7 +637,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   'Change Profile Picture',
                   Icons.photo_camera,
                   () {
-                    Navigator.pop(context);
+                    Navigator.pop(sheetContext);
                     _changeProfilePicture();
                   },
                 ),
@@ -655,7 +645,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   'Change Banner',
                   Icons.image,
                   () {
-                    Navigator.pop(context);
+                    Navigator.pop(sheetContext);
                     _changeBannerImage();
                   },
                 ),
@@ -663,20 +653,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   'Settings',
                   Icons.settings,
                   () {
-                    Navigator.pop(context);
+                    Navigator.pop(sheetContext);
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) => SettingsScreen(),
+                        builder: (sheetContext) => SettingsScreen(),
                       ),
                     );
-                  },
-                ),
-                _buildMenuOption(
-                  'Share Profile',
-                  Icons.share,
-                  () {
-                    Navigator.pop(context);
-                    // Implement share functionality
                   },
                 ),
                 const SizedBox(height: 10),
@@ -843,7 +825,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text('Playlist "${result['name']}" created successfully!'),
-                backgroundColor: context.colors.save,
               ),
             );
           }
@@ -853,8 +834,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           final theme = Theme.of(context);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed to create playlist: $e'),
-              backgroundColor: theme.colorScheme.error,
+              content: Text("Couldn't create playlist. Try again."),
             ),
           );
         }
@@ -953,7 +933,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const Text('Updating username...'),
                 ],
               ),
-              backgroundColor: theme.colorScheme.primary,
               duration: const Duration(seconds: 2),
             ),
           );
@@ -976,7 +955,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Username updated to "$result" successfully!'),
-              backgroundColor: context.colors.save,
             ),
           );
         }
@@ -986,7 +964,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Failed to update username: ${e.toString().replaceAll('Exception: ', '')}'),
-              backgroundColor: theme.colorScheme.error,
             ),
           );
         }
@@ -1051,7 +1028,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('${game.title} set as favorite game!'),
-              backgroundColor: context.colors.save,
             ),
           );
         }
@@ -1061,8 +1037,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         final theme = Theme.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to set favorite game: $e'),
-            backgroundColor: theme.colorScheme.error,
+            content: Text("Couldn't set favorite game. Try again."),
           ),
         );
       }
@@ -1144,6 +1119,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
       floating: false,
       pinned: true,
       backgroundColor: theme.colorScheme.surface,
+      // A real app-bar action: a button drawn inside the background sat
+      // under the toolbar, which swallowed taps.
+      actions: [
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: IconButton(
+            onPressed: _showProfileMenu,
+            tooltip: 'Profile options',
+            style: IconButton.styleFrom(backgroundColor: context.colors.board.withValues(alpha: 0.85)),
+            icon: Icon(Icons.more_horiz, color: context.colors.label),
+          ),
+        ),
+      ],
       flexibleSpace: FlexibleSpaceBar(
         background: Stack(
           children: [
@@ -1284,17 +1272,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     style: TextStyle(fontSize: GameLogType.meta, color: context.colors.label.withValues(alpha: 0.75)),
                   ),
                 ],
-              ),
-            ),
-            // Edit Profile Button
-            Positioned(
-              top: MediaQuery.of(context).padding.top + 8,
-              right: 8,
-              child: IconButton(
-                onPressed: _showProfileMenu,
-                tooltip: 'Profile options',
-                style: IconButton.styleFrom(backgroundColor: context.colors.shelf.withValues(alpha: 0.6)),
-                icon: Icon(Icons.more_horiz, color: context.colors.onImage),
               ),
             ),
           ],

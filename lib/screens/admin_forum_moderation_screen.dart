@@ -3,7 +3,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../models/forum_post.dart';
 import '../services/forum_service.dart';
 import '../services/admin_service.dart';
-import '../services/firebase_auth_service.dart';
 import 'forum_post_detail_screen.dart';
 import 'user_profile_screen.dart';
 
@@ -90,7 +89,6 @@ class _AdminForumModerationScreenState extends State<AdminForumModerationScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to ${post.isPinned ? 'unpin' : 'pin'} post: $e'),
-            backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
       }
@@ -111,7 +109,6 @@ class _AdminForumModerationScreenState extends State<AdminForumModerationScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to ${post.isLocked ? 'unlock' : 'lock'} post: $e'),
-            backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
       }
@@ -151,8 +148,7 @@ class _AdminForumModerationScreenState extends State<AdminForumModerationScreen>
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed to delete post: $e'),
-              backgroundColor: Theme.of(context).colorScheme.error,
+              content: Text("Couldn't delete post. Try again."),
             ),
           );
         }
@@ -178,6 +174,7 @@ class _AdminForumModerationScreenState extends State<AdminForumModerationScreen>
         elevation: 0,
         actions: [
           IconButton(
+            tooltip: 'Refresh',
             onPressed: _loadPosts,
             icon: Icon(Icons.refresh, color: theme.colorScheme.onSurface),
           ),
@@ -218,6 +215,7 @@ class _AdminForumModerationScreenState extends State<AdminForumModerationScreen>
               prefixIcon: Icon(Icons.search, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
               suffixIcon: _searchQuery.isNotEmpty
                   ? IconButton(
+                      tooltip: 'Clear',
                       onPressed: () {
                         _searchController.clear();
                         setState(() => _searchQuery = '');

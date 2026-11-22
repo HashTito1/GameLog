@@ -78,7 +78,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       if (mounted) {
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to load notifications: $e')),
+          SnackBar(content: Text("Couldn't load notifications. Try again.")),
         );
       }
     }
@@ -220,7 +220,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Friend request accepted!'),
-              backgroundColor: context.colors.finished,
             ),
           );
         }
@@ -230,7 +229,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Friend request declined'),
-              backgroundColor: context.colors.warning,
             ),
           );
         }
@@ -245,7 +243,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to ${accept ? 'accept' : 'decline'} friend request: $e'),
-            backgroundColor: context.colors.error,
           ),
         );
       }
@@ -271,6 +268,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ),
         ),
         leading: IconButton(
+          tooltip: 'Back',
           icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -288,6 +286,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ),
             ),
           IconButton(
+            tooltip: 'Refresh',
             icon: Icon(Icons.refresh, color: theme.colorScheme.onSurface),
             onPressed: _loadNotifications,
           ),
@@ -453,27 +452,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       Expanded(
                         child: ElevatedButton(
                           onPressed: () => _handleFriendRequest(notification, true),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: context.colors.finished,
-                            foregroundColor: context.colors.onSave,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                          ),
                           child: const Text('Accept'),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: ElevatedButton(
+                        child: OutlinedButton(
                           onPressed: () => _handleFriendRequest(notification, false),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: context.colors.ledge,
-                            foregroundColor: context.colors.onSave,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                          ),
                           child: const Text('Decline'),
                         ),
                       ),

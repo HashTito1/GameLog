@@ -326,7 +326,6 @@ class _AboutScreenState extends State<AboutScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('No download link available. Please visit GitHub to download manually.'),
-          backgroundColor: context.colors.error,
         ),
       );
       UpdateService.instance.openReleasesPage();
@@ -352,6 +351,7 @@ class _AboutScreenState extends State<AboutScreen> {
         elevation: 0,
         toolbarHeight: 50,
         leading: IconButton(
+          tooltip: 'Back',
           icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
           onPressed: () => Navigator.of(context).pop(),
         ),

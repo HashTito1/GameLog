@@ -11,7 +11,7 @@ class HybridImageStorageService {
   }) async {
     try {
       if (kDebugMode) {
-        print('Uploading profile picture to ImgBB cloud storage...');
+        debugPrint('Uploading profile picture to ImgBB cloud storage...');
       }
       
       final imgbbUrl = await ImgBBStorageService.uploadProfilePicture(
@@ -21,7 +21,7 @@ class HybridImageStorageService {
       
       if (imgbbUrl != null) {
         if (kDebugMode) {
-          print('Cloud storage upload successful: $imgbbUrl');
+          debugPrint('Cloud storage upload successful: $imgbbUrl');
         }
         return imgbbUrl;
       } else {
@@ -29,7 +29,7 @@ class HybridImageStorageService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Cloud storage upload failed: $e');
+        debugPrint('Cloud storage upload failed: $e');
       }
       throw Exception('Failed to upload profile picture to cloud storage: ${e.toString()}');
     }
@@ -42,7 +42,7 @@ class HybridImageStorageService {
   }) async {
     try {
       if (kDebugMode) {
-        print('Uploading banner image to ImgBB cloud storage...');
+        debugPrint('Uploading banner image to ImgBB cloud storage...');
       }
       
       final imgbbUrl = await ImgBBStorageService.uploadBannerImage(
@@ -52,7 +52,7 @@ class HybridImageStorageService {
       
       if (imgbbUrl != null) {
         if (kDebugMode) {
-          print('Cloud storage upload successful: $imgbbUrl');
+          debugPrint('Cloud storage upload successful: $imgbbUrl');
         }
         return imgbbUrl;
       } else {
@@ -60,7 +60,7 @@ class HybridImageStorageService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Cloud storage upload failed: $e');
+        debugPrint('Cloud storage upload failed: $e');
       }
       throw Exception('Failed to upload banner image to cloud storage: ${e.toString()}');
     }
@@ -76,8 +76,8 @@ class HybridImageStorageService {
     if (oldImageUrl == null || oldImageUrl.isEmpty) return;
     
     if (kDebugMode) {
-      print('Note: ImgBB does not support image deletion via API');
-      print('Old image will remain accessible: $oldImageUrl');
+      debugPrint('Note: ImgBB does not support image deletion via API');
+      debugPrint('Old image will remain accessible: $oldImageUrl');
     }
     
     // ImgBB doesn't support deletion via API
@@ -89,8 +89,8 @@ class HybridImageStorageService {
     if (oldImageUrl == null || oldImageUrl.isEmpty) return;
     
     if (kDebugMode) {
-      print('Note: ImgBB does not support image deletion via API');
-      print('Old image will remain accessible: $oldImageUrl');
+      debugPrint('Note: ImgBB does not support image deletion via API');
+      debugPrint('Old image will remain accessible: $oldImageUrl');
     }
     
     // ImgBB doesn't support deletion via API

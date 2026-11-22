@@ -65,17 +65,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           title: 'Account',
                           children: [
                             _buildSettingsTile(
-                              icon: Icons.person_outline,
-                              title: 'Profile Settings',
-                              subtitle: 'Edit your profile information',
-                              onTap: () {
-                                if (widget.onNavigateToProfile != null) {
-                                  widget.onNavigateToProfile!();
-                                }
-                              },
-                              theme: theme,
-                            ),
-                            _buildSettingsTile(
                               icon: Icons.security,
                               title: 'Privacy & Security',
                               subtitle: 'Manage your privacy settings',
@@ -310,7 +299,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Adult content enabled'),
-              backgroundColor: ThemeService().warningColor,
             ),
           );
         }
@@ -324,7 +312,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Adult content disabled'),
-            backgroundColor: context.colors.finished,
           ),
         );
       }

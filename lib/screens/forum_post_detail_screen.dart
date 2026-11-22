@@ -105,7 +105,6 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: const Text('Reply saved to cloud successfully!'),
-            backgroundColor: Theme.of(context).colorScheme.primary,
           ),
         );
       }
@@ -114,8 +113,7 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to save reply to cloud: $e'),
-            backgroundColor: Theme.of(context).colorScheme.error,
+            content: Text("Couldn't save reply to cloud. Try again."),
           ),
         );
       }
@@ -175,8 +173,7 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to toggle like: $e'),
-            backgroundColor: Theme.of(context).colorScheme.error,
+            content: Text("Couldn't update the like. Try again."),
           ),
         );
       }
@@ -225,7 +222,6 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Failed to delete ${post.isReply ? 'reply' : 'post'}: $e'),
-              backgroundColor: Theme.of(context).colorScheme.error,
             ),
           );
         }
@@ -252,6 +248,7 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
         iconTheme: IconThemeData(color: theme.colorScheme.onSurface),
         actions: [
           IconButton(
+            tooltip: 'Refresh',
             onPressed: _loadPostAndReplies,
             icon: Icon(Icons.refresh, color: theme.colorScheme.onSurface),
           ),
@@ -441,6 +438,7 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
               Row(
                 children: [
                   IconButton(
+                    tooltip: 'Like',
                     onPressed: () => _toggleLike(post),
                     icon: Icon(
                       isLiked ? Icons.favorite : Icons.favorite_border,
@@ -547,6 +545,7 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
               Row(
                 children: [
                   IconButton(
+                    tooltip: 'Like',
                     onPressed: () => _toggleLike(reply),
                     icon: Icon(
                       isLiked ? Icons.favorite : Icons.favorite_border,
@@ -645,6 +644,7 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
                   ),
                 )
               : IconButton(
+                  tooltip: 'Send',
                   onPressed: _replyController.text.trim().isNotEmpty ? _submitReply : null,
                   icon: Icon(
                     Icons.send,

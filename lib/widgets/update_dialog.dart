@@ -424,7 +424,6 @@ class _UpdateDialogState extends State<UpdateDialog> with TickerProviderStateMix
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: const Text('Update downloaded successfully!'),
-              backgroundColor: context.colors.finished,
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
@@ -444,8 +443,7 @@ class _UpdateDialogState extends State<UpdateDialog> with TickerProviderStateMix
         
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Download failed: $e'),
-            backgroundColor: context.colors.error,
+            content: Text("Couldn't download the update. Try again."),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
@@ -461,8 +459,7 @@ class _UpdateDialogState extends State<UpdateDialog> with TickerProviderStateMix
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not open GitHub: $e'),
-            backgroundColor: context.colors.warning,
+            content: Text("Couldn't open GitHub. Try again."),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),

@@ -84,7 +84,6 @@ class ThemeConstants {
   static SnackBar getSnackBar(String message, {Color? backgroundColor}) {
     return SnackBar(
       content: Text(message),
-      backgroundColor: backgroundColor,
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(borderRadius),

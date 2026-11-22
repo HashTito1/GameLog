@@ -16,7 +16,7 @@ class ImagePickerService {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error picking image: $e')),
+          SnackBar(content: Text("Couldn't open that image. Try another one.")),
         );
       }
       return null;
@@ -35,7 +35,7 @@ class ImagePickerService {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error taking photo: $e')),
+          SnackBar(content: Text("Couldn't take a photo. Try again.")),
         );
       }
       return null;

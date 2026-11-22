@@ -42,7 +42,6 @@ class _ForumAdminScreenState extends State<ForumAdminScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('Creating backup from cloud...'),
-          backgroundColor: Theme.of(context).colorScheme.primary,
         ),
       );
 
@@ -52,7 +51,6 @@ class _ForumAdminScreenState extends State<ForumAdminScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Backup created: ${backupData.length} posts'),
-            backgroundColor: Theme.of(context).colorScheme.primary,
           ),
         );
       }
@@ -60,8 +58,7 @@ class _ForumAdminScreenState extends State<ForumAdminScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Backup failed: $e'),
-            backgroundColor: Theme.of(context).colorScheme.error,
+            content: Text("Couldn't back up. Try again."),
           ),
         );
       }
@@ -87,6 +84,7 @@ class _ForumAdminScreenState extends State<ForumAdminScreen> {
         iconTheme: IconThemeData(color: theme.colorScheme.onSurface),
         actions: [
           IconButton(
+            tooltip: 'Refresh',
             onPressed: _loadCloudStatus,
             icon: Icon(Icons.refresh, color: theme.colorScheme.onSurface),
           ),

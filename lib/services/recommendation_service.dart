@@ -32,16 +32,16 @@ class RecommendationService {
       // 3. Update recommendation statistics
 
       if (kDebugMode) {
-        print('Game $gameId recommended to friend $friendId by ${currentUser.id}');
+        debugPrint('Game $gameId recommended to friend $friendId by ${currentUser.id}');
         if (message != null) {
-          print('Message: $message');
+          debugPrint('Message: $message');
         }
       }
 
       return true;
     } catch (e) {
       if (kDebugMode) {
-        print('Error recommending game: $e');
+        debugPrint('Error recommending game: $e');
       }
       return false;
     }
@@ -76,7 +76,7 @@ class RecommendationService {
           similarGames.addAll(filteredGames);
         } catch (e) {
           if (kDebugMode) {
-            print('Error fetching games for genre $genre: $e');
+            debugPrint('Error fetching games for genre $genre: $e');
           }
         }
       }
@@ -106,7 +106,7 @@ class RecommendationService {
           result.addAll(additionalGames);
         } catch (e) {
           if (kDebugMode) {
-            print('Error fetching popular games for similar games: $e');
+            debugPrint('Error fetching popular games for similar games: $e');
           }
         }
       }
@@ -114,7 +114,7 @@ class RecommendationService {
       return result;
     } catch (e) {
       if (kDebugMode) {
-        print('Error getting similar games: $e');
+        debugPrint('Error getting similar games: $e');
       }
       return [];
     }
@@ -156,7 +156,7 @@ class RecommendationService {
       return recommendations.take(limit).toList();
     } catch (e) {
       if (kDebugMode) {
-        print('Error getting personalized recommendations: $e');
+        debugPrint('Error getting personalized recommendations: $e');
       }
       return await _getFallbackRecommendations(limit);
     }
@@ -247,7 +247,7 @@ class RecommendationService {
         }
       } catch (e) {
         if (kDebugMode) {
-          print('Error fetching games for genre $genre: $e');
+          debugPrint('Error fetching games for genre $genre: $e');
         }
       }
     }
@@ -266,7 +266,7 @@ class RecommendationService {
         }
       } catch (e) {
         if (kDebugMode) {
-          print('Error fetching recent popular games: $e');
+          debugPrint('Error fetching recent popular games: $e');
         }
       }
     }
@@ -294,7 +294,7 @@ class RecommendationService {
       return uniqueRecommendations.values.take(limit).toList();
     } catch (e) {
       if (kDebugMode) {
-        print('Error getting fallback recommendations: $e');
+        debugPrint('Error getting fallback recommendations: $e');
       }
       return [];
     }
@@ -313,7 +313,7 @@ class RecommendationService {
       return [];
     } catch (e) {
       if (kDebugMode) {
-        print('Error getting friend recommendations: $e');
+        debugPrint('Error getting friend recommendations: $e');
       }
       return [];
     }
@@ -331,7 +331,7 @@ class RecommendationService {
       };
     } catch (e) {
       if (kDebugMode) {
-        print('Error getting recommendation stats: $e');
+        debugPrint('Error getting recommendation stats: $e');
       }
       return {
         'totalRecommendations': 0,
