@@ -1,0 +1,8 @@
+<!doctype html><body><script>
+const q=new URLSearchParams(location.search), s=+q.get('s'), img=new Image();
+img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=s;
+const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,s,s);
+document.body.textContent='PNG:'+c.toDataURL('image/png');};
+fetch(q.get('f')).then(r=>r.text()).catch(()=>null);
+img.src=q.get('f');
+</script></body>

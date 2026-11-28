@@ -56,7 +56,7 @@ class AuthScaffold extends StatelessWidget {
   }
 }
 
-/// The spine mark on its own.
+/// The cartridge mark on its own.
 class GameLogMark extends StatelessWidget {
   const GameLogMark({super.key, this.size = 28});
 
@@ -66,20 +66,15 @@ class GameLogMark extends StatelessWidget {
   Widget build(BuildContext context) {
     return ExcludeSemantics(
       child: SizedBox(
-        width: size * 30 / 28,
+        width: size * 52 / 58,
         height: size,
-        child: FittedBox(
-          child: SizedBox(
-              width: 30,
-              height: 28,
-              child: CustomPaint(painter: _SpineMarkPainter(context.colors))),
-        ),
+        child: CustomPaint(painter: _CartridgeMarkPainter(context.colors)),
       ),
     );
   }
 }
 
-/// The spine mark and wordmark.
+/// The cartridge mark and wordmark.
 class GameLogBrand extends StatelessWidget {
   const GameLogBrand({super.key});
 
@@ -92,9 +87,9 @@ class GameLogBrand extends StatelessWidget {
       child: Row(
         children: [
           SizedBox(
-            width: 30,
-            height: 28,
-            child: CustomPaint(painter: _SpineMarkPainter(c)),
+            width: 26,
+            height: 29,
+            child: CustomPaint(painter: _CartridgeMarkPainter(c)),
           ),
           const SizedBox(width: 10),
           Text('GameLog',
@@ -105,29 +100,67 @@ class GameLogBrand extends StatelessWidget {
   }
 }
 
-class _SpineMarkPainter extends CustomPainter {
-  _SpineMarkPainter(this.c);
+/// The cartridge mark: a game cartridge with a half-filled rating star on
+/// its label. Drawn on a 52 x 58 grid, the same shape as the app icon.
+class _CartridgeMarkPainter extends CustomPainter {
+  _CartridgeMarkPainter(this.c);
   final GameLogColors c;
+
+  static const double _w = 52, _h = 58;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final r = const Radius.circular(1.5);
-    canvas.drawRRect(
-        RRect.fromLTRBR(1, 6, 8, 26, r), Paint()..color = c.playing);
-    canvas.drawRRect(
-        RRect.fromLTRBR(10, 2, 17, 26, r), Paint()..color = c.save);
+    canvas.scale(size.width / _w, size.height / _h);
+
+    final body = Path()
+      ..moveTo(6, 0)
+      ..lineTo(40, 0)
+      ..lineTo(52, 12)
+      ..lineTo(52, 54)
+      ..arcToPoint(const Offset(48, 58), radius: const Radius.circular(4))
+      ..lineTo(6, 58)
+      ..arcToPoint(const Offset(0, 52), radius: const Radius.circular(6))
+      ..lineTo(0, 6)
+      ..arcToPoint(const Offset(6, 0), radius: const Radius.circular(6))
+      ..close();
+    // The label is a window onto whatever the mark sits on.
+    final label = Path()
+      ..addRRect(RRect.fromLTRBR(7, 19, 45, 52, const Radius.circular(3)));
+    canvas.drawPath(Path.combine(PathOperation.difference, body, label),
+        Paint()..color = c.save);
+
+    final grip = Paint()..color = c.onSave.withValues(alpha: 0.3);
+    for (final y in [5.0, 11.0]) {
+      canvas.drawRRect(
+          RRect.fromLTRBR(7, y, 29, y + 3, const Radius.circular(1.5)), grip);
+    }
+
+    // Star, centred on the label.
+    const pts = [
+      54.0, 24.0, 62.9, 42.1, 82.9, 45.0, 68.4, 59.1, 71.8, 79.0,
+      54.0, 69.6, 36.2, 79.0, 39.6, 59.1, 25.1, 45.0, 45.1, 42.1,
+    ];
+    final star = Path();
+    for (var i = 0; i < pts.length; i += 2) {
+      final x = 26 + (pts[i] - 54) * 0.48;
+      final y = 35.5 + (pts[i + 1] - 51.5) * 0.48;
+      i == 0 ? star.moveTo(x, y) : star.lineTo(x, y);
+    }
+    star.close();
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.9
+      ..strokeJoin = StrokeJoin.round;
+    canvas.drawPath(star, stroke..color = c.label);
     canvas.save();
-    canvas.translate(20, 26);
-    canvas.rotate(-0.24);
-    canvas.drawRRect(
-        RRect.fromLTRBR(0, -18, 7, 0, r), Paint()..color = c.finished);
+    canvas.clipRect(const Rect.fromLTRB(0, 0, 26, _h));
+    canvas.drawPath(star, Paint()..color = c.save);
+    canvas.drawPath(star, stroke..color = c.save);
     canvas.restore();
-    canvas.drawRRect(RRect.fromLTRBR(0, 26, 30, 28, const Radius.circular(1)),
-        Paint()..color = c.ledge);
   }
 
   @override
-  bool shouldRepaint(_SpineMarkPainter old) => old.c != c;
+  bool shouldRepaint(_CartridgeMarkPainter old) => old.c != c;
 }
 
 /// A short row of game spines on a ledge. Decoration that says what the app
