@@ -46,7 +46,6 @@ class UpdateService {
   static const String _githubApiUrl = 'https://api.github.com/repos';
   static const String _repoOwner = 'HashTito1'; // GitHub username
   static const String _repoName = 'GameLog'; // Repository name
-  static const String _branch = 'Update-test-branch'; // The test branch to check for updates
   
   // Update check preferences
   static const String _lastUpdateCheckKey = 'last_update_check';
@@ -521,25 +520,35 @@ class UpdateService {
           return null;
         }
 
-        // Find the latest release from test branch or latest release
+        // The newest published release by version number. Drafts and
+        // pre-releases are skipped, so an old beta can never hide an update.
         Map<String, dynamic>? latestRelease;
-        for (final release in releases) {
-          if (release['target_commitish'] == _branch || release['prerelease'] == true) {
-            latestRelease = release;
-            break;
+        for (final r in releases.cast<Map<String, dynamic>>()) {
+          if (r['draft'] == true || r['prerelease'] == true) continue;
+          final tag = r['tag_name'] as String? ?? '';
+          if (!RegExp(r'^v?\d+(\.\d+){1,2}$').hasMatch(tag)) continue;
+          if (latestRelease == null ||
+              _isNewerVersion(tag, '0', latestRelease['tag_name'] as String, '0')) {
+            latestRelease = r;
           }
         }
-        
-        // If no test branch release found, use the latest release
-        if (latestRelease == null && releases.isNotEmpty) {
-          latestRelease = releases.first;
-        }
-        
         if (latestRelease == null) {
           debugPrint('❌ No suitable releases found');
           return null;
         }
-        
+
+        // Pick the APK built for this phone's processor.
+        final apks = ((latestRelease['assets'] as List<dynamic>?) ?? [])
+            .cast<Map<String, dynamic>>()
+            .where((a) => (a['name'] as String? ?? '').endsWith('.apk'))
+            .toList();
+        final abi = _deviceAbi();
+        final apk = apks.firstWhere(
+          (a) => (a['name'] as String).contains(abi),
+          orElse: () => apks.isNotEmpty ? apks.first : <String, dynamic>{},
+        );
+        latestRelease = {...latestRelease, 'assets': apk.isEmpty ? [] : [apk]};
+
         final updateInfo = UpdateInfo.fromJson(latestRelease);
         
         // Compare versions to determine if update is available
@@ -601,6 +610,16 @@ Since this is a demo mode, please visit our GitHub repository to download the la
       releaseDate: DateTime.now().subtract(const Duration(days: 1)),
       isUpdateAvailable: true, // Force show update for demo
     );
+  }
+
+  /// The APK name part for this phone's processor. Dart's version string
+  /// ends with the platform, e.g. `on "android_arm64"`.
+  static String _deviceAbi() {
+    final v = Platform.version;
+    if (v.contains('android_x64')) return 'x86_64';
+    if (v.contains('android_arm64')) return 'arm64-v8a';
+    if (v.contains('android_arm')) return 'armeabi-v7a';
+    return 'arm64-v8a';
   }
 
   /// Compare version strings to determine if an update is available
