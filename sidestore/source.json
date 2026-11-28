@@ -18,6 +18,14 @@
       "category": "entertainment",
       "versions": [
         {
+          "version": "1.5.0",
+          "date": "2026-11-28",
+          "localizedDescription": "GameLog 1.5.0. See the release notes on GitHub.",
+          "downloadURL": "https://github.com/HashTito1/GameLog/releases/download/v1.5.0/GameLog-1.5.0.ipa",
+          "size": 14489936,
+          "minOSVersion": "14.0"
+        },
+        {
           "version": "1.4.1",
           "date": "2026-11-28",
           "localizedDescription": "GameLog 1.4.1. See the release notes on GitHub.",
