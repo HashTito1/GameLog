@@ -194,3 +194,43 @@ test("saving a rating on a game not yet on your shelf succeeds", async () => {
 test("the old library write without userId was refused (the bug)", async () => {
   await assertFails(setDoc(doc(as(bob), "user_library", `${bob}_98`), { userRating: 3.5 }, { merge: true }));
 });
+
+// -------------------------------- editing a rating saved by an older app version
+async function seedLegacy(owner, gameId) {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    // Older versions wrote these without a userId field.
+    await setDoc(doc(db, "user_library", `${owner}_${gameId}`), { userRating: 2 });
+    await setDoc(doc(db, "user_ratings", `${owner}_${gameId}`), { gameId, rating: 2 });
+    await setDoc(doc(db, "game_ratings", `${owner}_${gameId}`), { gameId, rating: 2 });
+    await setDoc(doc(db, "users", owner, "ratings", gameId), { rating: 2 });
+  });
+}
+test("editing a rating saved before userId was stored succeeds", async () => {
+  await seedLegacy(bob, "77");
+  const db = as(bob);
+  const { writeBatch } = await import("firebase/firestore");
+  const batch = writeBatch(db);
+  const rating = { id: `${bob}_77`, userId: bob, gameId: "77", rating: 4.5 };
+  batch.set(doc(db, "users", bob, "ratings", "77"), rating, { merge: true });
+  batch.set(doc(db, "user_ratings", `${bob}_77`), rating, { merge: true });
+  batch.set(doc(db, "users", bob, "library", "77"), { id: `${bob}_77`, userId: bob, gameId: "77", userRating: 4.5 }, { merge: true });
+  batch.set(doc(db, "user_library", `${bob}_77`), { id: `${bob}_77`, userId: bob, gameId: "77", userRating: 4.5 }, { merge: true });
+  await assertSucceeds(batch.commit());
+  await assertSucceeds(setDoc(doc(db, "game_ratings", `${bob}_77`), rating, { merge: true }));
+});
+test("you can read and delete your own old entries", async () => {
+  await seedLegacy(bob, "77");
+  await assertSucceeds(getDoc(doc(as(bob), "user_library", `${bob}_77`)));
+  await assertSucceeds(deleteDoc(doc(as(bob), "game_ratings", `${bob}_77`)));
+  await assertSucceeds(deleteDoc(doc(as(bob), "user_ratings", `${bob}_77`)));
+});
+test("ATTACK: someone else's old entries stay closed", async () => {
+  await seedLegacy(bob, "77");
+  await assertFails(getDoc(doc(as(carol), "user_library", `${bob}_77`)));
+  await assertFails(setDoc(doc(as(carol), "user_library", `${bob}_77`), { userId: carol, userRating: 1 }, { merge: true }));
+  await assertFails(setDoc(doc(as(carol), "game_ratings", `${bob}_77`), { userId: carol, rating: 1 }, { merge: true }));
+  await assertFails(deleteDoc(doc(as(carol), "user_ratings", `${bob}_77`)));
+  // Claiming an old entry still has to stamp your own userId on it.
+  await assertFails(setDoc(doc(as(bob), "game_ratings", `${bob}_77`), { userId: alice, rating: 1 }, { merge: true }));
+});
