@@ -1,0 +1,97 @@
+# Builds an unsigned GameLog .ipa on a Mac, attaches it to a GitHub release,
+# and adds it to the SideStore source (sidestore/source.json) so people who
+# added the source get the update inside SideStore.
+#
+# Runs when a release is published. To add an .ipa to an existing release,
+# run it by hand from the Actions tab and enter the release tag.
+name: iOS build
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to attach the .ipa to (for example v1.4.1)
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-build
+  cancel-in-progress: false
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.9
+          channel: stable
+          cache: true
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Generate the Podfile and set the minimum iOS version
+        run: |
+          flutter build ios --config-only --release --no-codesign
+          sed -i '' "s/^# *platform :ios.*/platform :ios, '13.0'/" ios/Podfile
+          grep -n "platform :ios" ios/Podfile
+
+      - name: Build
+        run: flutter build ios --release --no-codesign
+
+      - name: Package the .ipa
+        id: ipa
+        run: |
+          VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
+          NAME="GameLog-${VERSION}.ipa"
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry "$NAME" Payload
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "size=$(stat -f%z "$NAME")" >> "$GITHUB_OUTPUT"
+          ls -l "$NAME"
+
+      - name: Attach to the release
+        run: gh release upload "$TAG" "${{ steps.ipa.outputs.name }}" --clobber
+
+      - name: Update the SideStore source
+        env:
+          VERSION: ${{ steps.ipa.outputs.version }}
+          SIZE: ${{ steps.ipa.outputs.size }}
+          URL: https://github.com/${{ github.repository }}/releases/download/${{ env.TAG }}/${{ steps.ipa.outputs.name }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, datetime
+          path = "sidestore/source.json"
+          src = json.load(open(path))
+          app = src["apps"][0]
+          entry = {
+              "version": os.environ["VERSION"],
+              "date": datetime.date.today().isoformat(),
+              "localizedDescription": f"GameLog {os.environ['VERSION']}. See the release notes on GitHub.",
+              "downloadURL": os.environ["URL"],
+              "size": int(os.environ["SIZE"]),
+              "minOSVersion": "14.0",
+          }
+          app["versions"] = [entry] + [v for v in app["versions"] if v["version"] != entry["version"]]
+          json.dump(src, open(path, "w"), indent=2)
+          open(path, "a").write("\n")
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add sidestore/source.json
+          git diff --cached --quiet || git commit -m "SideStore source: GameLog ${VERSION}"
+          git push origin HEAD:main

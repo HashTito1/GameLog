@@ -59,8 +59,8 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyDQts7qHoxy9M473Lq-3t94nRdpabOHx8s',
-    appId: '1:107025039640:ios:3d8a03c53ea39b2c979e6d',
+    apiKey: 'AIzaSyAbBEoPSqNeLDyoBZbKsuzvYxnelK2sylE',
+    appId: '1:107025039640:ios:8d131758f4ef93bd979e6d',
     messagingSenderId: '107025039640',
     projectId: 'gamelog-app-95a2e',
     storageBucket: 'gamelog-app-95a2e.firebasestorage.app',

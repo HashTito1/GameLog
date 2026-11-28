@@ -68,8 +68,9 @@ class UpdateService {
 
   /// Automatically check for updates and show dialog if needed
   Future<void> checkForUpdatesAndShowDialog(BuildContext context, {bool forceCheck = false}) async {
-    // Updates are Android APKs; the web version is always current.
-    if (kIsWeb) return;
+    // Updates are Android APKs. The web version is always current, and
+    // iPhone users update through SideStore.
+    if (kIsWeb || !Platform.isAndroid) return;
     try {
       // Check if we should skip this check
       if (!forceCheck && !await _shouldCheckForUpdates()) {

@@ -1,0 +1,23 @@
+{
+  "name": "GameLog",
+  "identifier": "io.github.hashtito1.gamelog.source",
+  "sourceURL": "https://raw.githubusercontent.com/HashTito1/GameLog/main/sidestore/source.json",
+  "subtitle": "Log, rate and review the games you play.",
+  "website": "https://github.com/HashTito1/GameLog",
+  "tintColor": "#F5C842",
+  "iconURL": "https://raw.githubusercontent.com/HashTito1/GameLog/main/design/logo/out/play-store-icon-512.png",
+  "apps": [
+    {
+      "name": "GameLog",
+      "bundleIdentifier": "com.gamelog.app",
+      "developerName": "HashTito1",
+      "subtitle": "Log, rate and review the games you play.",
+      "localizedDescription": "Keep a shelf of the games you're playing, have finished or want to play. Rate them in half stars, write reviews, and see what your friends are playing.",
+      "iconURL": "https://raw.githubusercontent.com/HashTito1/GameLog/main/design/logo/out/play-store-icon-512.png",
+      "tintColor": "#F5C842",
+      "category": "entertainment",
+      "versions": []
+    }
+  ],
+  "news": []
+}
