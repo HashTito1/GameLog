@@ -677,38 +677,10 @@ Since this is a demo mode, please visit our GitHub repository to download the la
       }
 
       debugPrint('📥 Starting download from: $downloadUrl');
-      onStatusChange?.call('Checking download URL...');
-      
-      // Verify URL is accessible first
-      final headResponse = await http.head(Uri.parse(downloadUrl)).timeout(
-        const Duration(seconds: 10),
-      );
-      
-      if (headResponse.statusCode != 200) {
-        debugPrint('❌ Download URL not accessible: ${headResponse.statusCode}');
-        onStatusChange?.call('Download URL not accessible');
-        await openReleasesPage();
-        return false;
-      }
-      
-      onStatusChange?.call('Requesting permissions...');
-      
-      // Request storage permission
-      final permission = await Permission.storage.request();
-      if (!permission.isGranted) {
-        debugPrint('❌ Storage permission denied');
-        onStatusChange?.call('Storage permission denied');
-        return false;
-      }
-
-      // Get download directory
-      final directory = await getExternalStorageDirectory();
-      if (directory == null) {
-        debugPrint('❌ Could not access storage directory');
-        onStatusChange?.call('Could not access storage');
-        return false;
-      }
-
+      // The APK goes in the app's own folder, which needs no storage
+      // permission. (Android 13+ refuses the old storage permission to every
+      // app, which is why updates used to stop here.)
+      final directory = await getExternalStorageDirectory() ?? await getApplicationCacheDirectory();
       final filePath = '${directory.path}/gamelog_update.apk';
       final file = File(filePath);
 
@@ -722,7 +694,8 @@ Since this is a demo mode, please visit our GitHub repository to download the la
       
       if (response.statusCode != 200) {
         debugPrint('❌ Download failed: ${response.statusCode}');
-        onStatusChange?.call('Download failed: ${response.statusCode}');
+        onStatusChange?.call("Couldn't download the update. Opening the download page instead.");
+        client.close();
         await openReleasesPage();
         return false;
       }
@@ -763,14 +736,18 @@ Since this is a demo mode, please visit our GitHub repository to download the la
         onProgress?.call(1.0);
 
         // Install the APK
-        await _installApk(filePath);
+        if (!await _installApk(filePath)) {
+          onStatusChange?.call('Allow GameLog to install apps in the screen that opened, then tap Update again.');
+          return false;
+        }
         onStatusChange?.call('Installation started');
         return true;
         
       } catch (e) {
         await sink.close();
         debugPrint('❌ Download error: $e');
-        onStatusChange?.call('Download error: $e');
+        onStatusChange?.call('The download stopped. Opening the download page instead.');
+        await openReleasesPage();
         return false;
       } finally {
         client.close();
@@ -786,24 +763,23 @@ Since this is a demo mode, please visit our GitHub repository to download the la
   }
 
   /// Install APK file (Android only)
-  Future<void> _installApk(String filePath) async {
+  /// Opens Android's installer for the downloaded APK. Returns false if
+  /// GameLog isn't allowed to install apps yet (Android then shows the
+  /// setting to allow it).
+  Future<bool> _installApk(String filePath) async {
     try {
-      // Request install permission for Android 8.0+
-      if (Platform.isAndroid) {
-        final permission = await Permission.requestInstallPackages.request();
-        if (!permission.isGranted) {
-          debugPrint('❌ Install permission denied');
-          return;
-        }
+      final permission = await Permission.requestInstallPackages.request();
+      if (!permission.isGranted) {
+        debugPrint('❌ Install permission denied');
+        return false;
       }
-
-      // Use platform channel to install APK
       const platform = MethodChannel('com.example.gamelog/update');
       await platform.invokeMethod('installApk', {'filePath': filePath});
+      return true;
     } catch (e) {
       debugPrint('❌ Error installing APK: $e');
-      // Fallback: open file manager to let user install manually
       await _openFileManager(filePath);
+      return true;
     }
   }
 
