@@ -234,3 +234,31 @@ test("ATTACK: someone else's old entries stay closed", async () => {
   // Claiming an old entry still has to stamp your own userId on it.
   await assertFails(setDoc(doc(as(bob), "game_ratings", `${bob}_77`), { userId: alice, rating: 1 }, { merge: true }));
 });
+
+// --------------------------------------------------------------- Steam import
+test("you can save and read your own Steam connection", async () => {
+  const ref = doc(as(bob), "users", bob, "private", "steam");
+  await assertSucceeds(setDoc(ref, { steamId: "76561197960287930", linkToken: "t" }));
+  await assertSucceeds(getDoc(ref));
+  await assertSucceeds(deleteDoc(ref));
+});
+test("ATTACK: someone else's Steam connection stays private", async () => {
+  await env.withSecurityRulesDisabled((ctx) =>
+    setDoc(doc(ctx.firestore(), "users", bob, "private", "steam"), { steamId: "76561197960287930", linkToken: "t" }),
+  );
+  await assertFails(getDoc(doc(as(carol), "users", bob, "private", "steam")));
+  await assertFails(setDoc(doc(as(carol), "users", bob, "private", "steam"), { steamId: "1", linkToken: "x" }));
+  await assertFails(deleteDoc(doc(as(carol), "users", bob, "private", "steam")));
+  await assertFails(getDoc(doc(anon(), "users", bob, "private", "steam")));
+});
+test("importing Steam games writes both library copies with hours", async () => {
+  const db = as(bob);
+  const { writeBatch } = await import("firebase/firestore");
+  const batch = writeBatch(db);
+  const entry = { id: `${bob}_1942`, userId: bob, gameId: "1942", status: "completed", steamAppId: 292030, steamMinutes: 6120 };
+  batch.set(doc(db, "users", bob, "library", "1942"), entry, { merge: true });
+  batch.set(doc(db, "user_library", `${bob}_1942`), entry, { merge: true });
+  await assertSucceeds(batch.commit());
+  // Updating hours later on an existing entry.
+  await assertSucceeds(setDoc(doc(db, "user_library", `${bob}_1942`), { userId: bob, steamMinutes: 7000 }, { merge: true }));
+});

@@ -193,6 +193,27 @@ class IGDBService {
 
   static int _unix(DateTime d) => d.millisecondsSinceEpoch ~/ 1000;
 
+  /// Loads many games by IGDB ID (used by the Steam import). Unknown IDs are
+  /// skipped. Sent in small batches to stay under the proxy's query limit.
+  Future<List<Game>> getGamesByIds(List<String> ids) async {
+    final clean = ids.where((id) => int.tryParse(id) != null).toSet().toList();
+    final games = <Game>[];
+    for (var i = 0; i < clean.length; i += 200) {
+      final batch = clean.sublist(i, i + 200 > clean.length ? clean.length : i + 200);
+      final response = await http.post(
+        Uri.parse('$_baseUrl/games'),
+        headers: await _authHeaders(),
+        body: '$_listFields where id = (${batch.join(',')}); limit 500;',
+      );
+      if (response.statusCode != 200) {
+        throw Exception('IGDB request failed with status ${response.statusCode}');
+      }
+      final results = json.decode(response.body) as List<dynamic>;
+      games.addAll(results.map((g) => _parseGameFromIGDB(g as Map<String, dynamic>)));
+    }
+    return games;
+  }
+
   /// Runs one IGDB games query. `where` is combined with the standard filters
   /// (has a cover, not an edition of another game, adult themes off unless
   /// enabled) into a single where clause, which IGDB requires.

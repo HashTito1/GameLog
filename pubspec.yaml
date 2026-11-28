@@ -25,6 +25,7 @@ dependencies:
   package_info_plus: ^8.0.0
   url_launcher: ^6.2.1
   permission_handler: ^11.1.0
+  flutter_web_auth_2: ^6.1.0
 
 dev_dependencies:
   flutter_test:

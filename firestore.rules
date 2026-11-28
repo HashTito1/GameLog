@@ -92,6 +92,12 @@ service cloud.firestore {
         allow read, write: if isSelf(userId);
       }
 
+      // Private settings only the user can see, such as their Steam
+      // connection (private/steam: Steam ID and link token).
+      match /private/{docId} {
+        allow read, write: if isSelf(userId);
+      }
+
       match /playlists/{playlistId} {
         allow read: if isSelf(userId)
           || (signedIn() && resource != null && resource.data.isPublic == true);

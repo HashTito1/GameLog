@@ -8,3 +8,6 @@ FIREBASE_PROJECT_ID = "gamelog-app-95a2e"
 # Secrets (not stored here):
 #   npx wrangler secret put IGDB_CLIENT_ID
 #   npx wrangler secret put IGDB_CLIENT_SECRET
+#   npx wrangler secret put IMGBB_API_KEY
+#   npx wrangler secret put STEAM_API_KEY
+#   npx wrangler secret put STEAM_LINK_SECRET

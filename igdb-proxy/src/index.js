@@ -11,11 +11,17 @@
  * It also uploads profile pictures and banners to ImgBB at POST /upload-image,
  * so the ImgBB key stays here instead of in the app.
  *
+ * Steam linking and library import live in steam.js, under /steam/*.
+ *
  * Secrets:  npx wrangler secret put IGDB_CLIENT_ID
  *           npx wrangler secret put IGDB_CLIENT_SECRET
  *           npx wrangler secret put IMGBB_API_KEY
+ *           npx wrangler secret put STEAM_API_KEY
+ *           npx wrangler secret put STEAM_LINK_SECRET   (any random 32+ characters)
  * Variable: FIREBASE_PROJECT_ID (in wrangler.toml)
  */
+
+import * as steam from "./steam.js";
 
 const IGDB_BASE = "https://api.igdb.com/v4";
 // Only the endpoints the app uses. Add to this list when the app needs more.
@@ -200,6 +206,18 @@ async function uploadImage(request, env) {
   });
 }
 
+/** Runs an IGDB query from inside the Worker and returns the parsed JSON. */
+async function igdbJson(env, endpoint, query) {
+  let token = await getAppToken(env);
+  let res = await callIgdb(env, endpoint, query, token);
+  if (res.status === 401) {
+    token = await getAppToken(env, { forceRefresh: true });
+    res = await callIgdb(env, endpoint, query, token);
+  }
+  if (!res.ok) throw new Error(`IGDB ${endpoint} returned HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return res.json();
+}
+
 // ---------------------------------------------------------------------------
 
 export default {
@@ -207,23 +225,42 @@ export default {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
+
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/^\/+|\/+$/g, "");
+    const steamCtx = { env, json, igdb: (e, q) => igdbJson(env, e, q), callbackUrl: `${url.origin}/steam/callback` };
+
+    // Steam sends the browser back here after sign-in (no Firebase token on this one).
+    if (path === "steam/callback" && request.method === "GET") {
+      if (!env.STEAM_LINK_SECRET) return json(503, { error: "Steam isn't set up yet." });
+      return steam.finishLink(request, steamCtx);
+    }
+
     if (request.method !== "POST") {
       return json(405, { error: "Use POST." });
     }
 
-    const endpoint = new URL(request.url).pathname.replace(/^\/+/, "").split("/")[0];
+    const isSteam = path === "steam/start" || path === "steam/library";
+    const endpoint = path.split("/")[0];
     const isUpload = endpoint === "upload-image";
-    if (!isUpload && !ALLOWED_ENDPOINTS.has(endpoint)) {
+    if (!isSteam && !isUpload && !ALLOWED_ENDPOINTS.has(endpoint)) {
       return json(404, { error: `Unknown IGDB endpoint "${endpoint}".` });
     }
 
     // Only signed-in GameLog users may use the proxy.
     const match = (request.headers.get("Authorization") || "").match(/^Bearer (.+)$/);
     if (!match) return json(401, { error: isUpload ? "Sign in to upload images." : "Sign in to load games." });
+    let claims;
     try {
-      await verifyFirebaseIdToken(match[1], env.FIREBASE_PROJECT_ID);
+      claims = await verifyFirebaseIdToken(match[1], env.FIREBASE_PROJECT_ID);
     } catch {
       return json(401, { error: "Your session expired. Sign in again." });
+    }
+
+    if (isSteam) {
+      if (!env.STEAM_API_KEY || !env.STEAM_LINK_SECRET) return json(503, { error: "Steam isn't set up yet." });
+      const ctx = { ...steamCtx, uid: claims.sub };
+      return path === "steam/start" ? steam.startLink(ctx) : steam.library(request, ctx);
     }
 
     if (isUpload) return uploadImage(request, env);

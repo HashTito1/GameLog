@@ -15,6 +15,8 @@ import '../widgets/tab_title_bar.dart';
 import 'main_screen.dart';
 import '../widgets/cover_card.dart';
 import '../theme/gamelog_type.dart';
+import '../services/steam_service.dart';
+import 'settings/steam_screen.dart';
 class LibraryScreen extends StatefulWidget {
   final String? initialPlaylistId;
   
@@ -89,7 +91,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
     }
 
     try {
-      final library = await LibraryService.instance.getUserLibrary(currentUser.uid);
+      final library = await LibraryService.instance.getUserLibrary(currentUser.uid, limit: 1000);
       final stats = await LibraryService.instance.getUserLibraryStats(currentUser.uid);
       
       // Debug: Print each game's status
@@ -224,6 +226,16 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
               icon: const Icon(Icons.search),
               label: const Text('Find a game'),
             ),
+            if (SteamService.isSupported) ...[
+              const SizedBox(height: GameLogSpace.s),
+              TextButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context) => const SteamScreen()),
+                ),
+                icon: const Icon(Icons.sports_esports_outlined),
+                label: const Text('Import from Steam'),
+              ),
+            ],
           ],
         ),
       ),
@@ -1508,7 +1520,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
           ),
         ),
         SizedBox(
-          height: cardWidth * 4 / 3 + 62,
+          height: cardWidth * 4 / 3 + 80,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: GameLogSpace.gutter),
@@ -1528,10 +1540,15 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
     final gameCoverImage = (gameData['gameCoverImage'] ?? '') as String;
     final userRating = (gameData['userRating'] ?? 0.0).toDouble();
     final gameId = (gameData['gameId'] ?? '') as String;
+    final steamMinutes = ((gameData['steamMinutes'] ?? 0) as num).toInt();
 
     return Semantics(
       button: true,
-      label: userRating > 0 ? '$gameTitle, you rated it $userRating' : gameTitle,
+      label: [
+        gameTitle,
+        if (userRating > 0) 'you rated it $userRating',
+        if (steamMinutes > 0) '${formatPlaytime(steamMinutes)} played on Steam',
+      ].join(', '),
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(GameLogRadius.small),
@@ -1560,6 +1577,16 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                     Icon(Icons.star_rounded, color: c.save, size: 13),
                     const SizedBox(width: 2),
                     Text('You: ${userRating.toStringAsFixed(1)}', style: TextStyle(fontSize: GameLogType.label + 1, color: c.muted)),
+                  ],
+                ),
+              ],
+              if (steamMinutes > 0) ...[
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    Icon(Icons.schedule, color: c.muted, size: 12),
+                    const SizedBox(width: 3),
+                    Text(formatPlaytime(steamMinutes), style: TextStyle(fontSize: GameLogType.label + 1, color: c.muted)),
                   ],
                 ),
               ],
@@ -1631,6 +1658,7 @@ class _CategoryGamesScreen extends StatelessWidget {
     final userRating = (gameData['userRating'] ?? 0.0).toDouble();
     final userReview = gameData['userReview'];
     final gameId = gameData['gameId'] ?? '';
+    final steamMinutes = ((gameData['steamMinutes'] ?? 0) as num).toInt();
 
     return GestureDetector(
       onTap: () {
@@ -1735,6 +1763,13 @@ class _CategoryGamesScreen extends StatelessWidget {
                           ),
                         ),
                       ],
+                    ),
+                  ],
+                  if (steamMinutes > 0) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      '${formatPlaytime(steamMinutes)} on Steam',
+                      style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
                     ),
                   ],
                   if (userReview != null && userReview.isNotEmpty) ...[

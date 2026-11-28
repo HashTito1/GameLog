@@ -6,6 +6,7 @@ import '../../services/event_bus.dart';
 import '../../services/firebase_auth_service.dart';
 import '../../services/library_service.dart';
 import '../../services/rating_service.dart';
+import '../../services/steam_service.dart' show formatPlaytime;
 import '../../services/user_data_service.dart';
 import '../../theme/gamelog_colors.dart';
 import '../../theme/gamelog_type.dart';
@@ -174,6 +175,8 @@ class LibraryStatusButton extends StatefulWidget {
 
 class _LibraryStatusButtonState extends State<LibraryStatusButton> {
   String? _status;
+  int _steamMinutes = 0;
+  DateTime? _steamLastPlayed;
   bool _loading = true;
   bool _saving = false;
   StreamSubscription? _sub;
@@ -208,6 +211,9 @@ class _LibraryStatusButtonState extends State<LibraryStatusButton> {
     if (!mounted) return;
     setState(() {
       _status = normalizeStatus(entry?['status'] as String?);
+      _steamMinutes = ((entry?['steamMinutes'] ?? 0) as num).toInt();
+      final last = entry?['steamLastPlayed'] as num?;
+      _steamLastPlayed = last == null ? null : DateTime.fromMillisecondsSinceEpoch(last.toInt());
       _loading = false;
     });
   }
@@ -224,6 +230,7 @@ class _LibraryStatusButtonState extends State<LibraryStatusButton> {
     setState(() {
       _saving = true;
       _status = next; // show the change straight away
+      if (next == null) _steamMinutes = 0;
     });
     try {
       if (next == null) {
@@ -263,7 +270,7 @@ class _LibraryStatusButtonState extends State<LibraryStatusButton> {
               : Icon(icon, color: color, size: 22),
         );
 
-    return SizedBox(
+    final button = SizedBox(
       width: double.infinity,
       height: 52,
       child: AnimatedSwitcher(
@@ -308,7 +315,41 @@ class _LibraryStatusButtonState extends State<LibraryStatusButton> {
               ),
       ),
     );
+    if (_steamMinutes <= 0) return button;
+    final last = _steamLastPlayed;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        button,
+        const SizedBox(height: GameLogSpace.s),
+        Row(
+          children: [
+            Icon(Icons.schedule, size: 16, color: c.muted),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                [
+                  '${formatPlaytime(_steamMinutes)} on Steam',
+                  if (last != null) 'last played ${_shortDate(last)}',
+                ].join(' · '),
+                style: TextStyle(fontSize: GameLogType.meta, color: c.muted),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
   }
+}
+
+String _shortDate(DateTime d) {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  final now = DateTime.now();
+  final days = DateTime(now.year, now.month, now.day).difference(DateTime(d.year, d.month, d.day)).inDays;
+  if (days <= 0) return 'today';
+  if (days == 1) return 'yesterday';
+  if (days < 7) return '$days days ago';
+  return d.year == now.year ? '${d.day} ${months[d.month - 1]}' : '${d.day} ${months[d.month - 1]} ${d.year}';
 }
 
 // ---------------------------------------------------------------------------

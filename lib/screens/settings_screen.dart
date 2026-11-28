@@ -8,6 +8,7 @@ import 'settings/notification_settings_screen.dart';
 import 'settings/theme_settings_screen.dart';
 import 'settings/help_support_screen.dart';
 import 'settings/about_screen.dart';
+import 'settings/steam_screen.dart';
 
 import 'package:gamelog/theme/gamelog_colors.dart';
 class SettingsScreen extends StatefulWidget {
@@ -73,6 +74,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   MaterialPageRoute(
                                     builder: (context) => const PrivacySettingsScreen(),
                                   ),
+                                );
+                              },
+                              theme: theme,
+                            ),
+                            _buildSettingsTile(
+                              icon: Icons.sports_esports_outlined,
+                              title: 'Steam',
+                              subtitle: 'Import your games and hours played',
+                              onTap: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(builder: (context) => const SteamScreen()),
                                 );
                               },
                               theme: theme,
