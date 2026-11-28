@@ -60,13 +60,47 @@ class FirebaseAuthService extends ChangeNotifier {
 
   // Load user data from storage and sync with Firebase
   Future<void> _loadUserData(User firebaseUser) async {
+    // Firebase says this person is signed in, so they are. Set a basic user
+    // straight away: if loading the extras below fails (slow connection, old
+    // saved data), they stay signed in instead of landing on the login screen.
+    final email = firebaseUser.email ?? '';
+    if (_currentUser?.id != firebaseUser.uid) {
+      _currentUser = AuthUser(
+        id: firebaseUser.uid,
+        email: email,
+        username: _generateUsername(email.isEmpty ? firebaseUser.uid : email),
+        displayName: firebaseUser.displayName ?? _generateDisplayName(email.isEmpty ? 'Player' : email),
+        createdAt: firebaseUser.metadata.creationTime ?? DateTime.now(),
+        lastLoginAt: DateTime.now(),
+        isEmailVerified: firebaseUser.emailVerified,
+        preferences: UserPreferences(),
+      );
+      notifyListeners();
+    }
+
     try {
-      // Get user data from local storage
-      final userData = await StorageService.getUserByEmail(firebaseUser.email!);
-      
+      // Get user data from local storage. Saved data from an older version
+      // may not read cleanly; then start from the Firebase details instead.
+      Map<String, dynamic>? userData;
+      try {
+        userData = await StorageService.getUserByEmail(email);
+        if (userData != null && userData['id'] != firebaseUser.uid) userData = null;
+      } catch (e) {
+        debugPrint('Ignoring unreadable saved user data: $e');
+        userData = null;
+      }
+
+      AuthUser? saved;
       if (userData != null) {
+        try {
+          saved = AuthUser.fromJson(userData);
+        } catch (e) {
+          debugPrint('Ignoring unreadable saved user data: $e');
+        }
+      }
+      if (saved != null) {
         // User exists in local storage
-        _currentUser = AuthUser.fromJson(userData).copyWith(
+        _currentUser = saved.copyWith(
           isEmailVerified: firebaseUser.emailVerified,
           lastLoginAt: DateTime.now(),
         );
@@ -74,9 +108,9 @@ class FirebaseAuthService extends ChangeNotifier {
         // Create new user from Firebase data
         _currentUser = AuthUser(
           id: firebaseUser.uid,
-          email: firebaseUser.email!,
-          username: _generateUsername(firebaseUser.email!),
-          displayName: firebaseUser.displayName ?? _generateDisplayName(firebaseUser.email!),
+          email: email,
+          username: _currentUser!.username,
+          displayName: _currentUser!.displayName,
           createdAt: firebaseUser.metadata.creationTime ?? DateTime.now(),
           lastLoginAt: DateTime.now(),
           isEmailVerified: firebaseUser.emailVerified,
@@ -314,7 +348,10 @@ class FirebaseAuthService extends ChangeNotifier {
       );
 
       if (credential.user != null) {
-        // User data will be loaded automatically via _onAuthStateChanged
+        // Load straight away. Firebase sends no new sign-in event when the
+        // same person was still signed in, which used to leave the app on
+        // the login screen.
+        await _loadUserData(credential.user!);
         return true;
       }
       
