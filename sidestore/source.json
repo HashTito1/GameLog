@@ -16,7 +16,16 @@
       "iconURL": "https://raw.githubusercontent.com/HashTito1/GameLog/main/design/logo/out/play-store-icon-512.png",
       "tintColor": "#F5C842",
       "category": "entertainment",
-      "versions": []
+      "versions": [
+        {
+          "version": "1.4.1",
+          "date": "2026-11-28",
+          "localizedDescription": "GameLog 1.4.1. See the release notes on GitHub.",
+          "downloadURL": "https://github.com/HashTito1/GameLog/releases/download/v1.4.1/GameLog-1.4.1.ipa",
+          "size": 14388181,
+          "minOSVersion": "14.0"
+        }
+      ]
     }
   ],
   "news": []
