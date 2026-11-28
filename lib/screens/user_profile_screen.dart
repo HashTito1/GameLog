@@ -43,6 +43,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   int _realTimeFollowing = 0;
   StreamSubscription? _followersSubscription;
   StreamSubscription? _followingSubscription;
+  StreamSubscription? _amFollowingSubscription;
 
   @override
   void initState() {
@@ -55,6 +56,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   void dispose() {
     _followersSubscription?.cancel();
     _followingSubscription?.cancel();
+    _amFollowingSubscription?.cancel();
     super.dispose();
   }
 
@@ -76,6 +78,20 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         });
       }
     });
+
+    // Whether I follow this person, live (also right after tapping Follow).
+    final me = FirebaseAuth.instance.currentUser?.uid;
+    if (me != null && me != widget.userId) {
+      _amFollowingSubscription = FirebaseFirestore.instance
+          .collection('users')
+          .doc(me)
+          .collection('following')
+          .doc(widget.userId)
+          .snapshots()
+          .listen((doc) {
+        if (mounted && !_isLoadingFollow) setState(() => _isFollowing = doc.exists);
+      });
+    }
   }
 
   void _loadData() async {
@@ -126,9 +142,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         } else {
           setState(() {
             _userData = userData;
-            // Initialize real-time counters with current data
-            _realTimeFollowers = userData['followers'] ?? 0;
-            _realTimeFollowing = userData['following'] ?? 0;
           });
           debugPrint('User data loaded successfully');
           debugPrint('Display name: ${userData['displayName']}');
@@ -1470,51 +1483,33 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   Future<void> _toggleFollow() async {
-    setState(() => _isLoadingFollow = true);
-    
+    final wasFollowing = _isFollowing;
+    setState(() {
+      _isLoadingFollow = true;
+      _isFollowing = !wasFollowing; // show it straight away
+    });
     try {
-      if (_isFollowing) {
+      if (wasFollowing) {
         await FollowService.unfollowUser(widget.userId);
-        setState(() => _isFollowing = false);
-        // Update real-time counter immediately for better UX
-        setState(() => _realTimeFollowers = _realTimeFollowers - 1);
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Unfollowed successfully'),
-            ),
-          );
-        }
       } else {
         await FollowService.followUser(widget.userId);
-        setState(() => _isFollowing = true);
-        // Update real-time counter immediately for better UX
-        setState(() => _realTimeFollowers = _realTimeFollowers + 1);
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Following successfully'),
-            ),
-          );
-        }
       }
+      // The follower count updates itself from the live listener.
     } catch (e) {
-      // Revert the optimistic update on error
-      if (_isFollowing) {
-        setState(() => _realTimeFollowers = _realTimeFollowers + 1);
-      } else {
-        setState(() => _realTimeFollowers = _realTimeFollowers - 1);
-      }
-      
+      debugPrint('Follow change failed: $e');
       if (mounted) {
+        setState(() => _isFollowing = wasFollowing);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to ${_isFollowing ? 'unfollow' : 'follow'}: $e'),
+            content: Text(wasFollowing
+                ? "Couldn't unfollow. Check your connection and try again."
+                : "Couldn't follow. Check your connection and try again."),
           ),
         );
       }
     } finally {
-      setState(() => _isLoadingFollow = false);
+      if (mounted) setState(() => _isLoadingFollow = false);
     }
   }
+
 }

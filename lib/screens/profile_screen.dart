@@ -1,3 +1,4 @@
+import 'dart:async';
 import '../widgets/cover_card.dart';
 import '../theme/gamelog_type.dart';
 import 'dart:io';
@@ -38,10 +39,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // Track expanded playlists
   Set<String> _expandedPlaylists = <String>{};
 
+  int? _liveFollowers;
+  int? _liveFollowing;
+  StreamSubscription? _followersSub;
+  StreamSubscription? _followingSub;
+
   @override
   void initState() {
     super.initState();
     _loadData();
+    final uid = FirebaseAuthService.instance.currentUser?.uid;
+    if (uid != null) {
+      _followersSub = UserDataService.getUserFollowersStream(uid).listen((ids) {
+        if (mounted) setState(() => _liveFollowers = ids.length);
+      });
+      _followingSub = UserDataService.getUserFollowingStream(uid).listen((ids) {
+        if (mounted) setState(() => _liveFollowing = ids.length);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _followersSub?.cancel();
+    _followingSub?.cancel();
+    super.dispose();
   }
 
   void _loadData() async {
@@ -1078,8 +1100,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final profileImage = _userData?['profileImage'] ?? '';
     final bannerImage = _userData?['bannerImage'] ?? '';
     final gamesPlayed = _userData?['gamesPlayed'] ?? 0;
-    final followers = _userData?['followers'] ?? 0;
-    final following = _userData?['following'] ?? 0;
+    final followers = _liveFollowers ?? _userData?['followers'] ?? 0;
+    final following = _liveFollowing ?? _userData?['following'] ?? 0;
 
     // Debug: Print extracted values
     debugPrint('Extracted username: $username, displayName: $displayName');

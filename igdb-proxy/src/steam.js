@@ -13,7 +13,9 @@
  * Library:
  *   App:   POST /steam/library  { "linkToken": "…" }  (Firebase token)
  *   -> { steamId, profile, private, games: [{ appId, name, minutes, minutes2w,
- *        lastPlayed, igdbId }] }
+ *        lastPlayed, igdbId, online }] }
+ *   `online` is true for games that are played online with others and never
+ *   really finish (MMOs, battle royales, multiplayer-only games).
  *
  * Secrets: STEAM_API_KEY (from steamcommunity.com/dev/apikey), STEAM_LINK_SECRET
  */
@@ -176,6 +178,45 @@ export async function matchIgdbGames(appIds, igdb) {
   return out;
 }
 
+// IGDB game modes: 1 single player, 2 multiplayer, 5 MMO, 6 battle royale.
+// IGDB genres: 4 fighting, 5 shooter, 10 racing, 14 sport, 36 MOBA.
+const LOBBY_GENRES = new Set([4, 5, 10, 14, 36]);
+
+/**
+ * True for games people keep playing online rather than finish: MMOs and
+ * battle royales, multiplayer-only games (not co-op story games), MOBAs, and
+ * shooters, sports, racing and fighting games with big online lobbies.
+ * Takes an IGDB game with game_modes, genres and multiplayer_modes.
+ */
+export function isOnlineGame(game) {
+  const modes = new Set(game?.game_modes || []);
+  const genres = new Set(game?.genres || []);
+  const mm = game?.multiplayer_modes || [];
+  const lobby = Math.max(0, ...mm.map((m) => Math.max(m.onlinemax || 0, m.onlinecoopmax || 0)));
+  const storyCoop = mm.some((m) => m.campaigncoop);
+  if (modes.has(5) || modes.has(6)) return true;
+  if (genres.has(36)) return true;
+  if (modes.has(2) && !modes.has(1) && !storyCoop) return true;
+  if (modes.has(2) && lobby >= 8 && [...genres].some((g) => LOBBY_GENRES.has(g))) return true;
+  return false;
+}
+
+/** Returns the set of IGDB game IDs that are online multiplayer games. */
+export async function findOnlineGames(gameIds, igdb) {
+  const out = new Set();
+  const ids = [...new Set(gameIds)];
+  for (let i = 0; i < ids.length; i += IGDB_BATCH) {
+    const batch = ids.slice(i, i + IGDB_BATCH).map(Number);
+    const rows = await igdb(
+      "games",
+      "fields game_modes,genres,multiplayer_modes.onlinemax,multiplayer_modes.onlinecoopmax,multiplayer_modes.campaigncoop; " +
+        `where id = (${batch.join(",")}); limit 500;`,
+    );
+    for (const r of rows || []) if (isOnlineGame(r)) out.add(r.id);
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------------------
 // Route handlers. `ctx` = { env, json, uid (when signed in), igdb, callbackUrl }
 // ---------------------------------------------------------------------------
@@ -232,6 +273,13 @@ export async function library(request, ctx) {
     const lib = await fetchSteamLibrary(ctx.env, link.sid);
     const matches = lib.games.length ? await matchIgdbGames(lib.games.map((g) => g.appId), ctx.igdb) : new Map();
     for (const g of lib.games) g.igdbId = matches.get(g.appId) ?? null;
+    let online = new Set();
+    try {
+      online = await findOnlineGames([...matches.values()], ctx.igdb);
+    } catch (e) {
+      console.warn(`Couldn't check game modes: ${e}`); // import still works without it
+    }
+    for (const g of lib.games) g.online = g.igdbId != null && online.has(g.igdbId);
     lib.games.sort((a, b) => b.minutes - a.minutes);
     return ctx.json(200, { steamId: link.sid, ...lib });
   } catch (e) {

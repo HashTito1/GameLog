@@ -17,6 +17,10 @@ class SteamGame {
   final DateTime? lastPlayed;
   final String? igdbId;
 
+  /// Played online with others and never really finished (MMOs, battle
+  /// royales, multiplayer-only games). These go on the shelf as Playing.
+  final bool online;
+
   const SteamGame({
     required this.appId,
     required this.name,
@@ -24,6 +28,7 @@ class SteamGame {
     required this.minutes2w,
     required this.lastPlayed,
     required this.igdbId,
+    this.online = false,
   });
 
   factory SteamGame.fromJson(Map<String, dynamic> j) {
@@ -35,6 +40,7 @@ class SteamGame {
       minutes2w: (j['minutes2w'] as num?)?.toInt() ?? 0,
       lastPlayed: last > 0 ? DateTime.fromMillisecondsSinceEpoch(last * 1000) : null,
       igdbId: j['igdbId'] == null ? null : '${j['igdbId']}',
+      online: j['online'] == true,
     );
   }
 
@@ -277,6 +283,31 @@ class SteamService {
     await _commit(writes);
     await _linkRef(uid).set({'lastSyncAt': now}, SetOptions(merge: true));
     return writes.length ~/ 2;
+  }
+
+  /// How often hours refresh on their own while the app is in use.
+  static const autoSyncEvery = Duration(hours: 3);
+  bool _autoSyncRunning = false;
+
+  /// Refreshes Steam hours quietly if Steam is connected and the last update
+  /// is older than [autoSyncEvery]. Safe to call often (app start, resume).
+  /// Returns true if hours were updated.
+  Future<bool> autoSyncIfDue(String uid) async {
+    if (!isSupported || _autoSyncRunning) return false;
+    _autoSyncRunning = true;
+    try {
+      final link = await getLink(uid);
+      if (link == null) return false;
+      final last = link.lastSync;
+      if (last != null && DateTime.now().difference(last) < autoSyncEvery) return false;
+      await syncHours(uid, link);
+      return true;
+    } catch (e) {
+      debugPrint('Steam auto-update skipped: $e'); // try again next time
+      return false;
+    } finally {
+      _autoSyncRunning = false;
+    }
   }
 
   Future<void> _commit(List<(DocumentReference<Map<String, dynamic>>, Map<String, dynamic>)> writes) async {

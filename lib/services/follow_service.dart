@@ -23,6 +23,9 @@ class FollowService {
         throw Exception('Cannot follow yourself');
       }
 
+      // Already following (double tap, second device): nothing to do.
+      if (await isFollowing(targetUserId)) return;
+
       final batch = _firestore.batch();
       final now = DateTime.now();
 
@@ -80,6 +83,9 @@ class FollowService {
       if (currentUser == null) {
         throw Exception('User not authenticated');
       }
+
+      // Not following any more: nothing to undo, counts stay right.
+      if (!await isFollowing(targetUserId)) return;
 
       final batch = _firestore.batch();
 

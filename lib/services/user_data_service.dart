@@ -1278,36 +1278,27 @@ class UserDataService {
   // ========== REAL-TIME SOCIAL DATA STREAMS ==========
 
   /// Get real-time stream of user's followers
+  /// IDs of the people following [userId], live. Counts the follower
+  /// records themselves, so the number is always right.
   static Stream<List<String>> getUserFollowersStream(String userId) {
     return _firestore
         .collection(_usersCollection)
         .doc(userId)
+        .collection('followers')
         .snapshots()
-        .map((doc) {
-      if (doc.exists) {
-        final data = doc.data() as Map<String, dynamic>;
-        final followersList = data['followersList'] as List<dynamic>?;
-        return followersList?.cast<String>() ?? [];
-      }
-      return <String>[];
-    });
+        .map((snap) => snap.docs.map((d) => d.id).toList());
   }
 
-  /// Get real-time stream of user's following
+  /// IDs of the people [userId] follows, live.
   static Stream<List<String>> getUserFollowingStream(String userId) {
     return _firestore
         .collection(_usersCollection)
         .doc(userId)
+        .collection('following')
         .snapshots()
-        .map((doc) {
-      if (doc.exists) {
-        final data = doc.data() as Map<String, dynamic>;
-        final followingList = data['followingList'] as List<dynamic>?;
-        return followingList?.cast<String>() ?? [];
-      }
-      return <String>[];
-    });
+        .map((snap) => snap.docs.map((d) => d.id).toList());
   }
+
 
   /// Get real-time stream of user's social stats (followers and following counts)
   static Stream<Map<String, int>> getUserSocialStatsStream(String userId) {

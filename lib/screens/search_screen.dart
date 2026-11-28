@@ -17,6 +17,9 @@ class SearchScreen extends StatefulWidget {
   State<SearchScreen> createState() => _SearchScreenState();
 }
 
+/// The full year slider range, meaning "any year".
+final RangeValues anyYear = RangeValues(1980, DateTime.now().year.toDouble() + 2);
+
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounceTimer;
@@ -25,9 +28,9 @@ class _SearchScreenState extends State<SearchScreen> {
   // Filter options
   String _selectedGenre = 'all';
   String _selectedPlatform = 'all';
-  String _selectedOrdering = '-rating'; // Default to rating for better results
+  String _selectedOrdering = 'relevance';
   RangeValues _metacriticRange = const RangeValues(0, 100);
-  RangeValues _releasedYearRange = RangeValues(2020, DateTime.now().year.toDouble() + 2); // Focus on recent games including upcoming
+  RangeValues _releasedYearRange = anyYear;
 
   @override
   void initState() {
@@ -49,7 +52,9 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Future<void> _searchGames(String query) async {
-    if (query.isEmpty) {
+    query = query.trim();
+    // With filters on, an empty search browses the filtered games.
+    if (query.isEmpty && !_filtersOn) {
       setState(() {
         _searchResults = [];
         _isLoading = false;
@@ -58,59 +63,28 @@ class _SearchScreenState extends State<SearchScreen> {
     }
 
     setState(() => _isLoading = true);
-
+    final years = _releasedYearRange;
+    final rating = _metacriticRange;
     try {
-      // Get adult content preference
       final adultContentEnabled = await ContentFilterService.instance.isAdultContentEnabled();
-      
-      // Enhanced search with better ordering for popular/recent results
       final games = await IGDBService.instance.searchGames(
         query,
-        limit: 40, // Get more results for better sorting
+        limit: 30,
         genres: _selectedGenre != 'all' ? [_selectedGenre] : null,
+        platformIds: _selectedPlatform != 'all' ? [int.parse(_selectedPlatform)] : null,
         ordering: _selectedOrdering,
+        yearFrom: years.start > anyYear.start ? years.start.round() : null,
+        yearTo: years.end < anyYear.end ? years.end.round() : null,
+        minRating: rating.start,
+        maxRating: rating.end,
+        includeAdultContent: adultContentEnabled,
       );
-      
-      // Apply content filtering
-      List<Game> filteredGames = games;
-      if (!adultContentEnabled) {
-        filteredGames = games.where((game) {
-          // Basic content filtering based on title and description
-          final title = game.title.toLowerCase();
-          final description = game.description.toLowerCase();
-          
-          const adultKeywords = [
-            'adult', 'erotic', 'nsfw', 'mature', 'sexual', 'nude', 'xxx', '18+', 'hentai'
-          ];
-          
-          return !adultKeywords.any((keyword) => 
-            title.contains(keyword) || description.contains(keyword)
-          );
-        }).toList();
-      }
-
-      // Enhanced result prioritization: popular and recent games first
-      filteredGames.sort((a, b) {
-        // First priority: rating (popular games)
-        final ratingDiff = b.averageRating.compareTo(a.averageRating);
-        if (ratingDiff != 0) return ratingDiff;
-        
-        // Second priority: release year (recent games)
-        final yearA = int.tryParse(a.releaseDate) ?? 0;
-        final yearB = int.tryParse(b.releaseDate) ?? 0;
-        final yearDiff = yearB.compareTo(yearA);
-        if (yearDiff != 0) return yearDiff;
-        
-        // Third priority: review count (more reviewed = more popular)
-        return b.totalReviews.compareTo(a.totalReviews);
+      // A newer search may have started while this one ran.
+      if (!mounted || _searchController.text.trim() != query) return;
+      setState(() {
+        _searchResults = games;
+        _isLoading = false;
       });
-      
-      if (mounted) {
-        setState(() {
-          _searchResults = filteredGames.take(20).toList(); // Limit final results
-          _isLoading = false;
-        });
-      }
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -118,7 +92,7 @@ class _SearchScreenState extends State<SearchScreen> {
           _isLoading = false;
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Couldn't search. Check your connection and try again.")),
+          const SnackBar(content: Text("Couldn't search. Check your connection and try again.")),
         );
       }
     }
@@ -128,9 +102,9 @@ class _SearchScreenState extends State<SearchScreen> {
     setState(() {
       _selectedGenre = 'all';
       _selectedPlatform = 'all';
-      _selectedOrdering = '-rating';
+      _selectedOrdering = 'relevance';
       _metacriticRange = const RangeValues(0, 100);
-      _releasedYearRange = RangeValues(2020, DateTime.now().year.toDouble() + 2);
+      _releasedYearRange = anyYear;
     });
     _searchGames(_searchController.text);
   }
@@ -235,7 +209,11 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  bool get _filtersOn => _selectedGenre != 'all' || _selectedPlatform != 'all';
+  bool get _filtersOn =>
+      _selectedGenre != 'all' ||
+      _selectedPlatform != 'all' ||
+      _metacriticRange != const RangeValues(0, 100) ||
+      _releasedYearRange != anyYear;
 
   Widget _buildSearchContent(ThemeData theme) {
     if (_searchController.text.trim().isEmpty) {
@@ -463,23 +441,23 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
 
   final List<Map<String, String>> _platformOptions = [
     {'label': 'All Platforms', 'value': 'all'},
-    {'label': 'PC', 'value': '4'},
-    {'label': 'PlayStation 5', 'value': '187'},
-    {'label': 'PlayStation 4', 'value': '18'},
-    {'label': 'Xbox Series X/S', 'value': '186'},
-    {'label': 'Xbox One', 'value': '1'},
-    {'label': 'Nintendo Switch', 'value': '7'},
-    {'label': 'iOS', 'value': '3'},
-    {'label': 'Android', 'value': '21'},
+    {'label': 'PC', 'value': '6'},
+    {'label': 'PlayStation 5', 'value': '167'},
+    {'label': 'PlayStation 4', 'value': '48'},
+    {'label': 'Xbox Series X/S', 'value': '169'},
+    {'label': 'Xbox One', 'value': '49'},
+    {'label': 'Nintendo Switch', 'value': '130'},
+    {'label': 'iOS', 'value': '39'},
+    {'label': 'Android', 'value': '34'},
   ];
 
   final List<Map<String, String>> _orderingOptions = [
-    {'label': 'Best Match', 'value': '-rating'},
-    {'label': 'Most Popular', 'value': '-added'},
-    {'label': 'Newest First', 'value': '-released'},
-    {'label': 'Highest Rated', 'value': '-metacritic'},
-    {'label': 'Name A-Z', 'value': 'name'},
-    {'label': 'Name Z-A', 'value': '-name'},
+    {'label': 'Best match', 'value': 'relevance'},
+    {'label': 'Most popular', 'value': 'popular'},
+    {'label': 'Newest first', 'value': 'newest'},
+    {'label': 'Highest rated', 'value': 'rating'},
+    {'label': 'Name A–Z', 'value': 'name'},
+    {'label': 'Name Z–A', 'value': '-name'},
   ];
 
   @override
@@ -496,9 +474,9 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
     setState(() {
       _selectedGenre = 'all';
       _selectedPlatform = 'all';
-      _selectedOrdering = '-rating';
+      _selectedOrdering = 'relevance';
       _metacriticRange = const RangeValues(0, 100);
-      _releasedYearRange = RangeValues(2020, DateTime.now().year.toDouble() + 2);
+      _releasedYearRange = anyYear;
     });
   }
 
@@ -844,9 +822,9 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
           const SizedBox(height: 8),
           RangeSlider(
             values: _releasedYearRange,
-            min: 1990,
-            max: (DateTime.now().year + 2).toDouble(),
-            divisions: (DateTime.now().year + 2 - 1990),
+            min: anyYear.start,
+            max: anyYear.end,
+            divisions: (anyYear.end - anyYear.start).round(),
             activeColor: context.colors.label,
             inactiveColor: theme.colorScheme.outline.withValues(alpha: 0.3),
             labels: RangeLabels(

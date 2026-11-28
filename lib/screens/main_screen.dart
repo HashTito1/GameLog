@@ -8,6 +8,8 @@ import 'search_screen.dart';
 // Forum functionality disabled - keeping import commented
 // import 'forum_screen.dart';
 import '../services/update_service.dart';
+import '../services/steam_service.dart';
+import '../services/event_bus.dart';
 import '../widgets/shelf_nav_bar.dart';
 
 class MainScreen extends StatefulWidget {
@@ -17,7 +19,7 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => MainScreenState();
 }
 
-class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
+class MainScreenState extends State<MainScreen> with TickerProviderStateMixin, WidgetsBindingObserver {
   int _currentIndex = 0;
   late PageController _pageController;
   late AnimationController _animationController;
@@ -49,11 +51,29 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
           UpdateService.instance.checkForUpdatesAndShowDialog(context);
         }
       });
+      Future.delayed(const Duration(seconds: 5), _refreshSteam);
     });
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// Keeps Steam hours current: refreshes on start and when the app comes
+  /// back to the foreground, at most every few hours (see SteamService).
+  Future<void> _refreshSteam() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (!mounted || uid == null) return;
+    if (await SteamService.instance.autoSyncIfDue(uid)) {
+      EventBus.instance.fire(LibraryUpdatedEvent(userId: uid));
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refreshSteam();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _pageController.dispose();
     _animationController.dispose();
     super.dispose();

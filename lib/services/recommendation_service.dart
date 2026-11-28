@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../models/game.dart';
 import '../services/igdb_service.dart';
+import '../services/content_filter_service.dart';
 import '../services/firebase_auth_service.dart';
 import '../services/library_service.dart';
 
@@ -47,75 +48,13 @@ class RecommendationService {
     }
   }
 
-  /// Get similar games based on genres and tags
-  Future<List<Game>> getSimilarGames(String gameId, {int limit = 6}) async {
+  /// Games like this one, for the game page's "More like this" row.
+  Future<List<Game>> getSimilarGames(String gameId, {int limit = 10}) async {
     try {
-      // Get the original game details
-      final originalGame = await IGDBService.instance.getGameDetails(gameId);
-      if (originalGame == null) {
-        return [];
-      }
-
-      // Search for games with similar genres
-      List<Game> similarGames = [];
-      
-      // Try to find games with matching genres
-      for (final genre in originalGame.genres.take(2)) { // Use top 2 genres
-        try {
-          final genreGames = await IGDBService.instance.getGamesByGenre(
-            genre.toLowerCase().replaceAll(' ', '-').replaceAll('(', '').replaceAll(')', ''),
-            limit: 10,
-          );
-          
-          // Filter out the original game and add to similar games
-          final filteredGames = genreGames
-              .where((game) => game.id != gameId)
-              .take(3)
-              .toList();
-          
-          similarGames.addAll(filteredGames);
-        } catch (e) {
-          if (kDebugMode) {
-            debugPrint('Error fetching games for genre $genre: $e');
-          }
-        }
-      }
-
-      // Remove duplicates and limit results
-      final uniqueGames = <String, Game>{};
-      for (final game in similarGames) {
-        uniqueGames[game.id] = game;
-      }
-
-      final result = uniqueGames.values.take(limit).toList();
-      
-      // If we don't have enough similar games, fill with popular games
-      if (result.length < limit) {
-        try {
-          final popularGames = await IGDBService.instance.getPopularGames(
-            limit: limit - result.length + 5,
-          );
-          
-          final additionalGames = popularGames
-              .where((game) => 
-                  game.id != gameId && 
-                  !uniqueGames.containsKey(game.id))
-              .take(limit - result.length)
-              .toList();
-          
-          result.addAll(additionalGames);
-        } catch (e) {
-          if (kDebugMode) {
-            debugPrint('Error fetching popular games for similar games: $e');
-          }
-        }
-      }
-
-      return result;
+      final adult = await ContentFilterService.instance.isAdultContentEnabled();
+      return await IGDBService.instance.getSimilarGames(gameId, limit: limit, includeAdultContent: adult);
     } catch (e) {
-      if (kDebugMode) {
-        debugPrint('Error getting similar games: $e');
-      }
+      if (kDebugMode) debugPrint('Error getting similar games: $e');
       return [];
     }
   }

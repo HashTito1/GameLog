@@ -33,150 +33,100 @@ class IGDBService {
   }
 
   // Search games with filters and caching
+  /// Searches IGDB by name and/or filters.
+  ///
+  /// [platformIds] are IGDB platform IDs. [yearFrom]/[yearTo] limit the first
+  /// release year, [minRating]/[maxRating] the 0–100 critic+user rating
+  /// (games without a rating are kept unless [minRating] is above 0).
+  /// [ordering]: 'relevance', 'popular', 'newest', 'rating', 'name', '-name'.
+  /// With a name, IGDB returns matches by relevance; other orderings are then
+  /// applied to those matches.
   Future<List<Game>> searchGames(
     String query, {
     int limit = 20,
     List<String>? genres,
-    List<String>? platforms,
+    List<int>? platformIds,
     String? ordering,
-    String? dates,
-    double? metacriticMin,
-    double? metacriticMax,
+    int? yearFrom,
+    int? yearTo,
+    double? minRating,
+    double? maxRating,
+    bool includeAdultContent = false,
   }) async {
-    if (!isConfigured) {
-      throw Exception('IGDB API credentials not configured. Please set your Twitch Client ID and Access Token.');
+    final q = query.trim().replaceAll('"', '').replaceAll(r'\', '');
+    final cacheKey = [
+      'igdb_search2', q, genres?.join(','), platformIds?.join(','), ordering,
+      yearFrom, yearTo, minRating, maxRating, includeAdultContent,
+    ].join('_');
+    final cachedGames = await CacheService.getCachedGameList(cacheKey);
+    if (cachedGames != null && cachedGames.isNotEmpty) {
+      return cachedGames.take(limit).toList();
     }
 
-    try {
-      // Create a cache key based on search parameters
-      final cacheKey = 'igdb_search_$query${genres?.join(',') ?? ''}_${platforms?.join(',') ?? ''}_${ordering ?? ''}_${metacriticMin ?? 0}_${metacriticMax ?? 100}';
-      
-      // Try to get from cache first
-      final cachedGames = await CacheService.getCachedGameList(cacheKey);
-      if (cachedGames != null && cachedGames.isNotEmpty) {
-        return cachedGames.take(limit).toList();
-      }
+    final where = <String>[
+      'version_parent = null',
+      // Games, expansions, standalone expansions, remakes, remasters and
+      // expanded games. Leaves out DLC, bundles, mods, episodes and packs.
+      'game_type = (0,2,4,8,9,10)',
+      if (!includeAdultContent) 'themes != (42)',
+      if (genres != null && genres.isNotEmpty) 'genres.name = (${genres.map((g) => '"$g"').join(',')})',
+      if (platformIds != null && platformIds.isNotEmpty) 'platforms = (${platformIds.join(',')})',
+      if (yearFrom != null) 'first_release_date >= ${_unix(DateTime.utc(yearFrom))}',
+      if (yearTo != null) 'first_release_date < ${_unix(DateTime.utc(yearTo + 1))}',
+      if (minRating != null && minRating > 0) 'total_rating >= ${minRating.round()}',
+      if (maxRating != null && maxRating < 100) '(total_rating <= ${maxRating.round()} | total_rating = null)',
+      // Browsing without a name: only show games people know.
+      if (q.isEmpty) 'cover != null & total_rating_count > 5',
+    ];
+    final sort = switch (ordering) {
+      'newest' => 'first_release_date desc',
+      'rating' => 'total_rating desc',
+      'name' => 'name asc',
+      '-name' => 'name desc',
+      _ => 'total_rating_count desc',
+    };
+    final igdbQuery = '$_listFields '
+        '${q.isNotEmpty ? 'search "$q"; ' : ''}'
+        'where ${where.join(' & ')}; '
+        '${q.isEmpty ? 'sort $sort; ' : ''}'
+        'limit ${q.isEmpty ? limit : 50};';
 
-      // Build IGDB query - start with basic structure
-      String igdbQuery = '''
-        fields name, summary, cover.url, first_release_date, rating, rating_count, 
-               involved_companies.company.name, involved_companies.developer, involved_companies.publisher,
-               genres.name, platforms.name, screenshots.url;
-        limit $limit;
-      ''';
-
-      // Add search if query is provided
-      if (query.isNotEmpty) {
-        igdbQuery += 'search "$query"; ';
-      }
-
-      // Build where clause components
-      List<String> whereConditions = [];
-
-      // Add genre filter
-      if (genres != null && genres.isNotEmpty) {
-        final genreNames = genres.map((g) => '"$g"').join(',');
-        whereConditions.add('genres.name = ($genreNames)');
-      }
-
-      // Add platform filter
-      if (platforms != null && platforms.isNotEmpty) {
-        final platformNames = platforms.map((p) => '"$p"').join(',');
-        whereConditions.add('platforms.name = ($platformNames)');
-      }
-
-      // Add rating filter (IGDB uses 0-100 scale)
-      if (metacriticMin != null && metacriticMax != null) {
-        final minRating = (metacriticMin * 10).toInt(); // Convert to IGDB scale
-        final maxRating = (metacriticMax * 10).toInt();
-        whereConditions.add('rating >= $minRating & rating <= $maxRating');
-      }
-
-      // Combine where conditions
-      if (whereConditions.isNotEmpty) {
-        igdbQuery += 'where ${whereConditions.join(' & ')}; ';
-      }
-
-      // Add ordering (only if not using search)
-      if (query.isEmpty) {
-        if (ordering != null && ordering.isNotEmpty) {
-          switch (ordering) {
-            case '-rating':
-              igdbQuery += 'sort rating desc; ';
-              break;
-            case 'rating':
-              igdbQuery += 'sort rating asc; ';
-              break;
-            case '-release_date':
-              igdbQuery += 'sort first_release_date desc; ';
-              break;
-            case 'release_date':
-              igdbQuery += 'sort first_release_date asc; ';
-              break;
-            default:
-              igdbQuery += 'sort rating desc; ';
-          }
-        } else {
-          igdbQuery += 'sort rating desc; ';
-        }
-      }
-
-      final response = await http.post(
-        Uri.parse('$_baseUrl/games'),
-        headers: await _authHeaders(),
-        body: igdbQuery,
-      );
-
-      if (response.statusCode == 200) {
-        final List<dynamic> results = json.decode(response.body);
-        
-        if (results.isEmpty) {
-          return [];
-        }
-        
-        final games = results.map((gameData) => _parseGameFromIGDB(gameData)).toList();
-        
-        // Filter and deduplicate games for better quality first
-        final deduplicatedGames = _filterAndDeduplicateGames(games);
-        
-        // Enhanced filtering and sorting for better search results
-        List<Game> filteredGames = deduplicatedGames;
-        
-        if (query.isNotEmpty) {
-          // Filter and sort by relevance
-          filteredGames = deduplicatedGames.where((game) {
-            return _isRelevantGame(game, query);
-          }).toList();
-          
-          // Sort by relevance
-          filteredGames.sort((a, b) {
-            final aRelevance = _calculateRelevanceScore(a, query);
-            final bRelevance = _calculateRelevanceScore(b, query);
-            return bRelevance.compareTo(aRelevance);
-          });
-        }
-        
-        // Take only the most relevant results
-        final finalResults = filteredGames.take(limit).toList();
-        
-        // Cache the search results
-        await CacheService.cacheGameList(cacheKey, finalResults);
-        
-        // Also cache individual games
-        for (final game in finalResults.take(10)) {
-          await CacheService.cacheGame(game);
-        }
-        
-        return finalResults;
-      } else {
-        throw Exception('IGDB API request failed with status: ${response.statusCode}');
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        debugPrint('Error searching games: $e');
-      }
-      rethrow;
+    final response = await http.post(
+      Uri.parse('$_baseUrl/games'),
+      headers: await _authHeaders(),
+      body: igdbQuery,
+    );
+    if (response.statusCode != 200) {
+      if (kDebugMode) debugPrint('IGDB search failed (${response.statusCode}): ${response.body}');
+      throw Exception('IGDB API request failed with status: ${response.statusCode}');
     }
+    final results = json.decode(response.body) as List<dynamic>;
+    var games = _filterAndDeduplicateGames(
+      results.map((g) => _parseGameFromIGDB(g as Map<String, dynamic>)).toList(),
+    );
+
+    if (q.isNotEmpty) {
+      games = games.where((g) => _isRelevantGame(g, q)).toList();
+      final score = {for (final g in games) g.id: _calculateRelevanceScore(g, q)};
+      // Best name match first; among equally good matches, the better-known game.
+      int byRelevance(Game a, Game b) {
+        final r = score[b.id]!.compareTo(score[a.id]!);
+        return r != 0 ? r : b.totalReviews.compareTo(a.totalReviews);
+      }
+      int then(int first, Game a, Game b) => first != 0 ? first : byRelevance(a, b);
+      games.sort(switch (ordering) {
+        'popular' => (a, b) => then(b.totalReviews.compareTo(a.totalReviews), a, b),
+        'newest' => (a, b) => then((b.releasedAt ?? DateTime(0)).compareTo(a.releasedAt ?? DateTime(0)), a, b),
+        'rating' => (a, b) => then(b.averageRating.compareTo(a.averageRating), a, b),
+        'name' => (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+        '-name' => (a, b) => b.title.toLowerCase().compareTo(a.title.toLowerCase()),
+        _ => byRelevance,
+      });
+    }
+
+    final finalResults = games.take(limit).toList();
+    if (finalResults.isNotEmpty) await CacheService.cacheGameList(cacheKey, finalResults);
+    return finalResults;
   }
 
   // Get popular games with caching and pagination
@@ -192,6 +142,58 @@ class IGDBService {
       'genres.name, platforms.name;';
 
   static int _unix(DateTime d) => d.millisecondsSinceEpoch ~/ 1000;
+
+  /// "More like this": IGDB's own similar-games list for this game, falling
+  /// back to well-known games that share its genres and themes.
+  Future<List<Game>> getSimilarGames(String gameId, {int limit = 10, bool includeAdultContent = false}) async {
+    final id = int.tryParse(gameId);
+    if (id == null) return [];
+    final response = await http.post(
+      Uri.parse('$_baseUrl/games'),
+      headers: await _authHeaders(),
+      body: 'fields similar_games, genres, themes; where id = $id;',
+    );
+    if (response.statusCode != 200) {
+      throw Exception('IGDB request failed with status ${response.statusCode}');
+    }
+    final rows = json.decode(response.body) as List<dynamic>;
+    if (rows.isEmpty) return [];
+    final row = rows.first as Map<String, dynamic>;
+    List<int> ids(String key) => ((row[key] as List<dynamic>?) ?? []).map((e) => (e as num).toInt()).toList();
+
+    final results = <Game>[];
+    final similar = ids('similar_games');
+    if (similar.isNotEmpty) {
+      results.addAll(await _queryGames(
+        where: 'id = (${similar.join(',')})',
+        sort: 'total_rating_count desc',
+        limit: limit,
+        includeAdultContent: includeAdultContent,
+        cacheKey: 'similar_$id',
+      ));
+    }
+    if (results.length < limit) {
+      final genres = ids('genres');
+      final themes = ids('themes').where((t) => t != 42).toList();
+      if (genres.isNotEmpty) {
+        final taken = {id, ...results.map((g) => int.tryParse(g.id) ?? 0)};
+        final more = await _queryGames(
+          where: [
+            'genres = (${genres.join(',')})',
+            if (themes.isNotEmpty) 'themes = (${themes.join(',')})',
+            'id != (${taken.join(',')})',
+            'total_rating_count > 20',
+          ].join(' & '),
+          sort: 'total_rating_count desc',
+          limit: limit - results.length,
+          includeAdultContent: includeAdultContent,
+          cacheKey: 'similar_fill_$id',
+        );
+        results.addAll(more);
+      }
+    }
+    return results.where((g) => g.id != gameId).take(limit).toList();
+  }
 
   /// Loads many games by IGDB ID (used by the Steam import). Unknown IDs are
   /// skipped. Sent in small batches to stay under the proxy's query limit.

@@ -196,7 +196,8 @@ class _SteamScreenState extends State<SteamScreen> {
                   ),
                   const SizedBox(height: GameLogSpace.s),
                   Text(
-                    'Updates the Steam hours on games already on your shelf. Statuses and ratings don\'t change.',
+                    'Hours also update on their own every few hours while you use GameLog. '
+                    'Statuses and ratings never change.',
                     style: theme.textTheme.bodySmall?.copyWith(color: c.muted),
                   ),
                   const SizedBox(height: GameLogSpace.xxl),
@@ -263,7 +264,7 @@ class _SteamImportScreenState extends State<SteamImportScreen> {
   String? _error;
   bool _private = false;
   int _unmatched = 0;
-  List<_Row> _recent = [], _played = [], _unplayed = [], _onShelf = [];
+  List<_Row> _online = [], _recent = [], _played = [], _unplayed = [], _onShelf = [];
 
   @override
   void initState() {
@@ -289,12 +290,14 @@ class _SteamImportScreenState extends State<SteamImportScreen> {
       final onShelf = await _steam.libraryGameIds(uid);
       final games = {for (final g in await IGDBService.instance.getGamesByIds(matched.map((m) => m.igdbId!).toList())) g.id: g};
 
-      final recent = <_Row>[], played = <_Row>[], unplayed = <_Row>[], shelf = <_Row>[];
+      final online = <_Row>[], recent = <_Row>[], played = <_Row>[], unplayed = <_Row>[], shelf = <_Row>[];
       for (final s in matched) {
         final game = games[s.igdbId];
         if (game == null) continue;
         if (onShelf.contains(game.id)) {
           shelf.add(_Row(s, game, '', selected: true));
+        } else if (s.online && s.played) {
+          online.add(_Row(s, game, 'playing', selected: true));
         } else if (s.playedRecently) {
           recent.add(_Row(s, game, 'playing', selected: true));
         } else if (s.played) {
@@ -304,6 +307,7 @@ class _SteamImportScreenState extends State<SteamImportScreen> {
         }
       }
       setState(() {
+        _online = online;
         _recent = recent;
         _played = played;
         _unplayed = unplayed;
@@ -320,13 +324,13 @@ class _SteamImportScreenState extends State<SteamImportScreen> {
     }
   }
 
-  int get _newCount => [..._recent, ..._played, ..._unplayed].where((r) => r.selected).length;
+  int get _newCount => [..._online, ..._recent, ..._played, ..._unplayed].where((r) => r.selected).length;
 
   Future<void> _import() async {
     final uid = _uid;
     if (uid == null) return;
     final picks = [
-      for (final r in [..._recent, ..._played, ..._unplayed])
+      for (final r in [..._online, ..._recent, ..._played, ..._unplayed])
         if (r.selected) (steam: r.steam, game: r.game, status: r.status),
       for (final r in _onShelf) (steam: r.steam, game: r.game, status: ''),
     ];
@@ -400,7 +404,7 @@ class _SteamImportScreenState extends State<SteamImportScreen> {
           ]),
         ),
       );
-    } else if (_recent.isEmpty && _played.isEmpty && _unplayed.isEmpty && _onShelf.isEmpty) {
+    } else if (_online.isEmpty && _recent.isEmpty && _played.isEmpty && _unplayed.isEmpty && _onShelf.isEmpty) {
       body = Center(
         child: Padding(
           padding: const EdgeInsets.all(GameLogSpace.gutter),
@@ -415,6 +419,7 @@ class _SteamImportScreenState extends State<SteamImportScreen> {
       );
     } else {
       body = CustomScrollView(slivers: [
+        _section('Online games', _online),
         _section('Played in the last 2 weeks', _recent),
         _section('Played before', _played),
         _section('Never played', _unplayed),

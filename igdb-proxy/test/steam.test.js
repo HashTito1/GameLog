@@ -9,6 +9,8 @@ import {
   verifyOpenIdResponse,
   matchIgdbGames,
   fetchSteamLibrary,
+  isOnlineGame,
+  findOnlineGames,
 } from "../src/steam.js";
 
 const SECRET = "test-secret-test-secret-test-secret-1234";
@@ -139,4 +141,43 @@ test("Steam playtime comes through in minutes", async () => {
   const lib = await fetchSteamLibrary({ STEAM_API_KEY: "k" }, STEAM_ID, fake);
   assert.equal(lib.private, false);
   assert.deepEqual(lib.games[0], { appId: 292030, name: "The Witcher 3", minutes: 6120, minutes2w: 90, lastPlayed: 1764000000 });
+});
+
+// Real IGDB data for these games (checked 2026-11-28).
+const IGDB_SAMPLES = {
+  "Apex Legends": [{ game_modes: [2, 3, 6], genres: [5, 24], multiplayer_modes: [{ onlinemax: 60, onlinecoopmax: 3 }] }, true],
+  "Counter-Strike 2": [{ game_modes: [1, 2], genres: [5, 24], multiplayer_modes: [{ onlinemax: 99, onlinecoopmax: 99, campaigncoop: true }] }, true],
+  "Dota 2": [{ game_modes: [2, 3], genres: [15, 36], multiplayer_modes: [{ onlinecoopmax: 10 }] }, true],
+  "Team Fortress 2": [{ game_modes: [2, 3], genres: [5], multiplayer_modes: [{ onlinemax: 32, onlinecoopmax: 32 }] }, true],
+  "Rocket League": [{ game_modes: [1, 2, 3, 4], genres: [10, 14, 32], multiplayer_modes: [{ onlinemax: 8, onlinecoopmax: 4 }] }, true],
+  "Rust": [{ game_modes: [2, 3, 5], genres: [5, 12, 31, 32] }, true],
+  "Destiny 2": [{ game_modes: [1, 2, 3, 5], genres: [5, 12, 31], multiplayer_modes: [{ onlinemax: 16, campaigncoop: true }] }, true],
+  "The Witcher 3": [{ game_modes: [1], genres: [12, 31] }, false],
+  "Elden Ring": [{ game_modes: [1, 2, 3], genres: [12, 31], multiplayer_modes: [{ onlinemax: 3, onlinecoopmax: 3, campaigncoop: true }] }, false],
+  "Dark Souls III": [{ game_modes: [1, 2, 3], genres: [12, 31], multiplayer_modes: [{ onlinemax: 6 }] }, false],
+  "Monster Hunter: World": [{ game_modes: [1, 2, 3], genres: [12, 25, 31], multiplayer_modes: [{ onlinemax: 16, onlinecoopmax: 4, campaigncoop: true }] }, false],
+  "It Takes Two": [{ game_modes: [2, 3, 4], genres: [8, 9, 31], multiplayer_modes: [{ onlinecoopmax: 2, campaigncoop: true }] }, false],
+  "Stardew Valley": [{ game_modes: [1, 2, 3], genres: [12, 13, 15, 31, 32], multiplayer_modes: [{ onlinecoopmax: 4 }] }, false],
+};
+for (const [name, [game, expected]] of Object.entries(IGDB_SAMPLES)) {
+  test(`${name} is ${expected ? "" : "not "}an online game`, () => {
+    assert.equal(isOnlineGame(game), expected);
+  });
+}
+test("a game with no details is not an online game", () => {
+  assert.equal(isOnlineGame(undefined), false);
+});
+
+test("game modes are looked up in batches", async () => {
+  const seen = [];
+  const igdb = async (endpoint, q) => {
+    assert.equal(endpoint, "games");
+    seen.push(q);
+    return [{ id: 730, game_modes: [2, 3], genres: [5] }, { id: 1942, game_modes: [1] }];
+  };
+  const ids = Array.from({ length: 450 }, (_, i) => i + 1).concat([730, 1942]);
+  const online = await findOnlineGames(ids, igdb);
+  assert.equal(seen.length, 2);
+  assert.equal(online.has(730), true);
+  assert.equal(online.has(1942), false);
 });
